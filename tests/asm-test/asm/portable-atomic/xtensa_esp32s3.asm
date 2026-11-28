@@ -23438,25 +23438,19 @@ asm_test::load::u32::relaxed:
 
 asm_test::load::bool::seqcst:
         entry             a1, 32
-        l8ui              a8, a2, 0
+        l8ui              a2, a2, 0
         memw
-        movi.n            a9, 1
-        and               a2, a8, a9
         retw.n
 
 asm_test::load::bool::acquire:
         entry             a1, 32
-        l8ui              a8, a2, 0
+        l8ui              a2, a2, 0
         memw
-        movi.n            a9, 1
-        and               a2, a8, a9
         retw.n
 
 asm_test::load::bool::relaxed:
         entry             a1, 32
-        l8ui              a8, a2, 0
-        movi.n            a9, 1
-        and               a2, a8, a9
+        l8ui              a2, a2, 0
         retw.n
 
 .literal.asm_test::swap::u8::acqrel:

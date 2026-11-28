@@ -37,7 +37,7 @@ attribute in `src/imp/mod.rs`, so it exposes exactly the same public API.
 See tests/asm-test/asm/portable-atomic for generated assembly.
 */
 
-use core::{cell::UnsafeCell, sync::atomic::Ordering};
+use core::{cell::UnsafeCell, marker::PhantomData, sync::atomic::Ordering};
 
 // The external (PSRAM / data bus) address ranges that do not support
 // atomic RMW instructions on these CPUs.
@@ -109,61 +109,13 @@ fn fence_acquire(order: Ordering) {
     }
 }
 
-// Kept at module level rather than inside the macros that use them, because
-// rustfmt does not format macro definitions nested in macro bodies idempotently.
-macro_rules! atomic_load {
-    ($insn:expr, $src:ident, $out:ident, $order:ident) => {
-        match $order {
-            Ordering::Relaxed => atomic_load!(@asm $insn, $src, $out, ""),
-            // Acquire and SeqCst loads are equivalent. This matches with LLVM.
-            Ordering::Acquire | Ordering::SeqCst => atomic_load!(@asm $insn, $src, $out, "memw"),
-            _ => unreachable!(),
-        }
-    };
-    (@asm $insn:expr, $src:ident, $out:ident, $acquire:tt) => {
-        __asm!(
-            concat!($insn, " {out}, {src}, 0"), // atomic { out = zero_extend(*src) }
-            $acquire,                           // fence
-            src = in(reg) ptr_reg!($src),
-            out = lateout(reg) $out,
-            options(nostack, preserves_flags),
-        )
-    };
-}
-macro_rules! atomic_store {
-    ($insn:expr, $dst:ident, $val:ident, $order:ident) => {
-        match $order {
-            Ordering::Relaxed => atomic_store!(@asm $insn, $dst, $val, "", ""),
-            Ordering::Release => atomic_store!(@asm $insn, $dst, $val, "", "memw"),
-            Ordering::SeqCst => atomic_store!(@asm $insn, $dst, $val, "memw", "memw"),
-            _ => unreachable!(),
-        }
-    };
-    (@asm $insn:expr, $dst:ident, $val:ident, $acquire:tt, $release:tt) => {
-        __asm!(
-            $release,                           // fence
-            concat!($insn, " {val}, {dst}, 0"), // atomic { *dst = val }
-            $acquire,                           // fence
-            dst = in(reg) ptr_reg!($dst),
-            val = in(reg) $val,
-            options(nostack, preserves_flags),
-        )
-    };
-}
-
 // Register-width values that can be accessed by a single instruction and
 // compared by s32c1i.
 trait Word: Copy + PartialEq {
     /// # Safety
     ///
-    /// `src` must be valid, aligned, and in internal memory, and `order` must
-    /// be a valid load ordering.
-    unsafe fn load(src: *mut Self, order: Ordering) -> Self;
-    /// # Safety
-    ///
-    /// `dst` must be valid, aligned, and in internal memory, and `order` must
-    /// be a valid store ordering.
-    unsafe fn store(dst: *mut Self, val: Self, order: Ordering);
+    /// `src` must be valid for read, aligned, and in internal memory.
+    unsafe fn load_relaxed(src: *mut Self) -> Self;
     /// Stores `new` if the current value is `old`, and returns the previous value.
     ///
     /// This is a relaxed operation; the caller emits the fences for the ordering
@@ -199,20 +151,18 @@ macro_rules! impl_word {
     (@impl $($header:tt)*) => {
         $($header)* {
             #[inline]
-            unsafe fn load(src: *mut Self, order: Ordering) -> Self {
+            unsafe fn load_relaxed(src: *mut Self) -> Self {
                 let out;
                 // SAFETY: the caller must uphold the safety contract.
                 unsafe {
-                    atomic_load!(n!("l32i"), src, out, order);
+                    __asm!(
+                        concat!(n!("l32i"), " {out}, {src}, 0"), // atomic { out = zero_extend(*src) }
+                        src = in(reg) ptr_reg!(src),             // fence
+                        out = lateout(reg) out,
+                        options(nostack, preserves_flags),
+                    );
                 }
                 out
-            }
-            #[inline]
-            unsafe fn store(dst: *mut Self, val: Self, order: Ordering) {
-                // SAFETY: the caller must uphold the safety contract.
-                unsafe {
-                    atomic_store!(n!("s32i"), dst, val, order);
-                }
             }
             #[inline]
             unsafe fn cas_relaxed(dst: *mut Self, old: Self, new: Self) -> Self {
@@ -248,7 +198,7 @@ unsafe fn update_word<W: Word, F: FnMut(W) -> W>(dst: *mut W, order: Ordering, m
     fence_release(order);
     // SAFETY: the caller must uphold the safety contract.
     let prev = unsafe {
-        let mut prev = W::load(dst, Ordering::Relaxed);
+        let mut prev = W::load_relaxed(dst);
         loop {
             let out = W::cas_relaxed(dst, prev, f(prev));
             if out == prev {
@@ -264,16 +214,6 @@ unsafe fn update_word<W: Word, F: FnMut(W) -> W>(dst: *mut W, order: Ordering, m
 // The operations the public types are built from, for both register-width and
 // sub-word integers.
 trait AtomicOps: Copy + PartialEq {
-    /// # Safety
-    ///
-    /// `dst` must be valid, aligned, and in internal memory, and `order` must
-    /// be a valid load ordering.
-    unsafe fn atomic_load(src: *mut Self, order: Ordering) -> Self;
-    /// # Safety
-    ///
-    /// `dst` must be valid, aligned, and in internal memory, and `order` must
-    /// be a valid store ordering.
-    unsafe fn atomic_store(dst: *mut Self, val: Self, order: Ordering);
     /// # Safety
     ///
     /// `dst` must be valid, aligned, and in internal memory.
@@ -339,16 +279,6 @@ macro_rules! atomic_ops_word {
             clippy::cast_sign_loss
         )]
         impl AtomicOps for $int_type {
-            #[inline]
-            unsafe fn atomic_load(src: *mut Self, order: Ordering) -> Self {
-                // SAFETY: the caller must uphold the safety contract.
-                unsafe { u32::load(src.cast::<u32>(), order) as Self }
-            }
-            #[inline]
-            unsafe fn atomic_store(dst: *mut Self, val: Self, order: Ordering) {
-                // SAFETY: the caller must uphold the safety contract.
-                unsafe { u32::store(dst.cast::<u32>(), val as u32, order) }
-            }
             #[inline]
             unsafe fn atomic_update<F: FnMut(Self) -> Self>(
                 dst: *mut Self,
@@ -428,35 +358,13 @@ atomic_ops_word!(usize);
 // Sub-word atomics are implemented as word-sized CAS loops on the containing
 // aligned word. See create_sub_word_mask_values for the shift/mask values.
 macro_rules! atomic_ops_sub_word {
-    ($int_type:ident, $unsigned_type:ident, $load:tt, $store:tt) => {
+    ($int_type:ident, $unsigned_type:ident) => {
         #[allow(
             clippy::cast_possible_truncation,
             clippy::cast_possible_wrap,
             clippy::cast_sign_loss
         )]
         impl AtomicOps for $int_type {
-            #[inline]
-            unsafe fn atomic_load(src: *mut Self, order: Ordering) -> Self {
-                // Use the narrow type for the operand: typing it as u32 would
-                // make the compiler zero-extend the result, which the load
-                // instruction already does.
-                let out: $unsigned_type;
-                // SAFETY: the caller must uphold the safety contract.
-                unsafe {
-                    atomic_load!($load, src, out, order);
-                }
-                out as Self
-            }
-            #[inline]
-            unsafe fn atomic_store(dst: *mut Self, val: Self, order: Ordering) {
-                // The store instruction only reads the low bits, so keep the
-                // operand narrow to avoid a zero-extension.
-                let val = val as $unsigned_type;
-                // SAFETY: the caller must uphold the safety contract.
-                unsafe {
-                    atomic_store!($store, dst, val, order);
-                }
-            }
             #[inline]
             unsafe fn atomic_update<F: FnMut(Self) -> Self>(
                 dst: *mut Self,
@@ -468,7 +376,7 @@ macro_rules! atomic_ops_sub_word {
                 // SAFETY: the caller must uphold the safety contract, and the
                 // aligned pointer is in the same word as `dst`.
                 let prev = unsafe {
-                    let mut prev_word = u32::load(aligned, Ordering::Relaxed);
+                    let mut prev_word = u32::load_relaxed(aligned);
                     loop {
                         let prev = (prev_word >> shift) as Self;
                         let next = (f(prev) as $unsigned_type as u32) << shift;
@@ -576,7 +484,7 @@ macro_rules! atomic_ops_sub_word {
                 // SAFETY: the caller must uphold the safety contract, and the
                 // aligned pointer is in the same word as `dst`.
                 let res = unsafe {
-                    let mut prev_word = u32::load(aligned, Ordering::Relaxed);
+                    let mut prev_word = u32::load_relaxed(aligned);
                     loop {
                         if prev_word & mask != old {
                             break Err(prev_word);
@@ -608,7 +516,7 @@ macro_rules! atomic_ops_sub_word {
                 // SAFETY: the caller must uphold the safety contract, and the
                 // aligned pointer is in the same word as `dst`.
                 let (expected, out) = unsafe {
-                    let prev_word = u32::load(aligned, Ordering::Relaxed);
+                    let prev_word = u32::load_relaxed(aligned);
                     // Expect the bits outside the sub-word to be unchanged. If
                     // they are not, the CAS fails without the sub-word having
                     // changed, which a weak compare_exchange is allowed to do.
@@ -623,10 +531,10 @@ macro_rules! atomic_ops_sub_word {
         }
     };
 }
-atomic_ops_sub_word!(i8, u8, "l8ui", "s8i");
-atomic_ops_sub_word!(u8, u8, "l8ui", "s8i");
-atomic_ops_sub_word!(i16, u16, "l16ui", "s16i");
-atomic_ops_sub_word!(u16, u16, "l16ui", "s16i");
+atomic_ops_sub_word!(i8, u8);
+atomic_ops_sub_word!(u8, u8);
+atomic_ops_sub_word!(i16, u16);
+atomic_ops_sub_word!(u16, u16);
 
 // -----------------------------------------------------------------------------
 // PSRAM dispatch
@@ -674,9 +582,9 @@ macro_rules! rmw {
 // emulated, so all accesses are native and the native load/store are correct.
 macro_rules! load {
     ($self:ident, $order:ident) => {{
-        let p: *mut _ = $self.as_ptr();
         #[cfg(feature = "critical-section")]
         {
+            let p = $self.as_ptr();
             if in_psram(p) {
                 return critical_section::with(|_cs| {
                     // SAFETY: `p` is valid and aligned (from `&self`), and the
@@ -685,16 +593,15 @@ macro_rules! load {
                 });
             }
         }
-        // SAFETY: `p` is valid and aligned (from `&self`) and in internal memory.
-        unsafe { AtomicOps::atomic_load(p, $order) }
+        $self.inner.load($order)
     }};
 }
 
 macro_rules! store {
     ($self:ident, $val:ident, $order:ident) => {{
-        let p: *mut _ = $self.as_ptr();
         #[cfg(feature = "critical-section")]
         {
+            let p = $self.as_ptr();
             if in_psram(p) {
                 critical_section::with(|_cs| {
                     // SAFETY: `p` is valid and aligned (from `&self`), and the
@@ -704,8 +611,7 @@ macro_rules! store {
                 return;
             }
         }
-        // SAFETY: `p` is valid and aligned (from `&self`) and in internal memory.
-        unsafe { AtomicOps::atomic_store(p, $val, $order) }
+        $self.inner.store($val, $order);
     }};
 }
 
@@ -714,16 +620,14 @@ macro_rules! store {
 
 #[repr(transparent)]
 pub(crate) struct AtomicPtr<T> {
-    v: UnsafeCell<*mut T>,
+    inner: core::sync::atomic::AtomicPtr<T>,
+    // Prevent RefUnwindSafe from propagating from the core atomic type.
+    _not_ref_unwind_safe: PhantomData<crate::utils::NotRefUnwindSafe>,
 }
-// SAFETY: any data races are prevented by atomic operations or a critical section.
-unsafe impl<T> Send for AtomicPtr<T> {}
-// SAFETY: any data races are prevented by atomic operations or a critical section.
-unsafe impl<T> Sync for AtomicPtr<T> {}
 impl<T> AtomicPtr<T> {
     #[inline]
     pub(crate) const fn new(v: *mut T) -> Self {
-        Self { v: UnsafeCell::new(v) }
+        Self { inner: core::sync::atomic::AtomicPtr::new(v), _not_ref_unwind_safe: PhantomData }
     }
     #[inline]
     pub(crate) fn is_lock_free() -> bool {
@@ -741,38 +645,13 @@ impl<T> AtomicPtr<T> {
     #[cfg_attr(any(debug_assertions, miri), track_caller)]
     pub(crate) fn load(&self, order: Ordering) -> *mut T {
         crate::utils::assert_load_ordering(order);
-        let p: *mut *mut T = self.as_ptr();
-        #[cfg(feature = "critical-section")]
-        {
-            if in_psram(p) {
-                return critical_section::with(|_cs| {
-                    // SAFETY: `p` is valid and aligned (from `&self`), and the
-                    // critical section excludes the RMW and store paths.
-                    unsafe { core::ptr::read(p) }
-                });
-            }
-        }
-        // SAFETY: `p` is valid and aligned (from `&self`) and in internal memory.
-        unsafe { Word::load(p, order) }
+        load!(self, order)
     }
     #[inline]
     #[cfg_attr(any(debug_assertions, miri), track_caller)]
     pub(crate) fn store(&self, ptr: *mut T, order: Ordering) {
         crate::utils::assert_store_ordering(order);
-        let p: *mut *mut T = self.as_ptr();
-        #[cfg(feature = "critical-section")]
-        {
-            if in_psram(p) {
-                critical_section::with(|_cs| {
-                    // SAFETY: `p` is valid and aligned (from `&self`), and the
-                    // critical section excludes the RMW and load paths.
-                    unsafe { core::ptr::write(p, ptr) }
-                });
-                return;
-            }
-        }
-        // SAFETY: `p` is valid and aligned (from `&self`) and in internal memory.
-        unsafe { Word::store(p, ptr, order) }
+        store!(self, ptr, order);
     }
 
     #[inline]
@@ -888,7 +767,9 @@ impl<T> AtomicPtr<T> {
 
     #[inline]
     pub(crate) const fn as_ptr(&self) -> *mut *mut T {
-        self.v.get()
+        // SAFETY: Self is #[repr(transparent)] and internally
+        // UnsafeCell<*mut T>. See also core_atomic.rs.
+        unsafe { (*(self as *const Self as *const UnsafeCell<*mut T>)).get() }
     }
 }
 impl_default_bit_opts!(AtomicPtr, usize);
@@ -900,14 +781,17 @@ macro_rules! atomic_int {
     ($atomic_type:ident, $int_type:ident) => {
         #[repr(transparent)]
         pub(crate) struct $atomic_type {
-            v: UnsafeCell<$int_type>,
+            inner: core::sync::atomic::$atomic_type,
+            // Prevent RefUnwindSafe from propagating from the core atomic type.
+            _not_ref_unwind_safe: PhantomData<crate::utils::NotRefUnwindSafe>,
         }
-        // SAFETY: any data races are prevented by atomic operations or a critical section.
-        unsafe impl Sync for $atomic_type {}
         impl $atomic_type {
             #[inline]
             pub(crate) const fn new(v: $int_type) -> Self {
-                Self { v: UnsafeCell::new(v) }
+                Self {
+                    inner: core::sync::atomic::$atomic_type::new(v),
+                    _not_ref_unwind_safe: PhantomData,
+                }
             }
             #[inline]
             pub(crate) fn is_lock_free() -> bool {
@@ -1088,7 +972,9 @@ macro_rules! atomic_int {
 
             #[inline]
             pub(crate) const fn as_ptr(&self) -> *mut $int_type {
-                self.v.get()
+                // SAFETY: Self is #[repr(transparent)] and internally
+                // UnsafeCell<$int_type>. See also core_atomic.rs.
+                unsafe { (*(self as *const Self as *const UnsafeCell<$int_type>)).get() }
             }
         }
         impl_default_no_fetch_ops!($atomic_type, $int_type);
