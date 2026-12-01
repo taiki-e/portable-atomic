@@ -13,11 +13,11 @@ Refs: https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-p
 
 include!("common.rs");
 
-// windows-sys requires Rust 1.71
+// windows-sys requires Rust 1.85
 #[allow(non_camel_case_types, clippy::upper_case_acronyms)]
 mod ffi {
     sys_type!({
-        pub(crate) type PROCESSOR_FEATURE_ID = u32;
+        pub(crate) type DWORD = u32;
         pub(crate) type BOOL = i32;
     });
 
@@ -25,18 +25,16 @@ mod ffi {
         pub(crate) const FALSE: BOOL = 0;
 
         // Defined in winnt.h of Windows SDK.
-        pub(crate) const PF_ARM_V81_ATOMIC_INSTRUCTIONS_AVAILABLE: PROCESSOR_FEATURE_ID = 34;
+        pub(crate) const PF_ARM_V81_ATOMIC_INSTRUCTIONS_AVAILABLE: DWORD = 34;
         #[cfg(test)]
-        pub(crate) const PF_ARM_V83_LRCPC_INSTRUCTIONS_AVAILABLE: PROCESSOR_FEATURE_ID = 45;
+        pub(crate) const PF_ARM_V83_LRCPC_INSTRUCTIONS_AVAILABLE: DWORD = 45;
+        pub(crate) const PF_ARM_LSE2_AVAILABLE: DWORD = 62;
     });
-    // TODO: put in sys_const! once windows-bindgen updated.
-    pub(crate) const PF_ARM_LSE2_AVAILABLE: PROCESSOR_FEATURE_ID = 62;
 
     sys_fn!({
         extern "system" {
             // https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-isprocessorfeaturepresent
-            pub(crate) fn IsProcessorFeaturePresent(ProcessorFeature: PROCESSOR_FEATURE_ID)
-            -> BOOL;
+            pub(crate) fn IsProcessorFeaturePresent(ProcessorFeature: DWORD) -> BOOL;
         }
     });
 }

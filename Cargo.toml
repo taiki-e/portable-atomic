@@ -52,19 +52,19 @@ serde = { version = "1.0.60", optional = true, default-features = false }
 critical-section = { version = "1", optional = true }
 
 # [target.'cfg(portable_atomic_test_no_std_static_assert_ffi)'.dependencies] #build:static_assert_ffi
-# assert-sys = "0.1" #build:static_assert_ffi
+# assert-sys = "0.2" #build:static_assert_ffi
 # [target.'cfg(all(portable_atomic_test_no_std_static_assert_ffi, target_os = "aix"))'.dependencies] #build:static_assert_ffi
 # libc = "=0.2.163" #build:static_assert_ffi
 
 [dev-dependencies]
-assert-sys = "0.1"
+assert-sys = "0.2"
 build-context = "0.1"
 crossbeam-utils = "0.8"
 fastrand = "2"
 paste = "1"
 quickcheck = { version = "1", default-features = false, git = "https://github.com/taiki-e/quickcheck.git", rev = "83b1d5955557fc9dacc52d4a78098d8e6d7eda3b" } # https://github.com/BurntSushi/quickcheck/pull/304 + https://github.com/BurntSushi/quickcheck/pull/282 + https://github.com/BurntSushi/quickcheck/pull/296 + f16/f128 support + lower MSRV
 sptr = "0.3"
-taiki-e-test-helper = { version = "0.1", features = ["critical-section-std", "serde", "valgrind"] }
+taiki-e-test-helper = { version = "0.2", features = ["critical-section-std", "serde", "valgrind"] }
 
 [target.'cfg(unix)'.dev-dependencies]
 libc = "=0.2.163" # newer libc requires Rust 1.63
