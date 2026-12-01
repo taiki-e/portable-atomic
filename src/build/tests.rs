@@ -397,6 +397,15 @@ LLVM version: 15.0.3",
     .unwrap();
     assert_eq!(v, Version::stable(64, 15));
 
+    // https://github.com/taiki-e/cargo-llvm-cov/blob/ccb4af3872c690b2a71fb02fc3b27d7b8e469c17/src/context.rs#L861
+    let v = Version::parse(
+        "release: 1.98.1
+LLVM version: 22.1.8-rust-1.80.0",
+        None,
+    )
+    .unwrap();
+    assert_eq!(v, Version::stable(98, 22));
+
     // odd or invalid cases
     let v = Version::parse(
         "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)

@@ -87,7 +87,10 @@ impl Version {
             let version = verbose_version
                 .lines()
                 .find(|line| line.starts_with("LLVM version: "))
-                .map(|line| &line["LLVM version: ".len()..])?;
+                .map(|line| &line["LLVM version: ".len()..])?
+                .split('-')
+                .next()
+                .unwrap();
             let mut digits = version.splitn(3, '.');
             let major = digits.next()?.parse::<u32>().ok()?;
             let _minor = digits.next()?.parse::<u32>().ok()?;
