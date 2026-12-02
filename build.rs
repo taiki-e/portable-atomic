@@ -524,6 +524,15 @@ fn main() {
                     }
                     v7 |= known && subarch.starts_with("v7");
                     v6 |= v7 || known && subarch.starts_with("v6");
+                } else {
+                    if env::var_os("PORTABLE_ATOMIC_DENY_WARNINGS").is_some() {
+                        panic!("unrecognized Arm target: {}", target)
+                    }
+                    println!(
+                        "cargo:warning={}: unrecognized Arm target: {}",
+                        env!("CARGO_PKG_NAME"),
+                        target
+                    );
                 }
                 // TODO: Handles cases where a specific target cpu
                 // implicitly enables target feature.
