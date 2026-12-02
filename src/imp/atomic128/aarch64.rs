@@ -65,7 +65,7 @@ Refs:
 - Arm A-profile A64 Instruction Set Architecture
   https://developer.arm.com/documentation/ddi0602/2025-06
 - C/C++ Atomics Application Binary Interface Standard for the Arm® 64-bit Architecture
-  https://github.com/ARM-software/abi-aa/blob/2025Q4/atomicsabi64/atomicsabi64.rst
+  https://github.com/ARM-software/abi-aa/blob/2026Q3/atomicsabi64/atomicsabi64.rst
 - Arm Compiler armasm User Guide
   https://developer.arm.com/documentation/dui0801/latest
 - Arm Architecture Reference Manual for A-profile architecture

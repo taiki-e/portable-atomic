@@ -166,7 +166,7 @@ mod elf {
                     cfg(all(target_arch = "aarch64", target_abi = "purecap"))
                 )]
                 {
-                    // https://github.com/ARM-software/abi-aa/blob/2025Q4/aaelf64-morello/aaelf64-morello.rst
+                    // https://github.com/ARM-software/abi-aa/blob/2026Q3/aaelf64-morello/aaelf64-morello.rst
                     weakref_slot_asm!($name, $ty, 16, concat!(".chericap ", weakref_name!($name)));
                 }
                 // -------------------------------------------------------------
@@ -199,8 +199,8 @@ mod elf {
                     ),
                 ))]
                 {
-                    // aarch64: ELF32 in https://github.com/ARM-software/abi-aa/blob/2025Q4/aaelf64/aaelf64.rst
-                    // arm: https://github.com/ARM-software/abi-aa/blob/2025Q4/aaelf32/aaelf32.rst
+                    // aarch64: ELF32 in https://github.com/ARM-software/abi-aa/blob/2026Q3/aaelf64/aaelf64.rst
+                    // arm: https://github.com/ARM-software/abi-aa/blob/2026Q3/aaelf32/aaelf32.rst
                     // powerpc64: https://github.com/ps3dev/PSL1GHT/blob/f649a08fd536a9e27c08c7db2d93a2d7ee4c3bbe/ppu/include/ppu-types.h#L91
                     weakref_slot_asm!($name, $ty, 4, concat!(".long ", weakref_name!($name)));
                 }
@@ -221,7 +221,7 @@ mod elf {
                     // weakref is used due to:
                     // - LLD bug: https://github.com/llvm/llvm-project/issues/173296
                     // - There is no good way to recognize `-Z pointer-authentication=-calls`
-                    // // https://github.com/ARM-software/abi-aa/blob/2025Q4/pauthabielf64/pauthabielf64.rst
+                    // // https://github.com/ARM-software/abi-aa/blob/2026Q3/pauthabielf64/pauthabielf64.rst
                     // // https://llvm.org/docs/PointerAuth.html#assembly-representation
                     // // https://github.com/rust-lang/rust/blob/1.100.0/compiler/rustc_session/src/session.rs#L125
                     // weakref_slot_asm!(
@@ -237,7 +237,7 @@ mod elf {
                     any(target_arch = "aarch64", target_arch = "powerpc64"),
                 ))]
                 {
-                    // aarch64: ELF64 in https://github.com/ARM-software/abi-aa/blob/2025Q4/aaelf64/aaelf64.rst
+                    // aarch64: ELF64 in https://github.com/ARM-software/abi-aa/blob/2026Q3/aaelf64/aaelf64.rst
                     // powerpc64 (ELFv1): https://refspecs.linuxfoundation.org/ELF/ppc64/PPC-elf64abi.html
                     // powerpc64 (ELFv2): https://openpowerfoundation.org/specifications/64bitelfabi/
                     weakref_slot_asm!($name, $ty, 8, concat!(".quad ", weakref_name!($name)));
