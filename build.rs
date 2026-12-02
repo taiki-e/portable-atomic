@@ -475,13 +475,11 @@ fn main() {
                 {
                     subarch = strip_prefix(subarch, "eb").unwrap_or(subarch); // ignore endianness
                     subarch = subarch.split('-').next().unwrap(); // ignore vendor/os/env
-                    let mut i = subarch.rsplitn(2, '.');
-                    subarch = i.next().unwrap();
-                    let mut suffix = "";
-                    if let Some(s) = i.next() {
-                        suffix = subarch; // .base/.main suffix
-                        subarch = s;
-                    }
+                    let mut parts = subarch.split('.'); // .base/.main suffix
+                    let (mut subarch, suffix) = match (parts.next().unwrap(), parts.next()) {
+                        ("v8", Some("1m")) => ("v8.1m", parts.next().unwrap_or_default()),
+                        (arch, suffix) => (arch, suffix.unwrap_or_default()),
+                    };
                     let mut known = true;
                     // See https://github.com/taiki-e/atomic-maybe-uninit/blob/HEAD/build.rs for details
                     match subarch {
