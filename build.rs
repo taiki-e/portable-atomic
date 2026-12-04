@@ -57,7 +57,7 @@ fn main() {
 
     if version.minor >= 80 {
         println!(
-            r#"cargo:rustc-check-cfg=cfg(target_feature,values("lsfe","fast-serialization","load-store-on-cond","distinct-ops","interlocked-access1","interlocked-access2"))"#
+            r#"cargo:rustc-check-cfg=cfg(target_feature,values("lsfe","fast-serialization","load-store-on-cond","distinct-ops","interlocked-access1","interlocked-access2","scq"))"#
         );
 
         // Custom cfgs set by build script. Not public API.
@@ -68,7 +68,7 @@ fn main() {
         // TODO: handle multi-line emit_target_feature_fallback
         // grep -F 'emit_target_feature_fallback("' build.rs | grep -Ev '^ *//' | sed -E 's/^.*emit_target_feature_fallback\(//; s/",.*$/"/' | LC_ALL=C sort -u | tr '\n' ',' | sed -E 's/,$/\n/'
         println!(
-            r#"cargo:rustc-check-cfg=cfg(portable_atomic_target_feature,values("cmpxchg16b","distinct-ops","fast-serialization","interlocked-access1","interlocked-access2","lam-bh","lamcas","load-store-on-cond","lse","lse128","lse2","lsfe","mclass","miscellaneous-extensions-3","quadword-atomics","rcpc3","rmw","v6","v7","zaamo","zabha","zacas"))"#
+            r#"cargo:rustc-check-cfg=cfg(portable_atomic_target_feature,values("cmpxchg16b","distinct-ops","fast-serialization","interlocked-access1","interlocked-access2","lam-bh","lamcas","load-store-on-cond","lse","lse128","lse2","lsfe","lsx","mclass","miscellaneous-extensions-3","quadword-atomics","rcpc3","rmw","scq","v6","v7","zaamo","zabha","zacas"))"#
         );
         println!(
             r#"cargo:rustc-check-cfg=cfg(portable_atomic_target_cpu,values("esp32","esp32s3"))"#
@@ -797,7 +797,31 @@ fn main() {
             emit_target_feature_fallback("interlocked-access2", interlocked_access2);
         }
         "loongarch64" => {
-            // target_feature "lam-bh"/"lamcas" is available as unstable on rustc side
+            // target_feature "lsx" is available as unstable on rustc side,
+            // and stabilized in Rust 1.89.
+            if needs_target_feature_fallback(&version, Some(89)) {
+                // lsx is enabled by default on builtin loongarch64 targets other than softfloat targets.
+                let mut lsx = !target.ends_with("-softfloat");
+                // Note that `-C target-cpu=native` is currently ignored.
+                if let Some(cpu) = rustflags.target_cpu {
+                    // https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/llvm/lib/Target/LoongArch/LoongArch.td#L166
+                    if cpu == "la464" || cpu == "la664" {
+                        lsx = true;
+                    }
+                }
+                for &(enabled, name) in &rustflags.target_feature {
+                    match name {
+                        // lasx implies lsx.
+                        b"lsx" | b"lasx" if enabled => lsx = true,
+                        // lsx implies d and f.
+                        b"lsx" | b"d" | b"f" if !enabled => lsx = false,
+                        _ => {}
+                    }
+                }
+                // vld/vst
+                emit_target_feature_fallback("lsx", lsx);
+            }
+            // target_feature "lam-bh"/"lamcas"/"scq" is available as unstable on rustc side
             // since nightly-2025-03-16 (https://github.com/rust-lang/rust/pull/138056),
             // and stabilized in Rust 1.97 (https://github.com/rust-lang/rust/pull/154510).
             if version.llvm >= 20
@@ -806,12 +830,14 @@ fn main() {
             {
                 let mut lam_bh = false;
                 let mut lamcas = false;
+                let mut scq = false;
                 // Note that `-C target-cpu=native` is currently ignored.
                 if let Some(cpu) = rustflags.target_cpu {
                     // https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/llvm/lib/Target/LoongArch/LoongArch.td#L166
-                    if generated::LOONGARCH64_LAM_BH_LAMCAS_CPU.contains(&cpu) {
+                    if generated::LOONGARCH64_LAM_BH_LAMCAS_SCQ_CPU.contains(&cpu) {
                         lam_bh = true;
                         lamcas = true;
+                        scq = true;
                     }
                 }
                 for &(enabled, name) in &rustflags.target_feature {
@@ -819,11 +845,14 @@ fn main() {
                     match name {
                         b"lam-bh" => lam_bh = enabled,
                         b"lamcas" => lamcas = enabled,
+                        b"scq" => scq = enabled,
                         _ => {}
                     }
                 }
                 emit_target_feature_fallback("lam-bh", lam_bh);
                 emit_target_feature_fallback("lamcas", lamcas);
+                // sc.q
+                emit_target_feature_fallback("scq", scq);
             }
         }
         "avr" => {

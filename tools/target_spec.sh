@@ -206,6 +206,7 @@ done < <(grep -E '^    ' <<<"${cpus}" | sed -E 's/^    //g; s/ .*//g; /^(native|
 target=loongarch64-unknown-linux-gnu
 loongarch64_lam_bh=()
 loongarch64_lamcas=()
+loongarch64_scq=()
 cpus=$(rustc --print target-cpus --target "${target}")
 while IFS= read -r cpu; do
   cfgs=$(rustc --print cfg --target "${target}" -C target-cpu="${cpu}")
@@ -216,13 +217,17 @@ while IFS= read -r cpu; do
   if [[ "${target_features}" == *"\"lamcas\""* ]]; then
     loongarch64_lamcas+=("${cpu}")
   fi
+  if [[ "${target_features}" == *"\"scq\""* ]]; then
+    loongarch64_scq+=("${cpu}")
+  fi
 done < <(grep -E '^    ' <<<"${cpus}" | sed -E 's/^    //g; s/ .*//g; /^native$/d')
-if [[ "${loongarch64_lam_bh[*]}" != "${loongarch64_lamcas[*]}" ]]; then
-  bail "loongarch64_lam_bh and loongarch64_lamcas cannot be merged"
+if [[ "${loongarch64_lam_bh[*]}" != "${loongarch64_lamcas[*]}" ]] || [[ "${loongarch64_lam_bh[*]}" != "${loongarch64_scq[*]}" ]]; then
+  bail "loongarch64_lam_bh, loongarch64_lamcas, and loongarch64_scq cannot be merged"
 fi
-loongarch64_lam_bh_lamcas=("${loongarch64_lam_bh[@]}")
+loongarch64_lam_bh_lamcas_scq=("${loongarch64_lam_bh[@]}")
 unset loongarch64_lam_bh
 unset loongarch64_lamcas
+unset loongarch64_scq
 
 target=avr-none
 avr_rmw=()
@@ -241,7 +246,7 @@ no_atomic_cas=($(LC_ALL=C sort -u <<<"${no_atomic_cas[*]}" | sed -E 's/^/    "/g
 no_atomic_64=($(LC_ALL=C sort -u <<<"${no_atomic_64[*]}" | sed -E 's/^/    "/g; s/$/",/g; /^ *"",/d'))
 no_atomic=($(LC_ALL=C sort -u <<<"${no_atomic[*]}" | sed -E 's/^/    "/g; s/$/",/g; /^ *"",/d'))
 powerpc_quadword_atomics=($(LC_ALL=C sort -u <<<"${powerpc_quadword_atomics[*]}" | sed -E 's/^/    "/g; s/$/",/g; /^ *"",/d'))
-loongarch64_lam_bh_lamcas=($(LC_ALL=C sort -u <<<"${loongarch64_lam_bh_lamcas[*]}" | sed -E 's/^/    "/g; s/$/",/g; /^ *"",/d'))
+loongarch64_lam_bh_lamcas_scq=($(LC_ALL=C sort -u <<<"${loongarch64_lam_bh_lamcas_scq[*]}" | sed -E 's/^/    "/g; s/$/",/g; /^ *"",/d'))
 avr_rmw=($(LC_ALL=C sort -u <<<"${avr_rmw[*]}" | sed -E 's/^/    "/g; s/$/",/g; /^ *"",/d'))
 IFS=$'\n\t'
 
@@ -276,5 +281,5 @@ EOF
 }
 print_list NO_ATOMIC "${no_atomic[@]}"
 print_list POWERPC_QUADWORD_ATOMICS_CPU "${powerpc_quadword_atomics[@]}"
-print_list LOONGARCH64_LAM_BH_LAMCAS_CPU "${loongarch64_lam_bh_lamcas[@]}"
+print_list LOONGARCH64_LAM_BH_LAMCAS_SCQ_CPU "${loongarch64_lam_bh_lamcas_scq[@]}"
 print_list AVR_RMW_CPU "${avr_rmw[@]}"

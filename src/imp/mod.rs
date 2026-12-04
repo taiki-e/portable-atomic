@@ -77,6 +77,7 @@ mod atomic64;
 #[cfg(any(
     target_arch = "aarch64",
     target_arch = "arm64ec",
+    target_arch = "loongarch64",
     target_arch = "powerpc64",
     target_arch = "riscv64",
     target_arch = "s390x",
@@ -132,6 +133,13 @@ mod atomic128;
             not(any(miri, portable_atomic_sanitize_thread)),
             any(not(portable_atomic_no_asm), portable_atomic_unstable_asm),
             any(target_feature = "zacas", portable_atomic_target_feature = "zacas"),
+        ),
+        all(
+            target_arch = "loongarch64",
+            not(any(miri, portable_atomic_sanitize_thread)),
+            not(portable_atomic_no_asm),
+            any(target_feature = "lsx", portable_atomic_target_feature = "lsx"),
+            any(target_feature = "scq", portable_atomic_target_feature = "scq"),
         ),
         all(
             target_arch = "powerpc64",
@@ -490,6 +498,25 @@ cfg_sel!({
     ))]
     {
         pub(crate) use self::atomic128::riscv64::{AtomicI128, AtomicU128};
+    }
+    // loongarch64 & (scq | outline-atomics)
+    #[cfg(all(
+        target_arch = "loongarch64",
+        not(any(miri, portable_atomic_sanitize_thread)),
+        not(portable_atomic_no_asm),
+        any(target_feature = "lsx", portable_atomic_target_feature = "lsx"),
+        any(
+            target_feature = "scq",
+            portable_atomic_target_feature = "scq",
+            all(
+                feature = "fallback",
+                not(portable_atomic_no_outline_atomics),
+                not(portable_atomic_pre_llvm_20), // sc.q requires LLVM 20+ assembler
+            ),
+        ),
+    ))]
+    {
+        pub(crate) use self::atomic128::loongarch64::{AtomicI128, AtomicU128};
     }
     // powerpc64 & (pwr8 | outline-atomics)
     #[cfg(all(

@@ -224,6 +224,126 @@ asm_test::bit_toggle::u64::release:
         sltu              $a0, $zero, $a0
         ret
 
+asm_test::bit_toggle::u128::acqrel:
+        ori               $a2, $zero, 1
+        sll.d             $a3, $a2, $a1
+        andi              $a1, $a1, 127
+        addi.d            $a1, $a1, -64
+        srai.d            $a4, $a1, 63
+        and               $a3, $a4, $a3
+        sll.d             $a2, $a2, $a1
+        slti              $a1, $a1, 0
+        masknez           $a1, $a2, $a1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a2, $a3
+        xor               $a6, $a4, $a1
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        and               $a0, $a4, $a1
+        and               $a1, $a2, $a3
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_toggle::u128::seqcst:
+        ori               $a2, $zero, 1
+        sll.d             $a3, $a2, $a1
+        andi              $a1, $a1, 127
+        addi.d            $a1, $a1, -64
+        srai.d            $a4, $a1, 63
+        and               $a3, $a4, $a3
+        sll.d             $a2, $a2, $a1
+        slti              $a1, $a1, 0
+        masknez           $a1, $a2, $a1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a2, $a3
+        xor               $a6, $a4, $a1
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        and               $a0, $a4, $a1
+        and               $a1, $a2, $a3
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_toggle::u128::acquire:
+        ori               $a2, $zero, 1
+        sll.d             $a3, $a2, $a1
+        andi              $a1, $a1, 127
+        addi.d            $a1, $a1, -64
+        srai.d            $a4, $a1, 63
+        and               $a3, $a4, $a3
+        sll.d             $a2, $a2, $a1
+        slti              $a1, $a1, 0
+        masknez           $a1, $a2, $a1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a2, $a3
+        xor               $a6, $a4, $a1
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        and               $a0, $a4, $a1
+        and               $a1, $a2, $a3
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_toggle::u128::relaxed:
+        ori               $a2, $zero, 1
+        sll.d             $a3, $a2, $a1
+        andi              $a1, $a1, 127
+        addi.d            $a1, $a1, -64
+        srai.d            $a4, $a1, 63
+        and               $a3, $a4, $a3
+        sll.d             $a2, $a2, $a1
+        slti              $a1, $a1, 0
+        masknez           $a1, $a2, $a1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a2, $a3
+        xor               $a6, $a4, $a1
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        and               $a0, $a4, $a1
+        and               $a1, $a2, $a3
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_toggle::u128::release:
+        ori               $a2, $zero, 1
+        sll.d             $a3, $a2, $a1
+        andi              $a1, $a1, 127
+        addi.d            $a1, $a1, -64
+        srai.d            $a4, $a1, 63
+        and               $a3, $a4, $a3
+        sll.d             $a2, $a2, $a1
+        slti              $a1, $a1, 0
+        masknez           $a1, $a2, $a1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a2, $a3
+        xor               $a6, $a4, $a1
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        and               $a0, $a4, $a1
+        and               $a1, $a2, $a3
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
 asm_test::fetch_nand::u8::acqrel_all:
         move              $a1, $a0
         ld.b              $a0, $a0, 0
@@ -1104,6 +1224,226 @@ asm_test::fetch_nand::bool::release:
         andi              $a0, $a1, 1
         ret
 
+asm_test::fetch_nand::u128::acqrel_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a4, $a2, $a3
+        nor               $a4, $a4, $zero
+        and               $a5, $a1, $a3
+        nor               $a5, $a5, $zero
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_nand::u128::seqcst_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a4, $a2, $a3
+        nor               $a4, $a4, $zero
+        and               $a5, $a1, $a3
+        nor               $a5, $a5, $zero
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_nand::u128::acqrel_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a3, $a2, $zero
+        nor               $a3, $a3, $zero
+        and               $a4, $a1, $zero
+        nor               $a4, $a4, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_nand::u128::acquire_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a4, $a2, $a3
+        nor               $a4, $a4, $zero
+        and               $a5, $a1, $a3
+        nor               $a5, $a5, $zero
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_nand::u128::relaxed_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a4, $a2, $a3
+        nor               $a4, $a4, $zero
+        and               $a5, $a1, $a3
+        nor               $a5, $a5, $zero
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_nand::u128::release_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a4, $a2, $a3
+        nor               $a4, $a4, $zero
+        and               $a5, $a1, $a3
+        nor               $a5, $a5, $zero
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_nand::u128::seqcst_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a3, $a2, $zero
+        nor               $a3, $a3, $zero
+        and               $a4, $a1, $zero
+        nor               $a4, $a4, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_nand::u128::acquire_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a3, $a2, $zero
+        nor               $a3, $a3, $zero
+        and               $a4, $a1, $zero
+        nor               $a4, $a4, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_nand::u128::relaxed_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a3, $a2, $zero
+        nor               $a3, $a3, $zero
+        and               $a4, $a1, $zero
+        nor               $a4, $a4, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_nand::u128::release_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a3, $a2, $zero
+        nor               $a3, $a3, $zero
+        and               $a4, $a1, $zero
+        nor               $a4, $a4, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_nand::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        nor               $a5, $a5, $zero
+        and               $a6, $a4, $a2
+        nor               $a6, $a6, $zero
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_nand::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        nor               $a5, $a5, $zero
+        and               $a6, $a4, $a2
+        nor               $a6, $a6, $zero
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_nand::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        nor               $a5, $a5, $zero
+        and               $a6, $a4, $a2
+        nor               $a6, $a6, $zero
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_nand::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        nor               $a5, $a5, $zero
+        and               $a6, $a4, $a2
+        nor               $a6, $a6, $zero
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_nand::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        nor               $a5, $a5, $zero
+        and               $a6, $a4, $a2
+        nor               $a6, $a6, $zero
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
 asm_test::fetch_umax::u8::acqrel:
         move              $a2, $a0
         ld.b              $a0, $a0, 0
@@ -1312,6 +1652,121 @@ asm_test::fetch_umax::u64::relaxed:
 asm_test::fetch_umax::u64::release:
         ammax_db.du       $a2, $a1, $a0
         move              $a0, $a2
+        ret
+
+asm_test::fetch_umax::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a1, $a7
+        masknez           $a5, $a3, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a2, $a7
+        masknez           $a6, $a4, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_umax::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a1, $a7
+        masknez           $a5, $a3, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a2, $a7
+        masknez           $a6, $a4, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_umax::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a1, $a7
+        masknez           $a5, $a3, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a2, $a7
+        masknez           $a6, $a4, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_umax::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a1, $a7
+        masknez           $a5, $a3, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a2, $a7
+        masknez           $a6, $a4, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_umax::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a1, $a7
+        masknez           $a5, $a3, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a2, $a7
+        masknez           $a6, $a4, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
         ret
 
 asm_test::fetch_umin::u8::acqrel:
@@ -1532,6 +1987,121 @@ asm_test::fetch_umin::u64::relaxed:
 asm_test::fetch_umin::u64::release:
         ammin_db.du       $a2, $a1, $a0
         move              $a0, $a2
+        ret
+
+asm_test::fetch_umin::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a3, $a7
+        masknez           $a5, $a1, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a4, $a7
+        masknez           $a6, $a2, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_umin::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a3, $a7
+        masknez           $a5, $a1, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a4, $a7
+        masknez           $a6, $a2, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_umin::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a3, $a7
+        masknez           $a5, $a1, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a4, $a7
+        masknez           $a6, $a2, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_umin::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a3, $a7
+        masknez           $a5, $a1, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a4, $a7
+        masknez           $a6, $a2, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_umin::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a3, $a7
+        masknez           $a5, $a1, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a4, $a7
+        masknez           $a6, $a2, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
         ret
 
 asm_test::compare_exchange::u8::acqrel_seqcst:
@@ -2779,6 +3349,401 @@ asm_test::compare_exchange::bool::release_relaxed_false_false:
         move              $a0, $a1
         ret
 
+asm_test::compare_exchange::u128::acqrel_seqcst:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::seqcst_seqcst:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::acqrel_acquire:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::acqrel_relaxed:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+        dbar              1792
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::acquire_seqcst:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::relaxed_seqcst:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::release_seqcst:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::seqcst_acquire:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::seqcst_relaxed:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+        dbar              1792
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::acquire_acquire:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::acquire_relaxed:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+        dbar              1792
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::relaxed_acquire:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::relaxed_relaxed:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+        dbar              1792
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::release_acquire:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange::u128::release_relaxed:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+        dbar              1792
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
 asm_test::compare_exchange_weak::u8::acqrel_seqcst:
         ext.w.b           $a3, $a1
         amcas_db.b        $a1, $a2, $a0
@@ -3634,6 +4599,401 @@ asm_test::compare_exchange_weak::bool::release_relaxed:
         move              $a1, $a3
         ret
 
+asm_test::compare_exchange_weak::u128::acqrel_seqcst:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::seqcst_seqcst:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::acqrel_acquire:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::acqrel_relaxed:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+        dbar              1792
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::acquire_seqcst:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::relaxed_seqcst:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::release_seqcst:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::seqcst_acquire:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::seqcst_relaxed:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+        dbar              1792
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::acquire_acquire:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::acquire_relaxed:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+        dbar              1792
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::relaxed_acquire:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::relaxed_relaxed:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+        dbar              1792
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::release_acquire:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
+asm_test::compare_exchange_weak::u128::release_relaxed:
+0:
+        ll.d              $a6, $a1, 0
+        dbar              20
+        ld.d              $a7, $a1, 8
+        bne               $a6, $a2, 1f
+        bne               $a7, $a3, 1f
+        move              $t0, $a4
+        sc.q              $t0, $a5, $a1
+        beqz              $t0, 0b
+        b                 2f
+1:
+        move              $t0, $a6
+        sc.q              $t0, $a7, $a1
+        beqz              $t0, 0b
+        dbar              1792
+2:
+        xor               $a1, $a3, $a7
+        xor               $a2, $a2, $a6
+        or                $a1, $a2, $a1
+        sltu              $a1, $zero, $a1
+        st.d              $a7, $a0, 24
+        st.d              $a6, $a0, 16
+        st.d              $zero, $a0, 8
+        st.d              $a1, $a0, 0
+        ret
+
 asm_test::or::u8::acqrel_all:
         addi.w            $a1, $zero, -1
         amswap_db.b       $a2, $a1, $a0
@@ -4054,6 +5414,176 @@ asm_test::or::bool::release:
         amor_db.w         $a2, $a1, $a0
         ret
 
+asm_test::or::u128::acqrel_all:
+        addi.w            $a1, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a3, $a0, 8
+        or                $a4, $a2, $a1
+        or                $a5, $a3, $a1
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        ret
+
+asm_test::or::u128::seqcst_all:
+        addi.w            $a1, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a3, $a0, 8
+        or                $a4, $a2, $a1
+        or                $a5, $a3, $a1
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        ret
+
+asm_test::or::u128::acqrel_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        move              $a3, $a1
+        move              $a4, $a2
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::or::u128::acquire_all:
+        addi.w            $a1, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a3, $a0, 8
+        or                $a4, $a2, $a1
+        or                $a5, $a3, $a1
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        ret
+
+asm_test::or::u128::relaxed_all:
+        addi.w            $a1, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a3, $a0, 8
+        or                $a4, $a2, $a1
+        or                $a5, $a3, $a1
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        ret
+
+asm_test::or::u128::release_all:
+        addi.w            $a1, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a3, $a0, 8
+        or                $a4, $a2, $a1
+        or                $a5, $a3, $a1
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        ret
+
+asm_test::or::u128::seqcst_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        move              $a3, $a1
+        move              $a4, $a2
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::or::u128::acquire_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        move              $a3, $a1
+        move              $a4, $a2
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::or::u128::relaxed_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        move              $a3, $a1
+        move              $a4, $a2
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::or::u128::release_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        move              $a3, $a1
+        move              $a4, $a2
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::or::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a3, $a1
+        or                $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::or::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a3, $a1
+        or                $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::or::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a3, $a1
+        or                $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::or::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a3, $a1
+        or                $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::or::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a3, $a1
+        or                $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
 asm_test::add::u8::acqrel_zero:
         bstrins.d         $a0, $zero, 1, 0
         amor_db.w         $a1, $zero, $a0
@@ -4222,6 +5752,136 @@ asm_test::add::u64::relaxed:
 
 asm_test::add::u64::release:
         amadd_db.d        $a2, $a1, $a0
+        ret
+
+asm_test::add::u128::acqrel_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        add.d             $a3, $a1, $zero
+        sltu              $a5, $a3, $a1
+        add.d             $a4, $a2, $zero
+        add.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::add::u128::seqcst_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        add.d             $a3, $a1, $zero
+        sltu              $a5, $a3, $a1
+        add.d             $a4, $a2, $zero
+        add.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::add::u128::acquire_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        add.d             $a3, $a1, $zero
+        sltu              $a5, $a3, $a1
+        add.d             $a4, $a2, $zero
+        add.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::add::u128::relaxed_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        add.d             $a3, $a1, $zero
+        sltu              $a5, $a3, $a1
+        add.d             $a4, $a2, $zero
+        add.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::add::u128::release_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        add.d             $a3, $a1, $zero
+        sltu              $a5, $a3, $a1
+        add.d             $a4, $a2, $zero
+        add.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::add::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        add.d             $a5, $a3, $a1
+        sltu              $a7, $a5, $a3
+        add.d             $a6, $a4, $a2
+        add.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::add::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        add.d             $a5, $a3, $a1
+        sltu              $a7, $a5, $a3
+        add.d             $a6, $a4, $a2
+        add.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::add::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        add.d             $a5, $a3, $a1
+        sltu              $a7, $a5, $a3
+        add.d             $a6, $a4, $a2
+        add.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::add::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        add.d             $a5, $a3, $a1
+        sltu              $a7, $a5, $a3
+        add.d             $a6, $a4, $a2
+        add.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::add::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        add.d             $a5, $a3, $a1
+        sltu              $a7, $a5, $a3
+        add.d             $a6, $a4, $a2
+        add.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
         ret
 
 asm_test::and::u8::acqrel_all:
@@ -4664,6 +6324,176 @@ asm_test::and::bool::release:
         amand_db.w        $a2, $a1, $a0
         ret
 
+asm_test::and::u128::acqrel_all:
+        addi.w            $a1, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a3, $a0, 8
+        and               $a4, $a2, $a1
+        and               $a5, $a3, $a1
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        ret
+
+asm_test::and::u128::seqcst_all:
+        addi.w            $a1, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a3, $a0, 8
+        and               $a4, $a2, $a1
+        and               $a5, $a3, $a1
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        ret
+
+asm_test::and::u128::acqrel_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        and               $a3, $a1, $zero
+        and               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::and::u128::acquire_all:
+        addi.w            $a1, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a3, $a0, 8
+        and               $a4, $a2, $a1
+        and               $a5, $a3, $a1
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        ret
+
+asm_test::and::u128::relaxed_all:
+        addi.w            $a1, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a3, $a0, 8
+        and               $a4, $a2, $a1
+        and               $a5, $a3, $a1
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        ret
+
+asm_test::and::u128::release_all:
+        addi.w            $a1, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a3, $a0, 8
+        and               $a4, $a2, $a1
+        and               $a5, $a3, $a1
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        ret
+
+asm_test::and::u128::seqcst_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        and               $a3, $a1, $zero
+        and               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::and::u128::acquire_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        and               $a3, $a1, $zero
+        and               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::and::u128::relaxed_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        and               $a3, $a1, $zero
+        and               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::and::u128::release_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        and               $a3, $a1, $zero
+        and               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::and::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        and               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::and::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        and               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::and::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        and               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::and::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        and               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::and::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        and               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
 asm_test::neg::u8::acqrel:
         ld.b              $a1, $a0, 0
         nop
@@ -4904,6 +6734,71 @@ asm_test::neg::u64::release:
         bne               $a1, $a2, 0b
         ret
 
+asm_test::neg::u128::acqrel:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        sltu              $a5, $zero, $a1
+        sub.d             $a3, $zero, $a1
+        sub.d             $a4, $zero, $a2
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::neg::u128::seqcst:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        sltu              $a5, $zero, $a1
+        sub.d             $a3, $zero, $a1
+        sub.d             $a4, $zero, $a2
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::neg::u128::acquire:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        sltu              $a5, $zero, $a1
+        sub.d             $a3, $zero, $a1
+        sub.d             $a4, $zero, $a2
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::neg::u128::relaxed:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        sltu              $a5, $zero, $a1
+        sub.d             $a3, $zero, $a1
+        sub.d             $a4, $zero, $a2
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::neg::u128::release:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        sltu              $a5, $zero, $a1
+        sub.d             $a3, $zero, $a1
+        sub.d             $a4, $zero, $a2
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
 asm_test::not::u8::acqrel:
         andi              $a1, $a0, 3
         bstrins.d         $a0, $zero, 1, 0
@@ -5094,6 +6989,61 @@ asm_test::not::bool::release:
         amxor_db.w        $a2, $a1, $a0
         ret
 
+asm_test::not::u128::acqrel:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        nor               $a3, $a1, $zero
+        nor               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::not::u128::seqcst:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        nor               $a3, $a1, $zero
+        nor               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::not::u128::acquire:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        nor               $a3, $a1, $zero
+        nor               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::not::u128::relaxed:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        nor               $a3, $a1, $zero
+        nor               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::not::u128::release:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        nor               $a3, $a1, $zero
+        nor               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
 asm_test::sub::u8::acqrel_zero:
         bstrins.d         $a0, $zero, 1, 0
         amor_db.w         $a1, $zero, $a0
@@ -5282,6 +7232,136 @@ asm_test::sub::u64::relaxed:
 asm_test::sub::u64::release:
         sub.d             $a1, $zero, $a1
         amadd_db.d        $a2, $a1, $a0
+        ret
+
+asm_test::sub::u128::acqrel_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        sltu              $a5, $a1, $zero
+        sub.d             $a3, $a1, $zero
+        sub.d             $a4, $a2, $zero
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::sub::u128::seqcst_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        sltu              $a5, $a1, $zero
+        sub.d             $a3, $a1, $zero
+        sub.d             $a4, $a2, $zero
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::sub::u128::acquire_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        sltu              $a5, $a1, $zero
+        sub.d             $a3, $a1, $zero
+        sub.d             $a4, $a2, $zero
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::sub::u128::relaxed_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        sltu              $a5, $a1, $zero
+        sub.d             $a3, $a1, $zero
+        sub.d             $a4, $a2, $zero
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::sub::u128::release_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        sltu              $a5, $a1, $zero
+        sub.d             $a3, $a1, $zero
+        sub.d             $a4, $a2, $zero
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::sub::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a3, $a1
+        sub.d             $a5, $a3, $a1
+        sub.d             $a6, $a4, $a2
+        sub.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::sub::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a3, $a1
+        sub.d             $a5, $a3, $a1
+        sub.d             $a6, $a4, $a2
+        sub.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::sub::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a3, $a1
+        sub.d             $a5, $a3, $a1
+        sub.d             $a6, $a4, $a2
+        sub.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::sub::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a3, $a1
+        sub.d             $a5, $a3, $a1
+        sub.d             $a6, $a4, $a2
+        sub.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::sub::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a3, $a1
+        sub.d             $a5, $a3, $a1
+        sub.d             $a6, $a4, $a2
+        sub.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
         ret
 
 asm_test::xor::u8::acqrel_zero:
@@ -5604,6 +7684,116 @@ asm_test::xor::bool::release:
         amxor_db.w        $a2, $a1, $a0
         ret
 
+asm_test::xor::u128::acqrel_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        xor               $a3, $a1, $zero
+        xor               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::xor::u128::seqcst_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        xor               $a3, $a1, $zero
+        xor               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::xor::u128::acquire_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        xor               $a3, $a1, $zero
+        xor               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::xor::u128::relaxed_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        xor               $a3, $a1, $zero
+        xor               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::xor::u128::release_zero:
+0:
+        ll.d              $a1, $a0, 0
+        dbar              20
+        ld.d              $a2, $a0, 8
+        xor               $a3, $a1, $zero
+        xor               $a4, $a2, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        ret
+
+asm_test::xor::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a3, $a1
+        xor               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::xor::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a3, $a1
+        xor               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::xor::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a3, $a1
+        xor               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::xor::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a3, $a1
+        xor               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
+asm_test::xor::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a3, $a1
+        xor               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        ret
+
 asm_test::load::u8::seqcst:
         ld.b              $a0, $a0, 0
         dbar              16
@@ -5709,6 +7899,26 @@ asm_test::load::bool::acquire:
 asm_test::load::bool::relaxed:
         ld.b              $a0, $a0, 0
         andi              $a0, $a0, 255
+        ret
+
+asm_test::load::u128::seqcst:
+        vld               $vr0, $a0, 0
+        vpickve2gr.d      $a0, $vr0, 0
+        vpickve2gr.d      $a1, $vr0, 1
+        dbar              16
+        ret
+
+asm_test::load::u128::acquire:
+        vld               $vr0, $a0, 0
+        vpickve2gr.d      $a0, $vr0, 0
+        vpickve2gr.d      $a1, $vr0, 1
+        dbar              20
+        ret
+
+asm_test::load::u128::relaxed:
+        vld               $vr0, $a0, 0
+        vpickve2gr.d      $a0, $vr0, 0
+        vpickve2gr.d      $a1, $vr0, 1
         ret
 
 asm_test::swap::u8::acqrel:
@@ -5951,6 +8161,71 @@ asm_test::swap::bool::release:
         andi              $a0, $a2, 255
         ret
 
+asm_test::swap::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        move              $a5, $a1
+        move              $a6, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::swap::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        move              $a5, $a1
+        move              $a6, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::swap::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        move              $a5, $a1
+        move              $a6, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::swap::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        move              $a5, $a1
+        move              $a6, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::swap::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        move              $a5, $a1
+        move              $a6, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
 asm_test::store::u8::seqcst:
         dbar              16
         st.b              $a1, $a0, 0
@@ -6048,6 +8323,27 @@ asm_test::store::bool::relaxed:
 asm_test::store::bool::release:
         dbar              18
         st.b              $a1, $a0, 0
+        ret
+
+asm_test::store::u128::seqcst:
+        vinsgr2vr.d       $vr0, $a1, 0
+        vinsgr2vr.d       $vr0, $a2, 1
+        dbar              16
+        vst               $vr0, $a0, 0
+        dbar              16
+        ret
+
+asm_test::store::u128::relaxed:
+        vinsgr2vr.d       $vr0, $a1, 0
+        vinsgr2vr.d       $vr0, $a2, 1
+        vst               $vr0, $a0, 0
+        ret
+
+asm_test::store::u128::release:
+        vinsgr2vr.d       $vr0, $a1, 0
+        vinsgr2vr.d       $vr0, $a2, 1
+        dbar              18
+        vst               $vr0, $a0, 0
         ret
 
 asm_test::bit_set::u8::acqrel:
@@ -6257,6 +8553,126 @@ asm_test::bit_set::u64::release:
         sll.d             $a1, $a2, $a1
         amor_db.d         $a2, $a1, $a0
         and               $a0, $a2, $a1
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_set::u128::acqrel:
+        ori               $a2, $zero, 1
+        sll.d             $a3, $a2, $a1
+        andi              $a1, $a1, 127
+        addi.d            $a1, $a1, -64
+        srai.d            $a4, $a1, 63
+        and               $a3, $a4, $a3
+        sll.d             $a2, $a2, $a1
+        slti              $a1, $a1, 0
+        masknez           $a1, $a2, $a1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a2, $a3
+        or                $a6, $a4, $a1
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        and               $a0, $a4, $a1
+        and               $a1, $a2, $a3
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_set::u128::seqcst:
+        ori               $a2, $zero, 1
+        sll.d             $a3, $a2, $a1
+        andi              $a1, $a1, 127
+        addi.d            $a1, $a1, -64
+        srai.d            $a4, $a1, 63
+        and               $a3, $a4, $a3
+        sll.d             $a2, $a2, $a1
+        slti              $a1, $a1, 0
+        masknez           $a1, $a2, $a1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a2, $a3
+        or                $a6, $a4, $a1
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        and               $a0, $a4, $a1
+        and               $a1, $a2, $a3
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_set::u128::acquire:
+        ori               $a2, $zero, 1
+        sll.d             $a3, $a2, $a1
+        andi              $a1, $a1, 127
+        addi.d            $a1, $a1, -64
+        srai.d            $a4, $a1, 63
+        and               $a3, $a4, $a3
+        sll.d             $a2, $a2, $a1
+        slti              $a1, $a1, 0
+        masknez           $a1, $a2, $a1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a2, $a3
+        or                $a6, $a4, $a1
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        and               $a0, $a4, $a1
+        and               $a1, $a2, $a3
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_set::u128::relaxed:
+        ori               $a2, $zero, 1
+        sll.d             $a3, $a2, $a1
+        andi              $a1, $a1, 127
+        addi.d            $a1, $a1, -64
+        srai.d            $a4, $a1, 63
+        and               $a3, $a4, $a3
+        sll.d             $a2, $a2, $a1
+        slti              $a1, $a1, 0
+        masknez           $a1, $a2, $a1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a2, $a3
+        or                $a6, $a4, $a1
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        and               $a0, $a4, $a1
+        and               $a1, $a2, $a3
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_set::u128::release:
+        ori               $a2, $zero, 1
+        sll.d             $a3, $a2, $a1
+        andi              $a1, $a1, 127
+        addi.d            $a1, $a1, -64
+        srai.d            $a4, $a1, 63
+        and               $a3, $a4, $a3
+        sll.d             $a2, $a2, $a1
+        slti              $a1, $a1, 0
+        masknez           $a1, $a2, $a1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a2, $a3
+        or                $a6, $a4, $a1
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        and               $a0, $a4, $a1
+        and               $a1, $a2, $a3
+        or                $a0, $a1, $a0
         sltu              $a0, $zero, $a0
         ret
 
@@ -6780,6 +9196,196 @@ asm_test::fetch_or::bool::release:
         andi              $a0, $a0, 1
         ret
 
+asm_test::fetch_or::u128::acqrel_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        or                $a4, $a2, $a3
+        or                $a5, $a1, $a3
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_or::u128::seqcst_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        or                $a4, $a2, $a3
+        or                $a5, $a1, $a3
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_or::u128::acqrel_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        move              $a3, $a2
+        move              $a4, $a1
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_or::u128::acquire_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        or                $a4, $a2, $a3
+        or                $a5, $a1, $a3
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_or::u128::relaxed_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        or                $a4, $a2, $a3
+        or                $a5, $a1, $a3
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_or::u128::release_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        or                $a4, $a2, $a3
+        or                $a5, $a1, $a3
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_or::u128::seqcst_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        move              $a3, $a2
+        move              $a4, $a1
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_or::u128::acquire_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        move              $a3, $a2
+        move              $a4, $a1
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_or::u128::relaxed_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        move              $a3, $a2
+        move              $a4, $a1
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_or::u128::release_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        move              $a3, $a2
+        move              $a4, $a1
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_or::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a3, $a1
+        or                $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_or::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a3, $a1
+        or                $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_or::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a3, $a1
+        or                $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_or::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a3, $a1
+        or                $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_or::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        or                $a5, $a3, $a1
+        or                $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
 asm_test::bit_clear::u8::acqrel:
         andi              $a1, $a1, 7
         ori               $a2, $zero, 1
@@ -7042,6 +9648,136 @@ asm_test::bit_clear::u64::release:
         nor               $a2, $a1, $zero
         amand_db.d        $a3, $a2, $a0
         and               $a0, $a3, $a1
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_clear::u128::acqrel:
+        andi              $a2, $a1, 127
+        addi.d            $a2, $a2, -64
+        ori               $a3, $zero, 1
+        sll.d             $a4, $a3, $a2
+        slti              $a5, $a2, 0
+        masknez           $a4, $a4, $a5
+        sll.d             $a1, $a3, $a1
+        srai.d            $a2, $a2, 63
+        and               $a1, $a2, $a1
+        nor               $a2, $a1, $zero
+        nor               $a3, $a4, $zero
+0:
+        ll.d              $a5, $a0, 0
+        dbar              20
+        ld.d              $a6, $a0, 8
+        and               $a7, $a5, $a2
+        and               $t0, $a6, $a3
+        sc.q              $a7, $t0, $a0
+        beqz              $a7, 0b
+        and               $a0, $a6, $a4
+        and               $a1, $a5, $a1
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_clear::u128::seqcst:
+        andi              $a2, $a1, 127
+        addi.d            $a2, $a2, -64
+        ori               $a3, $zero, 1
+        sll.d             $a4, $a3, $a2
+        slti              $a5, $a2, 0
+        masknez           $a4, $a4, $a5
+        sll.d             $a1, $a3, $a1
+        srai.d            $a2, $a2, 63
+        and               $a1, $a2, $a1
+        nor               $a2, $a1, $zero
+        nor               $a3, $a4, $zero
+0:
+        ll.d              $a5, $a0, 0
+        dbar              20
+        ld.d              $a6, $a0, 8
+        and               $a7, $a5, $a2
+        and               $t0, $a6, $a3
+        sc.q              $a7, $t0, $a0
+        beqz              $a7, 0b
+        and               $a0, $a6, $a4
+        and               $a1, $a5, $a1
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_clear::u128::acquire:
+        andi              $a2, $a1, 127
+        addi.d            $a2, $a2, -64
+        ori               $a3, $zero, 1
+        sll.d             $a4, $a3, $a2
+        slti              $a5, $a2, 0
+        masknez           $a4, $a4, $a5
+        sll.d             $a1, $a3, $a1
+        srai.d            $a2, $a2, 63
+        and               $a1, $a2, $a1
+        nor               $a2, $a1, $zero
+        nor               $a3, $a4, $zero
+0:
+        ll.d              $a5, $a0, 0
+        dbar              20
+        ld.d              $a6, $a0, 8
+        and               $a7, $a5, $a2
+        and               $t0, $a6, $a3
+        sc.q              $a7, $t0, $a0
+        beqz              $a7, 0b
+        and               $a0, $a6, $a4
+        and               $a1, $a5, $a1
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_clear::u128::relaxed:
+        andi              $a2, $a1, 127
+        addi.d            $a2, $a2, -64
+        ori               $a3, $zero, 1
+        sll.d             $a4, $a3, $a2
+        slti              $a5, $a2, 0
+        masknez           $a4, $a4, $a5
+        sll.d             $a1, $a3, $a1
+        srai.d            $a2, $a2, 63
+        and               $a1, $a2, $a1
+        nor               $a2, $a1, $zero
+        nor               $a3, $a4, $zero
+0:
+        ll.d              $a5, $a0, 0
+        dbar              20
+        ld.d              $a6, $a0, 8
+        and               $a7, $a5, $a2
+        and               $t0, $a6, $a3
+        sc.q              $a7, $t0, $a0
+        beqz              $a7, 0b
+        and               $a0, $a6, $a4
+        and               $a1, $a5, $a1
+        or                $a0, $a1, $a0
+        sltu              $a0, $zero, $a0
+        ret
+
+asm_test::bit_clear::u128::release:
+        andi              $a2, $a1, 127
+        addi.d            $a2, $a2, -64
+        ori               $a3, $zero, 1
+        sll.d             $a4, $a3, $a2
+        slti              $a5, $a2, 0
+        masknez           $a4, $a4, $a5
+        sll.d             $a1, $a3, $a1
+        srai.d            $a2, $a2, 63
+        and               $a1, $a2, $a1
+        nor               $a2, $a1, $zero
+        nor               $a3, $a4, $zero
+0:
+        ll.d              $a5, $a0, 0
+        dbar              20
+        ld.d              $a6, $a0, 8
+        and               $a7, $a5, $a2
+        and               $t0, $a6, $a3
+        sc.q              $a7, $t0, $a0
+        beqz              $a7, 0b
+        and               $a0, $a6, $a4
+        and               $a1, $a5, $a1
+        or                $a0, $a1, $a0
         sltu              $a0, $zero, $a0
         ret
 
@@ -7645,6 +10381,151 @@ asm_test::fetch_add::u64::release:
         move              $a0, $a2
         ret
 
+asm_test::fetch_add::u128::acqrel_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        add.d             $a3, $a2, $zero
+        sltu              $a5, $a3, $a2
+        add.d             $a4, $a1, $zero
+        add.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_add::u128::seqcst_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        add.d             $a3, $a2, $zero
+        sltu              $a5, $a3, $a2
+        add.d             $a4, $a1, $zero
+        add.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_add::u128::acquire_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        add.d             $a3, $a2, $zero
+        sltu              $a5, $a3, $a2
+        add.d             $a4, $a1, $zero
+        add.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_add::u128::relaxed_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        add.d             $a3, $a2, $zero
+        sltu              $a5, $a3, $a2
+        add.d             $a4, $a1, $zero
+        add.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_add::u128::release_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        add.d             $a3, $a2, $zero
+        sltu              $a5, $a3, $a2
+        add.d             $a4, $a1, $zero
+        add.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_add::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        add.d             $a5, $a3, $a1
+        sltu              $a7, $a5, $a3
+        add.d             $a6, $a4, $a2
+        add.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_add::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        add.d             $a5, $a3, $a1
+        sltu              $a7, $a5, $a3
+        add.d             $a6, $a4, $a2
+        add.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_add::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        add.d             $a5, $a3, $a1
+        sltu              $a7, $a5, $a3
+        add.d             $a6, $a4, $a2
+        add.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_add::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        add.d             $a5, $a3, $a1
+        sltu              $a7, $a5, $a3
+        add.d             $a6, $a4, $a2
+        add.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_add::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        add.d             $a5, $a3, $a1
+        sltu              $a7, $a5, $a3
+        add.d             $a6, $a4, $a2
+        add.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
 asm_test::fetch_and::u8::acqrel_all:
         andi              $a1, $a0, 3
         bstrins.d         $a0, $zero, 1, 0
@@ -8190,6 +11071,196 @@ asm_test::fetch_and::bool::release:
         andi              $a0, $a0, 1
         ret
 
+asm_test::fetch_and::u128::acqrel_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a4, $a2, $a3
+        and               $a5, $a1, $a3
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_and::u128::seqcst_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a4, $a2, $a3
+        and               $a5, $a1, $a3
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_and::u128::acqrel_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a3, $a2, $zero
+        and               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_and::u128::acquire_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a4, $a2, $a3
+        and               $a5, $a1, $a3
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_and::u128::relaxed_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a4, $a2, $a3
+        and               $a5, $a1, $a3
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_and::u128::release_all:
+        addi.w            $a3, $zero, -1
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a4, $a2, $a3
+        and               $a5, $a1, $a3
+        sc.q              $a4, $a5, $a0
+        beqz              $a4, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_and::u128::seqcst_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a3, $a2, $zero
+        and               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_and::u128::acquire_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a3, $a2, $zero
+        and               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_and::u128::relaxed_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a3, $a2, $zero
+        and               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_and::u128::release_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        and               $a3, $a2, $zero
+        and               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_and::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        and               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_and::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        and               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_and::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        and               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_and::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        and               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_and::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        and               $a5, $a3, $a1
+        and               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
 asm_test::fetch_max::i8::acqrel:
         move              $a2, $a0
         ld.b              $a0, $a0, 0
@@ -8548,6 +11619,121 @@ asm_test::fetch_max::i64::relaxed:
 asm_test::fetch_max::i64::release:
         ammax_db.d        $a2, $a1, $a0
         move              $a0, $a2
+        ret
+
+asm_test::fetch_max::i128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        slt               $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a1, $a7
+        masknez           $a5, $a3, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a2, $a7
+        masknez           $a6, $a4, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_max::i128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        slt               $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a1, $a7
+        masknez           $a5, $a3, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a2, $a7
+        masknez           $a6, $a4, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_max::i128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        slt               $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a1, $a7
+        masknez           $a5, $a3, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a2, $a7
+        masknez           $a6, $a4, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_max::i128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        slt               $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a1, $a7
+        masknez           $a5, $a3, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a2, $a7
+        masknez           $a6, $a4, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_max::i128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        slt               $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a1, $a7
+        masknez           $a5, $a3, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a2, $a7
+        masknez           $a6, $a4, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
         ret
 
 asm_test::fetch_min::i8::acqrel:
@@ -8920,6 +12106,121 @@ asm_test::fetch_min::i64::release:
         move              $a0, $a2
         ret
 
+asm_test::fetch_min::i128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        slt               $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a3, $a7
+        masknez           $a5, $a1, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a4, $a7
+        masknez           $a6, $a2, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_min::i128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        slt               $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a3, $a7
+        masknez           $a5, $a1, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a4, $a7
+        masknez           $a6, $a2, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_min::i128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        slt               $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a3, $a7
+        masknez           $a5, $a1, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a4, $a7
+        masknez           $a6, $a2, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_min::i128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        slt               $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a3, $a7
+        masknez           $a5, $a1, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a4, $a7
+        masknez           $a6, $a2, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_min::i128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        slt               $a7, $a4, $a2
+        sltu              $t0, $a3, $a1
+        xor               $t1, $a4, $a2
+        maskeqz           $a7, $a7, $t1
+        masknez           $t0, $t0, $t1
+        or                $a7, $a7, $t0
+        maskeqz           $t0, $a3, $a7
+        masknez           $a5, $a1, $a7
+        or                $a5, $a5, $t0
+        maskeqz           $t0, $a4, $a7
+        masknez           $a6, $a2, $a7
+        or                $a6, $a6, $t0
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
 asm_test::fetch_neg::u8::acqrel:
         move              $a1, $a0
         ld.b              $a0, $a0, 0
@@ -9220,6 +12521,76 @@ asm_test::fetch_neg::u64::release:
         bne               $a0, $a2, 0b
         ret
 
+asm_test::fetch_neg::u128::acqrel:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        sltu              $a5, $zero, $a2
+        sub.d             $a3, $zero, $a2
+        sub.d             $a4, $zero, $a1
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_neg::u128::seqcst:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        sltu              $a5, $zero, $a2
+        sub.d             $a3, $zero, $a2
+        sub.d             $a4, $zero, $a1
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_neg::u128::acquire:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        sltu              $a5, $zero, $a2
+        sub.d             $a3, $zero, $a2
+        sub.d             $a4, $zero, $a1
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_neg::u128::relaxed:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        sltu              $a5, $zero, $a2
+        sub.d             $a3, $zero, $a2
+        sub.d             $a4, $zero, $a1
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_neg::u128::release:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        sltu              $a5, $zero, $a2
+        sub.d             $a3, $zero, $a2
+        sub.d             $a4, $zero, $a1
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
 asm_test::fetch_not::u8::acqrel:
         slli.d            $a1, $a0, 3
         bstrins.d         $a0, $zero, 1, 0
@@ -9423,6 +12794,66 @@ asm_test::fetch_not::bool::release:
         amxor_db.w        $a3, $a2, $a0
         srl.w             $a0, $a3, $a1
         andi              $a0, $a0, 1
+        ret
+
+asm_test::fetch_not::u128::acqrel:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        nor               $a3, $a2, $zero
+        nor               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_not::u128::seqcst:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        nor               $a3, $a2, $zero
+        nor               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_not::u128::acquire:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        nor               $a3, $a2, $zero
+        nor               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_not::u128::relaxed:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        nor               $a3, $a2, $zero
+        nor               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_not::u128::release:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        nor               $a3, $a2, $zero
+        nor               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
         ret
 
 asm_test::fetch_sub::u8::acqrel_zero:
@@ -9945,6 +13376,151 @@ asm_test::fetch_sub::u64::release:
         move              $a0, $a1
         ret
 
+asm_test::fetch_sub::u128::acqrel_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        sltu              $a5, $a2, $zero
+        sub.d             $a3, $a2, $zero
+        sub.d             $a4, $a1, $zero
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_sub::u128::seqcst_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        sltu              $a5, $a2, $zero
+        sub.d             $a3, $a2, $zero
+        sub.d             $a4, $a1, $zero
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_sub::u128::acquire_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        sltu              $a5, $a2, $zero
+        sub.d             $a3, $a2, $zero
+        sub.d             $a4, $a1, $zero
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_sub::u128::relaxed_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        sltu              $a5, $a2, $zero
+        sub.d             $a3, $a2, $zero
+        sub.d             $a4, $a1, $zero
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_sub::u128::release_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        sltu              $a5, $a2, $zero
+        sub.d             $a3, $a2, $zero
+        sub.d             $a4, $a1, $zero
+        sub.d             $a4, $a4, $a5
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_sub::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a3, $a1
+        sub.d             $a5, $a3, $a1
+        sub.d             $a6, $a4, $a2
+        sub.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_sub::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a3, $a1
+        sub.d             $a5, $a3, $a1
+        sub.d             $a6, $a4, $a2
+        sub.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_sub::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a3, $a1
+        sub.d             $a5, $a3, $a1
+        sub.d             $a6, $a4, $a2
+        sub.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_sub::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a3, $a1
+        sub.d             $a5, $a3, $a1
+        sub.d             $a6, $a4, $a2
+        sub.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_sub::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        sltu              $a7, $a3, $a1
+        sub.d             $a5, $a3, $a1
+        sub.d             $a6, $a4, $a2
+        sub.d             $a6, $a6, $a7
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
 asm_test::fetch_xor::u8::acqrel_zero:
         andi              $a1, $a0, 3
         bstrins.d         $a0, $zero, 1, 0
@@ -10343,4 +13919,129 @@ asm_test::fetch_xor::bool::release:
         amxor_db.w        $a3, $a1, $a0
         srl.w             $a0, $a3, $a2
         andi              $a0, $a0, 1
+        ret
+
+asm_test::fetch_xor::u128::acqrel_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        xor               $a3, $a2, $zero
+        xor               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_xor::u128::seqcst_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        xor               $a3, $a2, $zero
+        xor               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_xor::u128::acquire_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        xor               $a3, $a2, $zero
+        xor               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_xor::u128::relaxed_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        xor               $a3, $a2, $zero
+        xor               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_xor::u128::release_zero:
+0:
+        ll.d              $a2, $a0, 0
+        dbar              20
+        ld.d              $a1, $a0, 8
+        xor               $a3, $a2, $zero
+        xor               $a4, $a1, $zero
+        sc.q              $a3, $a4, $a0
+        beqz              $a3, 0b
+        move              $a0, $a2
+        ret
+
+asm_test::fetch_xor::u128::acqrel:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a3, $a1
+        xor               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_xor::u128::seqcst:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a3, $a1
+        xor               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_xor::u128::acquire:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a3, $a1
+        xor               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_xor::u128::relaxed:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a3, $a1
+        xor               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
+        ret
+
+asm_test::fetch_xor::u128::release:
+0:
+        ll.d              $a3, $a0, 0
+        dbar              20
+        ld.d              $a4, $a0, 8
+        xor               $a5, $a3, $a1
+        xor               $a6, $a4, $a2
+        sc.q              $a5, $a6, $a0
+        beqz              $a5, 0b
+        move              $a0, $a3
+        move              $a1, $a4
         ret

@@ -185,6 +185,13 @@ fn test_is_lock_free() {
             any(target_feature = "zacas", portable_atomic_target_feature = "zacas"),
         ),
         all(
+            target_arch = "loongarch64",
+            not(any(miri, portable_atomic_sanitize_thread)),
+            not(portable_atomic_no_asm),
+            any(target_feature = "lsx", portable_atomic_target_feature = "lsx"),
+            any(target_feature = "scq", portable_atomic_target_feature = "scq"),
+        ),
+        all(
             target_arch = "powerpc64",
             not(all(
                 any(miri, portable_atomic_sanitize_thread),
@@ -222,6 +229,7 @@ fn test_is_lock_free() {
             target_arch = "x86_64",
             target_arch = "powerpc64",
             target_arch = "riscv64",
+            target_arch = "loongarch64",
         )))]
         {
             assert!(!AtomicI128::is_lock_free());
@@ -249,6 +257,22 @@ fn test_is_lock_free() {
         #[cfg(target_arch = "riscv64")]
         {
             // TODO(riscv): check detect.has_zacas
+        }
+        #[cfg(target_arch = "loongarch64")]
+        {
+            // 128-bit atomics are lock-free only if both lsx and scq are available.
+            let has_lsx_scq = cfg!(all(
+                feature = "fallback",
+                not(portable_atomic_no_outline_atomics),
+                not(portable_atomic_pre_llvm_20),
+                not(any(miri, portable_atomic_sanitize_thread)),
+                not(portable_atomic_test_detect_false),
+                any(target_feature = "lsx", portable_atomic_target_feature = "lsx"),
+            )) && std::arch::is_loongarch_feature_detected!("scq");
+            assert_eq!(AtomicI128::is_lock_free(), has_lsx_scq);
+            assert_eq!(AtomicU128::is_lock_free(), has_lsx_scq);
+            #[cfg(all(feature = "float", portable_atomic_unstable_f128))]
+            assert_eq!(AtomicF128::is_lock_free(), has_lsx_scq);
         }
     }
 }
