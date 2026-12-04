@@ -12,6 +12,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+- Support native 128-bit atomic operations on loongarch64 using `sc.q` and `vld`/`vst`. This requires both the `lsx` target feature (enabled by default on loongarch64 Linux targets) and the `scq` target feature; if `lsx` is not enabled at compile-time, all 128-bit atomic operations use the fallback implementation. If the `scq` target feature is not enabled at compile-time (e.g., by `-C target-cpu=la664`), run-time detection (CPUCFG) is used to check whether `sc.q` is available.
+
 - Xtensa: implement atomic operations on ESP32 / ESP32-S3 in inline assembly (`s32c1i`), and route operations on PSRAM addresses, where `s32c1i` does not behave atomically, through a critical section. This keeps atomic CAS and the 64-bit and 128-bit lock-based fallbacks available on these chips even though the compiler cannot expose atomic CAS on them.
 
 ## [1.15.0] - 2026-08-09

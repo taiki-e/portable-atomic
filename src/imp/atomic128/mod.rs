@@ -29,6 +29,25 @@ See README.md for details.
 #[cfg_attr(any(miri, portable_atomic_sanitize_thread), path = "intrinsics.rs")]
 pub(super) mod aarch64;
 
+// loongarch64
+#[cfg(all(
+    target_arch = "loongarch64",
+    not(any(miri, portable_atomic_sanitize_thread)),
+    not(portable_atomic_no_asm),
+    // 128-bit atomics are lock-free only if both lsx and scq are available.
+    any(target_feature = "lsx", portable_atomic_target_feature = "lsx"),
+    any(
+        target_feature = "scq",
+        portable_atomic_target_feature = "scq",
+        all(
+            feature = "fallback",
+            not(portable_atomic_no_outline_atomics),
+            not(portable_atomic_pre_llvm_20), // sc.q requires LLVM 20+ assembler
+        ),
+    ),
+))]
+pub(super) mod loongarch64;
+
 // powerpc64
 #[cfg(all(
     target_arch = "powerpc64",

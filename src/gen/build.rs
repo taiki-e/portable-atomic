@@ -83,7 +83,7 @@ pub(crate) static POWERPC_QUADWORD_ATOMICS_CPU: &[&str] = &[
     "pwr8",
     "pwr9",
 ];
-pub(crate) static LOONGARCH64_LAM_BH_LAMCAS_CPU: &[&str] = &[
+pub(crate) static LOONGARCH64_LAM_BH_LAMCAS_SCQ_CPU: &[&str] = &[
     "la664",
 ];
 pub(crate) static AVR_RMW_CPU: &[&str] = &[

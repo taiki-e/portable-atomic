@@ -254,6 +254,14 @@ macro_rules! atomic {
                     not(portable_atomic_no_outline_atomics),
                     any(target_os = "linux", target_os = "android"),
                 ),
+                all(
+                    target_arch = "loongarch64",
+                    not(any(miri, portable_atomic_sanitize_thread)),
+                    not(portable_atomic_no_asm),
+                    any(target_feature = "lsx", portable_atomic_target_feature = "lsx"),
+                    not(portable_atomic_no_outline_atomics),
+                    not(portable_atomic_pre_llvm_20),
+                ),
             )),
         ))]
         items!({
@@ -345,6 +353,14 @@ macro_rules! atomic {
                     any(not(portable_atomic_no_asm), portable_atomic_unstable_asm),
                     not(portable_atomic_no_outline_atomics),
                     any(target_os = "linux", target_os = "android"),
+                ),
+                all(
+                    target_arch = "loongarch64",
+                    not(any(miri, portable_atomic_sanitize_thread)),
+                    not(portable_atomic_no_asm),
+                    any(target_feature = "lsx", portable_atomic_target_feature = "lsx"),
+                    not(portable_atomic_no_outline_atomics),
+                    not(portable_atomic_pre_llvm_20),
                 ),
             ),
             allow(dead_code)

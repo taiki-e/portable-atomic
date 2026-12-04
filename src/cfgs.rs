@@ -296,6 +296,13 @@ mod atomic_64_macros {
             any(target_feature = "zacas", portable_atomic_target_feature = "zacas"),
         ),
         all(
+            target_arch = "loongarch64",
+            not(any(miri, portable_atomic_sanitize_thread)),
+            not(portable_atomic_no_asm),
+            any(target_feature = "lsx", portable_atomic_target_feature = "lsx"),
+            any(target_feature = "scq", portable_atomic_target_feature = "scq"),
+        ),
+        all(
             target_arch = "powerpc64",
             not(all(
                 any(miri, portable_atomic_sanitize_thread),
@@ -385,6 +392,13 @@ mod atomic_128_macros {
             not(any(miri, portable_atomic_sanitize_thread)),
             any(not(portable_atomic_no_asm), portable_atomic_unstable_asm),
             any(target_feature = "zacas", portable_atomic_target_feature = "zacas"),
+        ),
+        all(
+            target_arch = "loongarch64",
+            not(any(miri, portable_atomic_sanitize_thread)),
+            not(portable_atomic_no_asm),
+            any(target_feature = "lsx", portable_atomic_target_feature = "lsx"),
+            any(target_feature = "scq", portable_atomic_target_feature = "scq"),
         ),
         all(
             target_arch = "powerpc64",
