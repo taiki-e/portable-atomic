@@ -602,7 +602,7 @@ jobs:
               OpenBSD) retry sudo pkg_add rust ;;
               SunOS)
                 if [[ "$(/usr/bin/uname -o)" == 'illumos' ]]; then
-                  sudo pkg install developer/gcc14 ooce/developer/aarch64-gcc14 ooce/developer/rust jq
+                  retry sudo pkg install developer/gcc14 ooce/developer/aarch64-gcc14 ooce/developer/rust jq
                   # Copy libraries that missing in ooce/developer/aarch64-sysroot.
                   for src_lib in missing-libs/*; do
                     lib="${src_lib##*/}"

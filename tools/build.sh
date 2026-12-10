@@ -282,7 +282,7 @@ build() {
   local args=("${base_args[@]}")
   local target_rustflags="${base_rustflags}"
   local rustc_target_flags=()
-  if ! grep -Eq "^${target}$" <<<"${rustc_target_list}" || [[ -f "target-specs/${target}.json" ]]; then
+  if ! grep -Fxq -- "${target}" <<<"${rustc_target_list}" || [[ -f "target-specs/${target}.json" ]]; then
     if [[ "${target}" == "avr-none" ]]; then
       target=avr-unknown-gnu-atmega2560 # custom target
     fi
@@ -318,7 +318,7 @@ build() {
     local no_target_flags=1
   fi
   local cfgs
-  if grep -Eq "^${target}$" <<<"${rustup_target_list}"; then
+  if grep -Fxq -- "${target}" <<<"${rustup_target_list}"; then
     cfgs=$(RUSTC_BOOTSTRAP=1 rustc ${pre_args[@]+"${pre_args[@]}"} --print cfg ${rustc_target_flags[@]+"${rustc_target_flags[@]}"})
     retry rustup ${pre_args[@]+"${pre_args[@]}"} target add "${target}" &>/dev/null
     # core/alloc/std sets feature(strict_provenance_lints), so we cannot use

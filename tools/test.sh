@@ -150,7 +150,7 @@ if [[ -z "${target}" ]] && [[ ${#build_std[@]} -gt 0 ]]; then
   target="${target:-"${host}"}"
 fi
 if [[ -n "${target}" ]]; then
-  if ! grep -Eq "^${target}$" <<<"${rustc_target_list}" || [[ -f "target-specs/${target}.json" ]]; then
+  if ! grep -Fxq -- "${target}" <<<"${rustc_target_list}" || [[ -f "target-specs/${target}.json" ]]; then
     if [[ ! -f "target-specs/${target}.json" ]]; then
       bail "target '${target}' not available on ${rustc_version}"
     fi
@@ -170,7 +170,7 @@ if [[ -n "${target}" ]]; then
   fi
   args+=("${target_flags[@]}")
   if type -P rustup >/dev/null; then
-    if grep -Eq "^${target}$" <<<"${rustup_target_list}"; then
+    if grep -Fxq -- "${target}" <<<"${rustup_target_list}"; then
       retry rustup ${pre_args[@]+"${pre_args[@]}"} target add "${target}" &>/dev/null
     elif [[ -n "${nightly}" ]]; then
       if [[ ${#build_std[@]} -eq 0 ]]; then
