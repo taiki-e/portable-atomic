@@ -282,7 +282,7 @@ build() {
   local args=("${base_args[@]}")
   local target_rustflags="${base_rustflags}"
   local rustc_target_flags=()
-  if ! grep -Eq "^${target}$" <<<"${rustc_target_list}" || [[ -f "target-specs/${target}.json" ]]; then
+  if ! grep -Fxq -- "${target}" <<<"${rustc_target_list}" || [[ -f "target-specs/${target}.json" ]]; then
     if [[ "${target}" == "avr-none" ]]; then
       target=avr-unknown-gnu-atmega2560 # custom target
     fi
@@ -318,7 +318,7 @@ build() {
     local no_target_flags=1
   fi
   local cfgs
-  if grep -Eq "^${target}$" <<<"${rustup_target_list}"; then
+  if grep -Fxq -- "${target}" <<<"${rustup_target_list}"; then
     cfgs=$(RUSTC_BOOTSTRAP=1 rustc ${pre_args[@]+"${pre_args[@]}"} --print cfg ${rustc_target_flags[@]+"${rustc_target_flags[@]}"})
     retry rustup ${pre_args[@]+"${pre_args[@]}"} target add "${target}" &>/dev/null
     # core/alloc/std sets feature(strict_provenance_lints), so we cannot use
@@ -351,7 +351,7 @@ build() {
       # On musl, building std with pre-1.59 nightly requires musl toolchain.
       args+=(-Z build-std="core")
       args+=(--exclude-features "std")
-    elif grep -Eq '^panic="abort"' <<<"${cfgs}"; then
+    elif grep -Fxq 'panic="abort"' <<<"${cfgs}"; then
       args+=(-Z build-std="panic_abort,std")
     else
       args+=(-Z build-std)
@@ -367,7 +367,7 @@ build() {
       has_atomic_cas=''
     fi
   else
-    if ! grep -Eq '^target_has_atomic="cas"' <<<"${cfgs}"; then
+    if ! grep -Fxq 'target_has_atomic="cas"' <<<"${cfgs}"; then
       has_atomic_cas=''
     fi
   fi
@@ -640,7 +640,7 @@ build() {
         # Script to get builtin targets that support crt-static:
         #   rustc -Z unstable-options --print all-target-specs-json | jq -r '. | to_entries[] | if .value."crt-static-respected" == true then .value.os else empty end' | LC_ALL=C sort -u | tr '\n' '|' | sed -E 's/\|$/\n/g'
         if grep -Eq "^target_os=\"(aix|android|freebsd|hurd|linux|nto|redox|teeos|trusty|vxworks|wasi|windows)\"" <<<"${cfgs}"; then
-          if grep -Eq '^target_feature="crt-static"' <<<"${cfgs}"; then
+          if grep -Fxq 'target_feature="crt-static"' <<<"${cfgs}"; then
             CARGO_TARGET_DIR="${target_dir}/no-crt-static" \
               RUSTFLAGS="${target_rustflags} -C target-feature=-crt-static" \
               x_cargo "${args[@]}" "$@"
@@ -678,7 +678,7 @@ build() {
   case "${target}" in
     x86_64*)
       # Apple, Windows (except Windows 7, since Rust 1.78), and Fuchsia (since Rust 1.87) targets are +cmpxchg16b by default
-      if ! grep -Eq '^target_feature="cmpxchg16b"' <<<"${cfgs}"; then
+      if ! grep -Fxq 'target_feature="cmpxchg16b"' <<<"${cfgs}"; then
         CARGO_TARGET_DIR="${target_dir}/cmpxchg16b" \
           RUSTFLAGS="${target_rustflags} -C target-feature=+cmpxchg16b" \
           x_cargo "${args[@]}" "$@"
@@ -687,14 +687,14 @@ build() {
           RUSTFLAGS="${target_rustflags} -C target-feature=+cmpxchg16b --cfg portable_atomic_no_outline_atomics" \
           x_cargo "${args[@]}" "$@"
         # SSE/AVX is incompatible with soft-float ABI: https://github.com/rust-lang/rust/pull/160302
-        if grep -Eq '^target_feature="sse"' <<<"${cfgs}"; then
+        if grep -Fxq 'target_feature="sse"' <<<"${cfgs}"; then
           CARGO_TARGET_DIR="${target_dir}/no-cmpxchg16b-avx" \
             RUSTFLAGS="${target_rustflags} -C target-feature=+avx" \
             x_cargo "${args[@]}" "$@"
         fi
       fi
       # SSE/AVX is incompatible with soft-float ABI: https://github.com/rust-lang/rust/pull/160302
-      if grep -Eq '^target_feature="sse"' <<<"${cfgs}"; then
+      if grep -Fxq 'target_feature="sse"' <<<"${cfgs}"; then
         CARGO_TARGET_DIR="${target_dir}/cmpxchg16b-avx" \
           RUSTFLAGS="${target_rustflags} -C target-feature=+cmpxchg16b,+avx" \
           x_cargo "${args[@]}" "$@"
@@ -702,7 +702,7 @@ build() {
       ;;
     aarch64* | arm64*)
       # macOS is +lse,+lse2 by default
-      if ! grep -Eq '^target_feature="lse"' <<<"${cfgs}"; then
+      if ! grep -Fxq 'target_feature="lse"' <<<"${cfgs}"; then
         CARGO_TARGET_DIR="${target_dir}/lse" \
           RUSTFLAGS="${target_rustflags} -C target-feature=+lse" \
           x_cargo "${args[@]}" "$@"
