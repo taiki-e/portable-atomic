@@ -1866,7 +1866,6 @@ pub mod fetch_umin {
 // feature = "core"
 
 #[cfg(feature = "core")]
-#[cfg(not(target_arch = "xtensa"))]
 macro_rules! atomic_load {
     ($ptr:ident, $order:ident) => {
         core::intrinsics::atomic_load::<
@@ -1877,14 +1876,6 @@ macro_rules! atomic_load {
     };
 }
 #[cfg(feature = "core")]
-#[cfg(target_arch = "xtensa")] // xtensa toolchain is based on stable
-macro_rules! atomic_load {
-    ($ptr:ident, $order:ident) => {
-        core::intrinsics::atomic_load::<_, { core::intrinsics::AtomicOrdering::$order }>($ptr)
-    };
-}
-#[cfg(feature = "core")]
-#[cfg(not(target_arch = "xtensa"))]
 macro_rules! atomic_store {
     ($ptr:ident, $val:ident, $order:ident) => {
         core::intrinsics::atomic_store::<
@@ -1892,15 +1883,6 @@ macro_rules! atomic_store {
             { core::intrinsics::AtomicOrdering::$order },
             /* VOLATILE */ false,
         >($ptr, $val)
-    };
-}
-#[cfg(feature = "core")]
-#[cfg(target_arch = "xtensa")] // xtensa toolchain is based on stable
-macro_rules! atomic_store {
-    ($ptr:ident, $val:ident, $order:ident) => {
-        core::intrinsics::atomic_store::<_, { core::intrinsics::AtomicOrdering::$order }>(
-            $ptr, $val,
-        )
     };
 }
 #[cfg(feature = "core")]

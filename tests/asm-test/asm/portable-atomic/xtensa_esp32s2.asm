@@ -1109,7 +1109,7 @@ asm_test::fetch_umax::u8::acqrel:
         and               a9, a3, a8
         rsil              a14, 15
         l8ui              a8, a2, 0
-        maxu              a9, a9, a8
+        maxu              a9, a8, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1122,7 +1122,7 @@ asm_test::fetch_umax::u8::seqcst:
         and               a9, a3, a8
         rsil              a14, 15
         l8ui              a8, a2, 0
-        maxu              a9, a9, a8
+        maxu              a9, a8, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1135,7 +1135,7 @@ asm_test::fetch_umax::u8::acquire:
         and               a9, a3, a8
         rsil              a14, 15
         l8ui              a8, a2, 0
-        maxu              a9, a9, a8
+        maxu              a9, a8, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1148,7 +1148,7 @@ asm_test::fetch_umax::u8::relaxed:
         and               a9, a3, a8
         rsil              a14, 15
         l8ui              a8, a2, 0
-        maxu              a9, a9, a8
+        maxu              a9, a8, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1161,7 +1161,7 @@ asm_test::fetch_umax::u8::release:
         and               a9, a3, a8
         rsil              a14, 15
         l8ui              a8, a2, 0
-        maxu              a9, a9, a8
+        maxu              a9, a8, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1179,7 +1179,7 @@ asm_test::fetch_umax::u16::acqrel:
         and               a9, a3, a8
         rsil              a14, 15
         l16ui             a8, a2, 0
-        maxu              a9, a9, a8
+        maxu              a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1197,7 +1197,7 @@ asm_test::fetch_umax::u16::seqcst:
         and               a9, a3, a8
         rsil              a14, 15
         l16ui             a8, a2, 0
-        maxu              a9, a9, a8
+        maxu              a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1215,7 +1215,7 @@ asm_test::fetch_umax::u16::acquire:
         and               a9, a3, a8
         rsil              a14, 15
         l16ui             a8, a2, 0
-        maxu              a9, a9, a8
+        maxu              a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1233,7 +1233,7 @@ asm_test::fetch_umax::u16::relaxed:
         and               a9, a3, a8
         rsil              a14, 15
         l16ui             a8, a2, 0
-        maxu              a9, a9, a8
+        maxu              a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1251,7 +1251,7 @@ asm_test::fetch_umax::u16::release:
         and               a9, a3, a8
         rsil              a14, 15
         l16ui             a8, a2, 0
-        maxu              a9, a9, a8
+        maxu              a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1262,7 +1262,7 @@ asm_test::fetch_umax::u32::acqrel:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        maxu              a9, a3, a8
+        maxu              a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1273,7 +1273,7 @@ asm_test::fetch_umax::u32::seqcst:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        maxu              a9, a3, a8
+        maxu              a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1284,7 +1284,7 @@ asm_test::fetch_umax::u32::acquire:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        maxu              a9, a3, a8
+        maxu              a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1295,7 +1295,7 @@ asm_test::fetch_umax::u32::relaxed:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        maxu              a9, a3, a8
+        maxu              a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1306,7 +1306,7 @@ asm_test::fetch_umax::u32::release:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        maxu              a9, a3, a8
+        maxu              a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1319,7 +1319,7 @@ asm_test::fetch_umin::u8::acqrel:
         and               a9, a3, a8
         rsil              a14, 15
         l8ui              a8, a2, 0
-        minu              a9, a9, a8
+        minu              a9, a8, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1332,7 +1332,7 @@ asm_test::fetch_umin::u8::seqcst:
         and               a9, a3, a8
         rsil              a14, 15
         l8ui              a8, a2, 0
-        minu              a9, a9, a8
+        minu              a9, a8, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1345,7 +1345,7 @@ asm_test::fetch_umin::u8::acquire:
         and               a9, a3, a8
         rsil              a14, 15
         l8ui              a8, a2, 0
-        minu              a9, a9, a8
+        minu              a9, a8, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1358,7 +1358,7 @@ asm_test::fetch_umin::u8::relaxed:
         and               a9, a3, a8
         rsil              a14, 15
         l8ui              a8, a2, 0
-        minu              a9, a9, a8
+        minu              a9, a8, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1371,7 +1371,7 @@ asm_test::fetch_umin::u8::release:
         and               a9, a3, a8
         rsil              a14, 15
         l8ui              a8, a2, 0
-        minu              a9, a9, a8
+        minu              a9, a8, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1389,7 +1389,7 @@ asm_test::fetch_umin::u16::acqrel:
         and               a9, a3, a8
         rsil              a14, 15
         l16ui             a8, a2, 0
-        minu              a9, a9, a8
+        minu              a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1407,7 +1407,7 @@ asm_test::fetch_umin::u16::seqcst:
         and               a9, a3, a8
         rsil              a14, 15
         l16ui             a8, a2, 0
-        minu              a9, a9, a8
+        minu              a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1425,7 +1425,7 @@ asm_test::fetch_umin::u16::acquire:
         and               a9, a3, a8
         rsil              a14, 15
         l16ui             a8, a2, 0
-        minu              a9, a9, a8
+        minu              a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1443,7 +1443,7 @@ asm_test::fetch_umin::u16::relaxed:
         and               a9, a3, a8
         rsil              a14, 15
         l16ui             a8, a2, 0
-        minu              a9, a9, a8
+        minu              a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1461,7 +1461,7 @@ asm_test::fetch_umin::u16::release:
         and               a9, a3, a8
         rsil              a14, 15
         l16ui             a8, a2, 0
-        minu              a9, a9, a8
+        minu              a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1472,7 +1472,7 @@ asm_test::fetch_umin::u32::acqrel:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        minu              a9, a3, a8
+        minu              a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1483,7 +1483,7 @@ asm_test::fetch_umin::u32::seqcst:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        minu              a9, a3, a8
+        minu              a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1494,7 +1494,7 @@ asm_test::fetch_umin::u32::acquire:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        minu              a9, a3, a8
+        minu              a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1505,7 +1505,7 @@ asm_test::fetch_umin::u32::relaxed:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        minu              a9, a3, a8
+        minu              a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -1516,7 +1516,7 @@ asm_test::fetch_umin::u32::release:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        minu              a9, a3, a8
+        minu              a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -10919,7 +10919,7 @@ asm_test::fetch_max::i8::acqrel:
         rsil              a14, 15
         l8ui              a8, a2, 0
         sext              a10, a8, 7
-        max               a9, a9, a10
+        max               a9, a10, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -10932,7 +10932,7 @@ asm_test::fetch_max::i8::seqcst:
         rsil              a14, 15
         l8ui              a8, a2, 0
         sext              a10, a8, 7
-        max               a9, a9, a10
+        max               a9, a10, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -10945,7 +10945,7 @@ asm_test::fetch_max::i8::acquire:
         rsil              a14, 15
         l8ui              a8, a2, 0
         sext              a10, a8, 7
-        max               a9, a9, a10
+        max               a9, a10, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -10958,7 +10958,7 @@ asm_test::fetch_max::i8::relaxed:
         rsil              a14, 15
         l8ui              a8, a2, 0
         sext              a10, a8, 7
-        max               a9, a9, a10
+        max               a9, a10, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -10971,7 +10971,7 @@ asm_test::fetch_max::i8::release:
         rsil              a14, 15
         l8ui              a8, a2, 0
         sext              a10, a8, 7
-        max               a9, a9, a10
+        max               a9, a10, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -10979,41 +10979,29 @@ asm_test::fetch_max::i8::release:
         retw.n
 
 .literal.asm_test::fetch_max::f32::acqrel:
+        ill
 
 asm_test::fetch_max::f32::acqrel:
         entry             a1, 32
+        mov.n             a11, a3
         l32i.n            a7, a2, 0
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        beq               a8, a7, 1f
+        beq               a8, a7, 2f
 0:
         mov.n             a7, a8
         wsr.ps            a14
         rsync
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        bne               a8, a7, 0b
 1:
-        mov.n             a6, a14
-        l32r              a8, 1c <asm_test::fetch_max::f32::acqrel+0x1c> (810e6def <asm_test::fetch_max::f32::acqrel+0x810e6def>)
-        mov.n             a10, a3
-        mov.n             a11, a7
-        callx8            a8
-        movi.n            a8, -1
-        mov.n             a5, a7
-        bge               a8, a10, 3f
+        bne               a8, a7, 0b
 2:
-        mov.n             a5, a3
-3:
-        l32r              a8, 2b (ff81035d <asm_test::fetch_max::f32::acqrel+0xff81035d>)
+        l32r              a8, 1b (81ef9877 <asm_test::fetch_max::f32::acqrel+0x81ef9877>)
         mov.n             a10, a7
-        mov.n             a11, a7
+        mov.n             a6, a14
         callx8            a8
-        movi.n            a8, 0
-        bne               a10, a8, 4f
-        mov.n             a3, a5
-4:
-        s32i.n            a3, a2, 0
+        s32i.n            a10, a2, 0
         mov.n             a14, a6
         wsr.ps            a14
         rsync
@@ -11021,41 +11009,29 @@ asm_test::fetch_max::f32::acqrel:
         retw.n
 
 .literal.asm_test::fetch_max::f32::seqcst:
+        ill
 
 asm_test::fetch_max::f32::seqcst:
         entry             a1, 32
+        mov.n             a11, a3
         l32i.n            a7, a2, 0
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        beq               a8, a7, 1f
+        beq               a8, a7, 2f
 0:
         mov.n             a7, a8
         wsr.ps            a14
         rsync
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        bne               a8, a7, 0b
 1:
-        mov.n             a6, a14
-        l32r              a8, 1c <asm_test::fetch_max::f32::seqcst+0x1c> (810e6def <asm_test::fetch_max::f32::seqcst+0x810e6def>)
-        mov.n             a10, a3
-        mov.n             a11, a7
-        callx8            a8
-        movi.n            a8, -1
-        mov.n             a5, a7
-        bge               a8, a10, 3f
+        bne               a8, a7, 0b
 2:
-        mov.n             a5, a3
-3:
-        l32r              a8, 2b (ff81035d <asm_test::fetch_max::f32::seqcst+0xff81035d>)
+        l32r              a8, 1b (81ef9877 <asm_test::fetch_max::f32::seqcst+0x81ef9877>)
         mov.n             a10, a7
-        mov.n             a11, a7
+        mov.n             a6, a14
         callx8            a8
-        movi.n            a8, 0
-        bne               a10, a8, 4f
-        mov.n             a3, a5
-4:
-        s32i.n            a3, a2, 0
+        s32i.n            a10, a2, 0
         mov.n             a14, a6
         wsr.ps            a14
         rsync
@@ -11063,41 +11039,29 @@ asm_test::fetch_max::f32::seqcst:
         retw.n
 
 .literal.asm_test::fetch_max::f32::acquire:
+        ill
 
 asm_test::fetch_max::f32::acquire:
         entry             a1, 32
+        mov.n             a11, a3
         l32i.n            a7, a2, 0
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        beq               a8, a7, 1f
+        beq               a8, a7, 2f
 0:
         mov.n             a7, a8
         wsr.ps            a14
         rsync
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        bne               a8, a7, 0b
 1:
-        mov.n             a6, a14
-        l32r              a8, 1c <asm_test::fetch_max::f32::acquire+0x1c> (810e6def <asm_test::fetch_max::f32::acquire+0x810e6def>)
-        mov.n             a10, a3
-        mov.n             a11, a7
-        callx8            a8
-        movi.n            a8, -1
-        mov.n             a5, a7
-        bge               a8, a10, 3f
+        bne               a8, a7, 0b
 2:
-        mov.n             a5, a3
-3:
-        l32r              a8, 2b (ff81035d <asm_test::fetch_max::f32::acquire+0xff81035d>)
+        l32r              a8, 1b (81ef9877 <asm_test::fetch_max::f32::acquire+0x81ef9877>)
         mov.n             a10, a7
-        mov.n             a11, a7
+        mov.n             a6, a14
         callx8            a8
-        movi.n            a8, 0
-        bne               a10, a8, 4f
-        mov.n             a3, a5
-4:
-        s32i.n            a3, a2, 0
+        s32i.n            a10, a2, 0
         mov.n             a14, a6
         wsr.ps            a14
         rsync
@@ -11105,41 +11069,29 @@ asm_test::fetch_max::f32::acquire:
         retw.n
 
 .literal.asm_test::fetch_max::f32::relaxed:
+        ill
 
 asm_test::fetch_max::f32::relaxed:
         entry             a1, 32
+        mov.n             a11, a3
         l32i.n            a7, a2, 0
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        beq               a8, a7, 1f
+        beq               a8, a7, 2f
 0:
         mov.n             a7, a8
         wsr.ps            a14
         rsync
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        bne               a8, a7, 0b
 1:
-        mov.n             a6, a14
-        l32r              a8, 1c <asm_test::fetch_max::f32::relaxed+0x1c> (810e6def <asm_test::fetch_max::f32::relaxed+0x810e6def>)
-        mov.n             a10, a3
-        mov.n             a11, a7
-        callx8            a8
-        movi.n            a8, -1
-        mov.n             a5, a7
-        bge               a8, a10, 3f
+        bne               a8, a7, 0b
 2:
-        mov.n             a5, a3
-3:
-        l32r              a8, 2b (ff81035d <asm_test::fetch_max::f32::relaxed+0xff81035d>)
+        l32r              a8, 1b (81ef9877 <asm_test::fetch_max::f32::relaxed+0x81ef9877>)
         mov.n             a10, a7
-        mov.n             a11, a7
+        mov.n             a6, a14
         callx8            a8
-        movi.n            a8, 0
-        bne               a10, a8, 4f
-        mov.n             a3, a5
-4:
-        s32i.n            a3, a2, 0
+        s32i.n            a10, a2, 0
         mov.n             a14, a6
         wsr.ps            a14
         rsync
@@ -11147,41 +11099,29 @@ asm_test::fetch_max::f32::relaxed:
         retw.n
 
 .literal.asm_test::fetch_max::f32::release:
+        ill
 
 asm_test::fetch_max::f32::release:
         entry             a1, 32
+        mov.n             a11, a3
         l32i.n            a7, a2, 0
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        beq               a8, a7, 1f
+        beq               a8, a7, 2f
 0:
         mov.n             a7, a8
         wsr.ps            a14
         rsync
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        bne               a8, a7, 0b
 1:
-        mov.n             a6, a14
-        l32r              a8, 1c <asm_test::fetch_max::f32::release+0x1c> (810e6def <asm_test::fetch_max::f32::release+0x810e6def>)
-        mov.n             a10, a3
-        mov.n             a11, a7
-        callx8            a8
-        movi.n            a8, -1
-        mov.n             a5, a7
-        bge               a8, a10, 3f
+        bne               a8, a7, 0b
 2:
-        mov.n             a5, a3
-3:
-        l32r              a8, 2b (ff81035d <asm_test::fetch_max::f32::release+0xff81035d>)
+        l32r              a8, 1b (81ef9877 <asm_test::fetch_max::f32::release+0x81ef9877>)
         mov.n             a10, a7
-        mov.n             a11, a7
+        mov.n             a6, a14
         callx8            a8
-        movi.n            a8, 0
-        bne               a10, a8, 4f
-        mov.n             a3, a5
-4:
-        s32i.n            a3, a2, 0
+        s32i.n            a10, a2, 0
         mov.n             a14, a6
         wsr.ps            a14
         rsync
@@ -11190,10 +11130,10 @@ asm_test::fetch_max::f32::release:
 
 asm_test::fetch_max::i16::acqrel:
         entry             a1, 32
+        sext              a9, a3, 15
         rsil              a14, 15
         l16si             a8, a2, 0
-        sext              a9, a3, 15
-        max               a9, a9, a8
+        max               a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11202,10 +11142,10 @@ asm_test::fetch_max::i16::acqrel:
 
 asm_test::fetch_max::i16::seqcst:
         entry             a1, 32
+        sext              a9, a3, 15
         rsil              a14, 15
         l16si             a8, a2, 0
-        sext              a9, a3, 15
-        max               a9, a9, a8
+        max               a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11214,10 +11154,10 @@ asm_test::fetch_max::i16::seqcst:
 
 asm_test::fetch_max::i16::acquire:
         entry             a1, 32
+        sext              a9, a3, 15
         rsil              a14, 15
         l16si             a8, a2, 0
-        sext              a9, a3, 15
-        max               a9, a9, a8
+        max               a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11226,10 +11166,10 @@ asm_test::fetch_max::i16::acquire:
 
 asm_test::fetch_max::i16::relaxed:
         entry             a1, 32
+        sext              a9, a3, 15
         rsil              a14, 15
         l16si             a8, a2, 0
-        sext              a9, a3, 15
-        max               a9, a9, a8
+        max               a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11238,10 +11178,10 @@ asm_test::fetch_max::i16::relaxed:
 
 asm_test::fetch_max::i16::release:
         entry             a1, 32
+        sext              a9, a3, 15
         rsil              a14, 15
         l16si             a8, a2, 0
-        sext              a9, a3, 15
-        max               a9, a9, a8
+        max               a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11252,7 +11192,7 @@ asm_test::fetch_max::i32::acqrel:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        max               a9, a3, a8
+        max               a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11263,7 +11203,7 @@ asm_test::fetch_max::i32::seqcst:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        max               a9, a3, a8
+        max               a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11274,7 +11214,7 @@ asm_test::fetch_max::i32::acquire:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        max               a9, a3, a8
+        max               a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11285,7 +11225,7 @@ asm_test::fetch_max::i32::relaxed:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        max               a9, a3, a8
+        max               a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11296,7 +11236,7 @@ asm_test::fetch_max::i32::release:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        max               a9, a3, a8
+        max               a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11309,7 +11249,7 @@ asm_test::fetch_min::i8::acqrel:
         rsil              a14, 15
         l8ui              a8, a2, 0
         sext              a10, a8, 7
-        min               a9, a9, a10
+        min               a9, a10, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11322,7 +11262,7 @@ asm_test::fetch_min::i8::seqcst:
         rsil              a14, 15
         l8ui              a8, a2, 0
         sext              a10, a8, 7
-        min               a9, a9, a10
+        min               a9, a10, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11335,7 +11275,7 @@ asm_test::fetch_min::i8::acquire:
         rsil              a14, 15
         l8ui              a8, a2, 0
         sext              a10, a8, 7
-        min               a9, a9, a10
+        min               a9, a10, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11348,7 +11288,7 @@ asm_test::fetch_min::i8::relaxed:
         rsil              a14, 15
         l8ui              a8, a2, 0
         sext              a10, a8, 7
-        min               a9, a9, a10
+        min               a9, a10, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11361,7 +11301,7 @@ asm_test::fetch_min::i8::release:
         rsil              a14, 15
         l8ui              a8, a2, 0
         sext              a10, a8, 7
-        min               a9, a9, a10
+        min               a9, a10, a9
         s8i               a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11369,41 +11309,29 @@ asm_test::fetch_min::i8::release:
         retw.n
 
 .literal.asm_test::fetch_min::f32::acqrel:
+        ill
 
 asm_test::fetch_min::f32::acqrel:
         entry             a1, 32
+        mov.n             a11, a3
         l32i.n            a7, a2, 0
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        beq               a8, a7, 1f
+        beq               a8, a7, 2f
 0:
         mov.n             a7, a8
         wsr.ps            a14
         rsync
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        bne               a8, a7, 0b
 1:
-        mov.n             a6, a14
-        l32r              a8, 1c <asm_test::fetch_min::f32::acqrel+0x1c> (810e6def <asm_test::fetch_min::f32::acqrel+0x810e6def>)
-        mov.n             a10, a3
-        mov.n             a11, a7
-        callx8            a8
-        movi.n            a8, 1
-        mov.n             a5, a3
-        blt               a10, a8, 3f
+        bne               a8, a7, 0b
 2:
-        mov.n             a5, a7
-3:
-        l32r              a8, 2b (ff81075d <asm_test::fetch_min::f32::acqrel+0xff81075d>)
+        l32r              a8, 1b (81ef9877 <asm_test::fetch_min::f32::acqrel+0x81ef9877>)
         mov.n             a10, a7
-        mov.n             a11, a7
+        mov.n             a6, a14
         callx8            a8
-        movi.n            a8, 0
-        bne               a10, a8, 4f
-        mov.n             a3, a5
-4:
-        s32i.n            a3, a2, 0
+        s32i.n            a10, a2, 0
         mov.n             a14, a6
         wsr.ps            a14
         rsync
@@ -11411,41 +11339,29 @@ asm_test::fetch_min::f32::acqrel:
         retw.n
 
 .literal.asm_test::fetch_min::f32::seqcst:
+        ill
 
 asm_test::fetch_min::f32::seqcst:
         entry             a1, 32
+        mov.n             a11, a3
         l32i.n            a7, a2, 0
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        beq               a8, a7, 1f
+        beq               a8, a7, 2f
 0:
         mov.n             a7, a8
         wsr.ps            a14
         rsync
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        bne               a8, a7, 0b
 1:
-        mov.n             a6, a14
-        l32r              a8, 1c <asm_test::fetch_min::f32::seqcst+0x1c> (810e6def <asm_test::fetch_min::f32::seqcst+0x810e6def>)
-        mov.n             a10, a3
-        mov.n             a11, a7
-        callx8            a8
-        movi.n            a8, 1
-        mov.n             a5, a3
-        blt               a10, a8, 3f
+        bne               a8, a7, 0b
 2:
-        mov.n             a5, a7
-3:
-        l32r              a8, 2b (ff81075d <asm_test::fetch_min::f32::seqcst+0xff81075d>)
+        l32r              a8, 1b (81ef9877 <asm_test::fetch_min::f32::seqcst+0x81ef9877>)
         mov.n             a10, a7
-        mov.n             a11, a7
+        mov.n             a6, a14
         callx8            a8
-        movi.n            a8, 0
-        bne               a10, a8, 4f
-        mov.n             a3, a5
-4:
-        s32i.n            a3, a2, 0
+        s32i.n            a10, a2, 0
         mov.n             a14, a6
         wsr.ps            a14
         rsync
@@ -11453,41 +11369,29 @@ asm_test::fetch_min::f32::seqcst:
         retw.n
 
 .literal.asm_test::fetch_min::f32::acquire:
+        ill
 
 asm_test::fetch_min::f32::acquire:
         entry             a1, 32
+        mov.n             a11, a3
         l32i.n            a7, a2, 0
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        beq               a8, a7, 1f
+        beq               a8, a7, 2f
 0:
         mov.n             a7, a8
         wsr.ps            a14
         rsync
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        bne               a8, a7, 0b
 1:
-        mov.n             a6, a14
-        l32r              a8, 1c <asm_test::fetch_min::f32::acquire+0x1c> (810e6def <asm_test::fetch_min::f32::acquire+0x810e6def>)
-        mov.n             a10, a3
-        mov.n             a11, a7
-        callx8            a8
-        movi.n            a8, 1
-        mov.n             a5, a3
-        blt               a10, a8, 3f
+        bne               a8, a7, 0b
 2:
-        mov.n             a5, a7
-3:
-        l32r              a8, 2b (ff81075d <asm_test::fetch_min::f32::acquire+0xff81075d>)
+        l32r              a8, 1b (81ef9877 <asm_test::fetch_min::f32::acquire+0x81ef9877>)
         mov.n             a10, a7
-        mov.n             a11, a7
+        mov.n             a6, a14
         callx8            a8
-        movi.n            a8, 0
-        bne               a10, a8, 4f
-        mov.n             a3, a5
-4:
-        s32i.n            a3, a2, 0
+        s32i.n            a10, a2, 0
         mov.n             a14, a6
         wsr.ps            a14
         rsync
@@ -11495,41 +11399,29 @@ asm_test::fetch_min::f32::acquire:
         retw.n
 
 .literal.asm_test::fetch_min::f32::relaxed:
+        ill
 
 asm_test::fetch_min::f32::relaxed:
         entry             a1, 32
+        mov.n             a11, a3
         l32i.n            a7, a2, 0
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        beq               a8, a7, 1f
+        beq               a8, a7, 2f
 0:
         mov.n             a7, a8
         wsr.ps            a14
         rsync
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        bne               a8, a7, 0b
 1:
-        mov.n             a6, a14
-        l32r              a8, 1c <asm_test::fetch_min::f32::relaxed+0x1c> (810e6def <asm_test::fetch_min::f32::relaxed+0x810e6def>)
-        mov.n             a10, a3
-        mov.n             a11, a7
-        callx8            a8
-        movi.n            a8, 1
-        mov.n             a5, a3
-        blt               a10, a8, 3f
+        bne               a8, a7, 0b
 2:
-        mov.n             a5, a7
-3:
-        l32r              a8, 2b (ff81075d <asm_test::fetch_min::f32::relaxed+0xff81075d>)
+        l32r              a8, 1b (81ef9877 <asm_test::fetch_min::f32::relaxed+0x81ef9877>)
         mov.n             a10, a7
-        mov.n             a11, a7
+        mov.n             a6, a14
         callx8            a8
-        movi.n            a8, 0
-        bne               a10, a8, 4f
-        mov.n             a3, a5
-4:
-        s32i.n            a3, a2, 0
+        s32i.n            a10, a2, 0
         mov.n             a14, a6
         wsr.ps            a14
         rsync
@@ -11537,41 +11429,29 @@ asm_test::fetch_min::f32::relaxed:
         retw.n
 
 .literal.asm_test::fetch_min::f32::release:
+        ill
 
 asm_test::fetch_min::f32::release:
         entry             a1, 32
+        mov.n             a11, a3
         l32i.n            a7, a2, 0
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        beq               a8, a7, 1f
+        beq               a8, a7, 2f
 0:
         mov.n             a7, a8
         wsr.ps            a14
         rsync
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        bne               a8, a7, 0b
 1:
-        mov.n             a6, a14
-        l32r              a8, 1c <asm_test::fetch_min::f32::release+0x1c> (810e6def <asm_test::fetch_min::f32::release+0x810e6def>)
-        mov.n             a10, a3
-        mov.n             a11, a7
-        callx8            a8
-        movi.n            a8, 1
-        mov.n             a5, a3
-        blt               a10, a8, 3f
+        bne               a8, a7, 0b
 2:
-        mov.n             a5, a7
-3:
-        l32r              a8, 2b (ff81075d <asm_test::fetch_min::f32::release+0xff81075d>)
+        l32r              a8, 1b (81ef9877 <asm_test::fetch_min::f32::release+0x81ef9877>)
         mov.n             a10, a7
-        mov.n             a11, a7
+        mov.n             a6, a14
         callx8            a8
-        movi.n            a8, 0
-        bne               a10, a8, 4f
-        mov.n             a3, a5
-4:
-        s32i.n            a3, a2, 0
+        s32i.n            a10, a2, 0
         mov.n             a14, a6
         wsr.ps            a14
         rsync
@@ -11580,10 +11460,10 @@ asm_test::fetch_min::f32::release:
 
 asm_test::fetch_min::i16::acqrel:
         entry             a1, 32
+        sext              a9, a3, 15
         rsil              a14, 15
         l16si             a8, a2, 0
-        sext              a9, a3, 15
-        min               a9, a9, a8
+        min               a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11592,10 +11472,10 @@ asm_test::fetch_min::i16::acqrel:
 
 asm_test::fetch_min::i16::seqcst:
         entry             a1, 32
+        sext              a9, a3, 15
         rsil              a14, 15
         l16si             a8, a2, 0
-        sext              a9, a3, 15
-        min               a9, a9, a8
+        min               a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11604,10 +11484,10 @@ asm_test::fetch_min::i16::seqcst:
 
 asm_test::fetch_min::i16::acquire:
         entry             a1, 32
+        sext              a9, a3, 15
         rsil              a14, 15
         l16si             a8, a2, 0
-        sext              a9, a3, 15
-        min               a9, a9, a8
+        min               a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11616,10 +11496,10 @@ asm_test::fetch_min::i16::acquire:
 
 asm_test::fetch_min::i16::relaxed:
         entry             a1, 32
+        sext              a9, a3, 15
         rsil              a14, 15
         l16si             a8, a2, 0
-        sext              a9, a3, 15
-        min               a9, a9, a8
+        min               a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11628,10 +11508,10 @@ asm_test::fetch_min::i16::relaxed:
 
 asm_test::fetch_min::i16::release:
         entry             a1, 32
+        sext              a9, a3, 15
         rsil              a14, 15
         l16si             a8, a2, 0
-        sext              a9, a3, 15
-        min               a9, a9, a8
+        min               a9, a8, a9
         s16i              a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11642,7 +11522,7 @@ asm_test::fetch_min::i32::acqrel:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        min               a9, a3, a8
+        min               a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11653,7 +11533,7 @@ asm_test::fetch_min::i32::seqcst:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        min               a9, a3, a8
+        min               a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11664,7 +11544,7 @@ asm_test::fetch_min::i32::acquire:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        min               a9, a3, a8
+        min               a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11675,7 +11555,7 @@ asm_test::fetch_min::i32::relaxed:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        min               a9, a3, a8
+        min               a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
@@ -11686,7 +11566,7 @@ asm_test::fetch_min::i32::release:
         entry             a1, 32
         rsil              a14, 15
         l32i.n            a8, a2, 0
-        min               a9, a3, a8
+        min               a9, a8, a3
         s32i.n            a9, a2, 0
         wsr.ps            a14
         rsync
