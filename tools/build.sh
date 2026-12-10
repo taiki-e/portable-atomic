@@ -250,9 +250,11 @@ if [[ "${rustc_version}" =~ nightly|dev ]]; then
     retry rustup ${pre_args[@]+"${pre_args[@]}"} component add rust-src &>/dev/null
   fi
   # We only run clippy on the recent nightly to avoid old clippy bugs.
-  if [[ "${rustc_minor_version}" -ge 98 ]] && [[ -z "${RUSTC:-}" ]] && [[ -n "${TESTS:-}" ]] && [[ -z "${TARGET_GROUP:-}" ]]; then
+  if [[ "${rustc_minor_version}" -ge 102 ]] && [[ -z "${RUSTC:-}" ]] && [[ -n "${TESTS:-}" ]] && [[ -z "${TARGET_GROUP:-}" ]]; then
     subcmd=clippy
-    retry rustup ${pre_args[@]+"${pre_args[@]}"} component add clippy &>/dev/null
+    if [[ -z "${is_custom_toolchain}" ]]; then
+      retry rustup ${pre_args[@]+"${pre_args[@]}"} component add clippy &>/dev/null
+    fi
     base_args=(hack "${subcmd}")
     base_rustflags+=' -Z crate-attr=feature(unqualified_local_imports) -W unqualified_local_imports'
     strict_provenance_lints=' -Z crate-attr=feature(strict_provenance_lints) -W implicit_provenance_casts'
