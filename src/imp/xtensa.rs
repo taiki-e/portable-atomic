@@ -6,18 +6,17 @@ PSRAM-aware atomics for ESP32 / ESP32-S3.
 These chips implement the Xtensa `S32C1I` instruction, which works for internal
 SRAM, but does NOT behave atomically on addresses backed by the external data
 bus (PSRAM). Because Rust requires every allocation to support all atomic
-operations the target claims to have, the compiler cannot expose atomics on
-these chips at all. This module therefore implements the atomic operations
-itself: every operation checks the target address at runtime and dispatches to
-either inline assembly (fast path, when the atomic lives in internal memory) or
-a critical section (when it lives in PSRAM).
+operations the target claims to have, the compiler cannot expose atomic CAS on
+these chips. This module implements CAS in assembly for internal memory and
+uses a critical section or disables interrupts on a single core for PSRAM.
+Native loads and stores use core atomics so that the compiler can apply its
+ESP32 PSRAM erratum workaround and optimizations.
 
 Address ranges:
 - ESP32:    0x3F80_0000..0x3FC0_0000
 - ESP32-S3: 0x3C00_0000..0x3E00_0000
 
-Only load, store, and compare-and-swap are implemented in assembly; the
-remaining read-modify-write operations are CAS loops on top of them.
+The other RMW operations on internal memory use CAS loops.
 
 Note that l32ai (acquire load), s32ri (release store), and l32ex/s32ex/getex
 (LL/SC) are not yet supported in LLVM, so `memw` is used as a fence, matching
@@ -39,6 +38,9 @@ See tests/asm-test/asm/portable-atomic for generated assembly.
 
 use core::{cell::UnsafeCell, marker::PhantomData, sync::atomic::Ordering};
 
+#[cfg(any(feature = "critical-section", portable_atomic_unsafe_assume_single_core))]
+use super::interrupt::disable;
+
 // The external (PSRAM / data bus) address ranges that do not support
 // atomic RMW instructions on these CPUs.
 
@@ -56,14 +58,14 @@ fn in_psram<T>(ptr: *const T) -> bool {
     addr >= PSRAM.start && addr < PSRAM.end
 }
 
-#[cfg(not(feature = "critical-section"))]
+#[cfg(not(any(feature = "critical-section", portable_atomic_unsafe_assume_single_core)))]
 #[cold]
 #[inline(never)]
 #[track_caller]
 fn psram_rmw_without_cs() -> ! {
     panic!(
-        "portable-atomic: atomic read-modify-write on PSRAM requires the \
-         `critical-section` feature on ESP32 / ESP32-S3"
+        "portable-atomic: atomic read-modify-write on PSRAM requires `critical-section` feature \
+         or `unsafe-assume-single-core` feature (or `portable_atomic_unsafe_assume_single_core` cfg)"
     );
 }
 
@@ -540,26 +542,27 @@ atomic_ops_sub_word!(u16, u16);
 // PSRAM dispatch
 
 // Run an operation either natively (addr in internal memory) or under a
-// critical section (addr in PSRAM). When the `critical-section` feature is
-// disabled, the PSRAM path panics.
+// critical section (addr in PSRAM). The PSRAM path panics if neither
+// critical sections nor the single-core interrupt fallback are enabled.
 //
 // `$ptr` is the backing raw pointer, used by both the native and the CS arm.
 macro_rules! rmw {
     ($self:ident, |$ptr:ident| $native:expr, $cs:expr) => {{
         let $ptr: *mut _ = $self.as_ptr();
         if in_psram($ptr) {
-            #[cfg(feature = "critical-section")]
+            #[cfg(any(feature = "critical-section", portable_atomic_unsafe_assume_single_core))]
             {
-                critical_section::with(|_cs| {
-                    // SAFETY: inside a critical section, we have exclusive
-                    // access to `$ptr` and the pointer is valid because
-                    // we got it from `&self`.
-                    unsafe { $cs }
-                })
+                let _guard = super::interrupt::disable();
+                // SAFETY: inside a critical section, we have exclusive
+                // access to `$ptr` and the pointer is valid because
+                // we got it from `&self`.
+                unsafe { $cs }
             }
-            #[cfg(not(feature = "critical-section"))]
+            #[cfg(not(any(
+                feature = "critical-section",
+                portable_atomic_unsafe_assume_single_core
+            )))]
             {
-                let _ = $ptr; // suppress unused warning for move-only closures
                 psram_rmw_without_cs()
             }
         } else {
@@ -571,26 +574,21 @@ macro_rules! rmw {
     }};
 }
 
-// PSRAM operations are emulated with non-atomic accesses under a critical section,
-// so synchronization lives on the critical section's lock, not on the atomic's
-// address. Loads and stores must take the same critical section for every ordering:
-// otherwise they race with the emulated write and have no release on this address
-// to pair with, and the ordering argument cannot be used to opt out because
-// `Relaxed` load + `fence(Acquire)` must work too.
+// When PSRAM RMWs use non-atomic accesses, loads and stores must enter the same
+// critical section to exclude concurrent access and preserve synchronization
+// even for relaxed operations paired with fences.
 //
-// Without the `critical-section` feature, PSRAM RMWs panic instead of being
-// emulated, so all accesses are native and the native load/store are correct.
+// Without either critical section, PSRAM has only loads and stores.
 macro_rules! load {
     ($self:ident, $order:ident) => {{
-        #[cfg(feature = "critical-section")]
+        #[cfg(any(feature = "critical-section", portable_atomic_unsafe_assume_single_core))]
         {
             let p = $self.as_ptr();
             if in_psram(p) {
-                return critical_section::with(|_cs| {
-                    // SAFETY: `p` is valid and aligned (from `&self`), and the
-                    // critical section excludes the RMW and store paths.
-                    unsafe { core::ptr::read(p) }
-                });
+                let _guard = super::interrupt::disable();
+                // SAFETY: `p` is valid and aligned (from `&self`), and the
+                // critical section excludes the RMW and store paths.
+                unsafe { core::ptr::read(p) }
             }
         }
         $self.inner.load($order)
@@ -599,15 +597,14 @@ macro_rules! load {
 
 macro_rules! store {
     ($self:ident, $val:ident, $order:ident) => {{
-        #[cfg(feature = "critical-section")]
+        #[cfg(any(feature = "critical-section", portable_atomic_unsafe_assume_single_core))]
         {
             let p = $self.as_ptr();
             if in_psram(p) {
-                critical_section::with(|_cs| {
-                    // SAFETY: `p` is valid and aligned (from `&self`), and the
-                    // critical section excludes the RMW and load paths.
-                    unsafe { core::ptr::write(p, $val) }
-                });
+                let _guard = super::interrupt::disable();
+                // SAFETY: `p` is valid and aligned (from `&self`), and the
+                // critical section excludes the RMW and load paths.
+                unsafe { core::ptr::write(p, $val) }
                 return;
             }
         }
@@ -637,8 +634,8 @@ impl<T> AtomicPtr<T> {
     // PSRAM takes a critical section on every access, and critical-section
     // implementations might use locks internally. The address is not known at
     // compile time, so we can only give a conservative answer.
-    // Without the feature, no lock is ever taken: every operation is either
-    // the native instruction or (RMW on PSRAM) a panic.
+    // Without the feature, PSRAM RMWs either disable interrupts on a single
+    // core or panic.
     pub(crate) const IS_ALWAYS_LOCK_FREE: bool = cfg!(not(feature = "critical-section"));
 
     #[inline]
