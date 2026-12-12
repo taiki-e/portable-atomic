@@ -171,7 +171,7 @@ mod fallback;
         target_arch = "msp430",
         all(
             feature = "critical-section",
-            any(test, all(portable_atomic_no_atomic_cas, not(portable_atomic_xtensa_cas))),
+            any(test, portable_atomic_no_atomic_cas, portable_atomic_xtensa_cas),
         ),
         portable_atomic_unsafe_assume_single_core,
         portable_atomic_unsafe_assume_privileged,
@@ -184,7 +184,7 @@ mod fallback;
         target_arch = "msp430",
         all(
             feature = "critical-section",
-            any(test, all(not(target_has_atomic = "ptr"), not(portable_atomic_xtensa_cas))),
+            any(test, not(target_has_atomic = "ptr"), portable_atomic_xtensa_cas),
         ),
         portable_atomic_unsafe_assume_single_core,
         portable_atomic_unsafe_assume_privileged,

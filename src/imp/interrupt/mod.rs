@@ -35,25 +35,14 @@ pub(super) mod arch;
     not(portable_atomic_unsafe_assume_single_core),
 )))]
 items!({
-    use core::{cell::UnsafeCell, sync::atomic::Ordering};
-
-    // critical-section implementations might use locks internally.
-    #[cfg(feature = "critical-section")]
-    const IS_ALWAYS_LOCK_FREE: bool = false;
-    // Consider atomic operations based on disabling interrupts on single-core
-    // systems are lock-free. (We consider the pre-v6 Arm Linux's atomic operations
-    // provided in a similar way by the Linux kernel to be lock-free.)
-    #[cfg(not(feature = "critical-section"))]
-    const IS_ALWAYS_LOCK_FREE: bool = true;
-
     // Put this in its own module to prevent guard creation.
-    use self::guard::disable;
+    pub(crate) use self::guard::disable;
     mod guard {
         // Note: The caller must NOT explicitly modify registers containing fields modified by disable/restore.
         //       (Fields modified as side effects of other operations are covered by the absence of preserves_flags,
         //        so they are fine -- see msp430.rs for more.)
         #[inline(always)]
-        pub(super) fn disable() -> Guard {
+        pub(crate) fn disable() -> Guard {
             Guard {
                 #[cfg(feature = "critical-section")]
                 // SAFETY: the state will be restored in the subsequent `release`.
@@ -63,7 +52,7 @@ items!({
                 state: super::arch::disable(),
             }
         }
-        pub(super) struct Guard {
+        pub(crate) struct Guard {
             #[cfg(feature = "critical-section")]
             state: critical_section::RestoreState,
             #[cfg(not(feature = "critical-section"))]
@@ -86,6 +75,25 @@ items!({
             }
         }
     }
+});
+#[cfg(not(all(
+    portable_atomic_xtensa_cas,
+    not(all(portable_atomic_unsafe_assume_single_core, feature = "fallback")),
+)))]
+#[cfg(not(all(
+    portable_atomic_unsafe_assume_privileged,
+    not(portable_atomic_unsafe_assume_single_core),
+)))]
+items!({
+    use core::{cell::UnsafeCell, sync::atomic::Ordering};
+
+    // critical-section implementations might use locks internally.
+    #[cfg(feature = "critical-section")]
+    const IS_ALWAYS_LOCK_FREE: bool = false;
+    // Consider atomic operations based on disabling interrupts on single-core
+    // systems are lock-free. (core atomic on AVR also disabling interrupts.)
+    #[cfg(not(feature = "critical-section"))]
+    const IS_ALWAYS_LOCK_FREE: bool = true;
 
     macro_rules! atomic_base {
         (base, $([$($generics:tt)*])? $atomic_type:ident, $value_type:ty, $align:literal) => {
@@ -230,7 +238,7 @@ items!({
             test,
             target_arch = "avr",
             target_arch = "msp430",
-            portable_atomic_no_atomic_cas
+            all(portable_atomic_no_atomic_cas, not(portable_atomic_xtensa_cas)),
         ))
     )]
     #[cfg_attr(
@@ -239,7 +247,7 @@ items!({
             test,
             target_arch = "avr",
             target_arch = "msp430",
-            not(target_has_atomic = "ptr")
+            all(not(target_has_atomic = "ptr"), not(portable_atomic_xtensa_cas)),
         ))
     )]
     items!({
@@ -522,7 +530,7 @@ items!({
             test,
             target_arch = "avr",
             target_arch = "msp430",
-            portable_atomic_no_atomic_cas,
+            all(portable_atomic_no_atomic_cas, not(portable_atomic_xtensa_cas)),
         ))
     )]
     #[cfg_attr(
@@ -531,7 +539,7 @@ items!({
             test,
             target_arch = "avr",
             target_arch = "msp430",
-            not(target_has_atomic = "ptr"),
+            all(not(target_has_atomic = "ptr"), not(portable_atomic_xtensa_cas)),
         ))
     )]
     items!({
