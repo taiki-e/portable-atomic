@@ -189,10 +189,16 @@ jobs:
         if: matrix.rust == 'nightly-2024-02-13'
       # The latest crossbeam-utils requires Rust 1.60.
       # fastrand 2.4.0 requires Rust 1.63.
+      # serde 1.0.230 requires Rust 1.71.
       - run: |
           cargo generate-lockfile
           cargo update -p crossbeam-utils --precise 0.8.16
           cargo update -p fastrand --precise 2.3.0
+          case "${RUST}" in
+            1.6* | nightly-2022*) cargo update -p serde --precise 1.0.228 ;;
+          esac
+        env:
+          RUST: ${{ matrix.rust }}
         if: startsWith(matrix.rust, '1.5') || startsWith(matrix.rust, '1.6') || startsWith(matrix.rust, 'nightly-2021') || startsWith(matrix.rust, 'nightly-2022')
 
       - run: tools/test.sh -vv ${TARGET:-} ${DOCTEST_XCOMPILE:-} ${BUILD_STD:-}
