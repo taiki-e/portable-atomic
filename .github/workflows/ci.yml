@@ -119,7 +119,7 @@ jobs:
           printf 'cfgs=%s\n' ",${cfgs//$'\n'/,}," >>"${GITHUB_OUTPUT}"
         env:
           TARGET: ${{ matrix.target }}
-      - uses: taiki-e/setup-cross-toolchain-action@926f9eb3af2b3f41b71e29cebb5615c3114be767 # v1.44.0
+      - uses: taiki-e/setup-cross-toolchain-action@2c4f1f98ffaee85d11b5409fb11d468fa847abf2 # v1.45.0
         with:
           target: ${{ matrix.target }}
           runner: ${{ matrix.container && 'native' || '' }}
@@ -548,7 +548,7 @@ jobs:
           tool: rust@${{ matrix.rust ||'nightly' }}+rust-src
           fallback: none
         if: matrix.toolchain != ''
-      - uses: taiki-e/setup-cross-toolchain-action@926f9eb3af2b3f41b71e29cebb5615c3114be767 # v1.44.0
+      - uses: taiki-e/setup-cross-toolchain-action@2c4f1f98ffaee85d11b5409fb11d468fa847abf2 # v1.45.0
         with:
           target: ${{ matrix.target }}@${{ matrix.toolchain }}
         if: matrix.toolchain != ''
@@ -705,7 +705,7 @@ jobs:
         with:
           tool: rust@nightly+rust-src
           fallback: none
-      - uses: taiki-e/setup-cross-toolchain-action@926f9eb3af2b3f41b71e29cebb5615c3114be767 # v1.44.0
+      - uses: taiki-e/setup-cross-toolchain-action@2c4f1f98ffaee85d11b5409fb11d468fa847abf2 # v1.45.0
         with:
           target: powerpc64-unknown-freebsd@${{ matrix.toolchain }}
       - run: |
@@ -1307,9 +1307,13 @@ jobs:
             os: ubuntu-24.04-arm
           - target: armv7-unknown-linux-gnueabihf
             os: ubuntu-24.04-arm
-          # TODO: "unhandled instruction: 0x4508 0xD103" in atomic_sub in Arc::drop (as of Valgrind 3.26)
-          # - target: thumbv7neon-unknown-linux-gnueabihf
-          #   os: ubuntu-24.04-arm
+          - target: thumbv7neon-unknown-linux-gnueabihf
+            os: ubuntu-24.04-arm
+          - target: loongarch64-unknown-linux-gnu
+            arch: loong64
+            valgrind: valgrind@3.27.0.GIT
+          - target: mips64el-unknown-linux-gnuabi64
+            arch: mips64le
           - target: powerpc64le-unknown-linux-gnu
             arch: ppc64le
           - target: riscv64gc-unknown-linux-gnu
@@ -1337,10 +1341,10 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
           VALGRIND: ${{ matrix.arch && 'valgrind-cross' || 'valgrind' }}
-      - uses: taiki-e/setup-cross-toolchain-action@926f9eb3af2b3f41b71e29cebb5615c3114be767 # v1.44.0
+      - uses: taiki-e/setup-cross-toolchain-action@2c4f1f98ffaee85d11b5409fb11d468fa847abf2 # v1.45.0
         with:
           target: ${{ matrix.target }}
-          runner: valgrind
+          runner: ${{ matrix.arch && 'none' || matrix.valgrind || 'valgrind' }}
       - uses: taiki-e/github-actions/setup-docker@9e77d7572c2db18432be076a61194ff369d781f4 # 2026.12.9
         with:
           buildx: false

@@ -283,8 +283,14 @@ case "${cmd}" in
     fi
     args+=(--exclude api-test)
     # https://github.com/taiki-e/setup-cross-toolchain-action#valgrind-runner
-    valgrind_version='3.28.0'
+    valgrind_version='3.28.1'
     case "${target}" in
+      arm* | thumb*) arch=armhf ;;
+      loongarch64*)
+        arch=loong64
+        valgrind_version=3.27.0.GIT
+        ;;
+      mips64el-*) arch=mips64le ;;
       powerpc64le-*) arch=ppc64le ;;
       riscv64*) arch=riscv64 ;;
       s390x*) arch=s390x ;;

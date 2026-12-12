@@ -122,6 +122,7 @@ llwp
 lmul
 locgr
 locgre
+loong
 lpae
 lqarx
 lrcpc

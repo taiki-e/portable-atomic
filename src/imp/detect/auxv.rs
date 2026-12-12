@@ -931,7 +931,7 @@ mod tests {
 
         // Linux kernel 6.5+/6.4.7+ has added a way to read auxv without depending on either libc or mrs trap.
         //
-        // qemu-user (as of 11.0) and Valgrind (as of 27) do not fully support this.
+        // qemu-user (as of 11.0) and pre-3.28.1 Valgrind do not fully support this.
         //
         // This is currently used only for testing.
         #[cfg(not(any(target_os = "android", portable_atomic_no_asm_syscall)))]
@@ -1003,10 +1003,7 @@ mod tests {
             let patch = digits.next().unwrap_or("0").parse::<u32>().unwrap();
             // TODO: qemu-user bug (fails even on kernel >= 6.4.7) (as of 11.0)
             // (valgrind run on qemu-user is also affected.)
-            if (major, minor, patch) < (6, 4, 7)
-                || cfg!(qemu)
-                || cfg!(all(valgrind, target_arch = "powerpc64"))
-            {
+            if (major, minor, patch) < (6, 4, 7) || cfg!(qemu) || cfg!(valgrind_cross) {
                 eprintln!("kernel version: {}.{}.{} (no pr_get_auxv)", major, minor, patch);
                 let mut out = [0; 4];
                 assert_eq!(getauxval_pr_get_auxv_libc(&mut out).unwrap_err(), -1);
@@ -1031,20 +1028,9 @@ mod tests {
                 #[cfg(not(any(target_os = "android", portable_atomic_no_asm_syscall)))]
                 getauxval_pr_get_auxv_no_libc(&mut out3).unwrap();
                 for i in 0..4 {
-                    if cfg!(all(valgrind, target_arch = "aarch64")) && i <= 1
-                        || cfg!(all(valgrind, target_arch = "arm")) && i == 1
-                    {
-                        // TODO: valgrind bug (result value mismatch) (as of Valgrind 3.27)
-                        assert_ne!(out1[i], out2[i]);
-                        #[cfg(not(any(target_os = "android", portable_atomic_no_asm_syscall)))]
-                        assert_ne!(out1[i], out3[i]);
-                    } else {
-                        assert_eq!(out1[i], out2[i]);
-                        #[cfg(not(any(target_os = "android", portable_atomic_no_asm_syscall)))]
-                        assert_eq!(out1[i], out3[i]);
-                    }
+                    assert_eq!(out1[i], out2[i]);
                     #[cfg(not(any(target_os = "android", portable_atomic_no_asm_syscall)))]
-                    assert_eq!(out2[i], out3[i]);
+                    assert_eq!(out1[i], out3[i]);
                 }
             }
         }
