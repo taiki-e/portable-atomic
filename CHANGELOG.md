@@ -12,7 +12,7 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
-- Xtensa: implement atomic CAS on ESP32 / ESP32-S3 in inline assembly (`s32c1i`) for internal RAM. On PSRAM, atomic read-modify-write operations use `critical-section` or disable interrupts with `unsafe-assume-single-core`. This keeps atomic CAS and the 64-bit and 128-bit lock-based fallbacks available when the compiler does not expose atomic CAS.
+- Xtensa: implement atomic CAS on ESP32 / ESP32-S3 in inline assembly (`s32c1i`) for internal RAM. In the PSRAM address range, read-modify-write operations on atomics up to 32 bits panic unless `critical-section` or `unsafe-assume-single-core` is enabled. This keeps atomic CAS and the 64-bit and 128-bit lock-based fallbacks available when the compiler does not expose atomic CAS.
 
 ## [1.15.0] - 2026-08-09
 

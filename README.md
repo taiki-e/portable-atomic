@@ -15,7 +15,7 @@ Portable atomic types including support for 128-bit atomics, atomic float, etc.
 - Provide `AtomicF32` and `AtomicF64`. ([optional, requires the `float` feature](#optional-features-float))
 - Provide `AtomicF16` and `AtomicF128` for [unstable `f16` and `f128`](https://github.com/rust-lang/rust/issues/116909). ([optional, requires the `float` feature and unstable cfgs](#optional-features-float))
 - Provide atomic load/store for targets where atomic is not available at all in the standard library. (RISC-V without A-extension, MSP430, AVR)
-- Provide atomic CAS for targets where atomic CAS is not available in the standard library. (thumbv6m, pre-v6 Arm, RISC-V without A-extension, MSP430, AVR, Xtensa, etc.) (always enabled for MSP430 and AVR, [optional](#optional-features-critical-section) otherwise)
+- Provide atomic CAS for targets where atomic CAS is not available in the standard library. (thumbv6m, pre-v6 Arm, RISC-V without A-extension, MSP430, AVR, Xtensa, etc.) (always enabled for MSP430, AVR, and [internal RAM on ESP32 and ESP32-S3](#esp32-and-esp32-s3), [optional](#optional-features-critical-section) otherwise)
 - Make features that require newer compilers, such as [`fetch_{max,min}`](https://doc.rust-lang.org/std/sync/atomic/struct.AtomicUsize.html#method.fetch_max), [`fetch_update`](https://doc.rust-lang.org/std/sync/atomic/struct.AtomicUsize.html#method.fetch_update), [`as_ptr`](https://doc.rust-lang.org/std/sync/atomic/struct.AtomicUsize.html#method.as_ptr), [`from_ptr`](https://doc.rust-lang.org/std/sync/atomic/struct.AtomicUsize.html#method.from_ptr), [`AtomicBool::fetch_not`](https://doc.rust-lang.org/std/sync/atomic/struct.AtomicBool.html#method.fetch_not), [`AtomicPtr::fetch_*`](https://doc.rust-lang.org/std/sync/atomic/struct.AtomicPtr.html#method.fetch_and), and [stronger CAS failure ordering](https://github.com/rust-lang/rust/pull/98383) available on Rust 1.34+.
 - Provide workaround for bugs in the standard library's atomic-related APIs, such as [rust-lang/compiler-builtins#1234](https://github.com/rust-lang/compiler-builtins/pull/1234), [rust-lang/rust#100650](https://github.com/rust-lang/rust/issues/100650), `fence`/`compiler_fence` on MSP430 that cause LLVM error, [llvm/llvm-project#60418](https://github.com/llvm/llvm-project/issues/60418) (pre-17 LLVM), etc.
 
@@ -61,6 +61,14 @@ On x86_64, even if `cmpxchg16b` is not available at compile-time (Note: `cmpxchg
 They are usually implemented using inline assembly, and when using Miri or ThreadSanitizer that do not support inline assembly, core intrinsics are used instead of inline assembly if possible.
 
 See the [`atomic128` module's readme](https://github.com/taiki-e/portable-atomic/blob/HEAD/src/imp/atomic128/README.md) for details.
+
+### ESP32 and ESP32-S3
+
+For atomics up to 32 bits, this crate checks the address of the atomic itself at run time.
+
+**By default, read-modify-write operations (`compare_exchange`, `swap`, `fetch_add`, etc.) panic in the PSRAM address range which the native CAS instruction doesn't work.** Loads and stores still work.
+
+To use these operations in PSRAM, enable [`critical-section`](#optional-features-critical-section) and provide a critical-section implementation. On single-core systems that meet its safety requirements, [`unsafe-assume-single-core`](#optional-features-unsafe-assume-single-core) can be used instead. With `critical-section`, `is_lock_free` and `is_always_lock_free` return `false` for these types regardless of the address.
 
 ## <a name="optional-features"></a><a name="optional-cfg"></a>Optional features/cfgs
 
@@ -120,7 +128,7 @@ RUSTFLAGS="--cfg portable_atomic_unsafe_assume_single_core" cargo ...
   - The MSRV when this feature is enabled depends on the MSRV of [serde].
 
 - <a name="optional-features-critical-section"></a>**`critical-section` feature**<br>
-  Use [critical-section] to provide atomic CAS for targets where atomic CAS is not available in the standard library.
+  Use [critical-section] to provide atomic CAS for targets where atomic CAS is not available in the standard library and for [PSRAM on ESP32 and ESP32-S3](#esp32-and-esp32-s3).
 
   `critical-section` support is useful to get atomic CAS when the [`unsafe-assume-single-core` feature (or `portable_atomic_unsafe_assume_single_core` cfg)](#optional-features-unsafe-assume-single-core) can't be used,
   such as multi-core targets, unprivileged code running under some RTOS, or environments where disabling interrupts
@@ -128,7 +136,7 @@ RUSTFLAGS="--cfg portable_atomic_unsafe_assume_single_core" cargo ...
 
 > [!NOTE]
 > - When enabling this feature, you should provide a suitable critical section implementation for the current target, see the [critical-section] documentation for details on how to do so.
-> - With this feature, critical sections are taken for all atomic operations, while with `unsafe-assume-single-core` feature [some operations](https://github.com/taiki-e/portable-atomic/blob/HEAD/src/imp/interrupt/README.md#no-disable-interrupts) don't require disabling interrupts. Therefore, for better performance, if all the `critical-section` implementation for your target does is disable interrupts, prefer using `unsafe-assume-single-core` feature (or `portable_atomic_unsafe_assume_single_core` cfg) instead.
+> - Where this feature provides CAS, critical sections are taken for all atomic operations, while with `unsafe-assume-single-core` feature [some operations](https://github.com/taiki-e/portable-atomic/blob/HEAD/src/imp/interrupt/README.md#no-disable-interrupts) don't require disabling interrupts. Therefore, for better performance, if all the `critical-section` implementation for your target does is disable interrupts, prefer using `unsafe-assume-single-core` feature (or `portable_atomic_unsafe_assume_single_core` cfg) instead.
 > - It is usually **discouraged** to always enable this feature in libraries that depend on `portable-atomic`.
 >
 >   Enabling this feature will prevent the end user from having the chance to take advantage of other (potentially) efficient implementations (implementations provided by `unsafe-assume-single-core` feature mentioned above, implementation proposed in [#60], etc.). Also, targets that are currently unsupported may be supported in the future.
