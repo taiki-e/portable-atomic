@@ -291,6 +291,7 @@ cfg_core_atomic!({
     });
 });
 
+#[cfg(not(portable_atomic_no_reg_addr))]
 #[cfg(not(all(not(portable_atomic_llvm_17_or_later), not(miri))))] // Avoid method conflicts.
 #[cfg(any(
     target_feature = "interlocked-access1",

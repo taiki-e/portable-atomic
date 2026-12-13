@@ -996,8 +996,9 @@ mod tests {
             let mut u = mem::zeroed();
             assert_eq!(libc::uname(&mut u), 0);
             let release = std::ffi::CStr::from_ptr(u.release.as_ptr());
-            let release = str::from_utf8(release.to_bytes()).unwrap();
-            let mut digits = release.split('-').next().unwrap().split('.');
+            let version =
+                release.to_bytes().split(|&b| b != b'.' && !b.is_ascii_digit()).next().unwrap();
+            let mut digits = str::from_utf8(version).unwrap().split('.');
             let major = digits.next().unwrap().parse::<u32>().unwrap();
             let minor = digits.next().unwrap().parse::<u32>().unwrap();
             let patch = digits.next().unwrap_or("0").parse::<u32>().unwrap();
