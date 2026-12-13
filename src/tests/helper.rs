@@ -2433,6 +2433,19 @@ macro_rules! __test_atomic_float_pub {
             }
         }
         #[test]
+        fn fetch_update_signaling_nan() {
+            // Store the bits directly so x87 cannot quiet the NaN before the CAS loop.
+            let a = <$atomic_type>::new(0.);
+            let signaling_nan = $float_type::INFINITY.to_bits() | 1;
+            a.as_bits().store(signaling_nan, Ordering::Relaxed);
+            assert!(a.fetch_add(1., Ordering::Relaxed).is_nan());
+            assert!(a.load(Ordering::Relaxed).is_nan());
+            a.as_bits().store(signaling_nan, Ordering::Relaxed);
+            let old = a.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |_| Some(1.));
+            assert!(old.unwrap().is_nan());
+            assert_eq!(a.load(Ordering::Relaxed), 1.);
+        }
+        #[test]
         fn impls() {
             #[cfg(not(portable_atomic_no_const_transmute))]
             const INTO_INNER: $float_type = {

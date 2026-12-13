@@ -185,11 +185,13 @@ macro_rules! atomic_float {
             {
                 // This is a private function and all instances of `f` only operate on the value
                 // loaded, so there is no need to synchronize the first load/failed CAS.
-                let mut prev = self.load(Ordering::Relaxed);
+                // Keep the expected value as bits so x87 cannot quiet a signaling NaN.
+                let bits = self.as_bits();
+                let mut prev = bits.load(Ordering::Relaxed);
                 loop {
-                    let next = f(prev);
-                    match self.compare_exchange_weak(prev, next, order, Ordering::Relaxed) {
-                        Ok(x) => return x,
+                    let next = f($float_type::from_bits(prev)).to_bits();
+                    match bits.compare_exchange_weak(prev, next, order, Ordering::Relaxed) {
+                        Ok(x) => return $float_type::from_bits(x),
                         Err(next_prev) => prev = next_prev,
                     }
                 }

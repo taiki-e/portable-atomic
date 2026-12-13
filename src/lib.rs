@@ -5061,14 +5061,16 @@ This is `const fn` on Rust 1.58+.
             where
                 F: FnMut($float_type) -> Option<$float_type>,
             {
-                let mut prev = self.load(fetch_order);
-                while let Some(next) = f(prev) {
-                    match self.compare_exchange_weak(prev, next, set_order, fetch_order) {
-                        x @ Ok(_) => return x,
+                // Keep the expected value as bits so x87 cannot quiet a signaling NaN.
+                let bits = self.as_bits();
+                let mut prev = bits.load(fetch_order);
+                while let Some(next) = f($float_type::from_bits(prev)) {
+                    match bits.compare_exchange_weak(prev, next.to_bits(), set_order, fetch_order) {
+                        Ok(x) => return Ok($float_type::from_bits(x)),
                         Err(next_prev) => prev = next_prev,
                     }
                 }
-                Err(prev)
+                Err($float_type::from_bits(prev))
             }
 
             /// Maximum with the current value.
