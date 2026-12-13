@@ -5,6 +5,10 @@ Atomic float implementation based on AArch64 with FEAT_LSFE.
 
 This module provides atomic float implementations using FEAT_LSFE instructions.
 
+LDFMAXNM and LDFMINNM can store a NaN when one operand is a signaling NaN and the other is a number,
+so use integer CAS loops in int.rs to match Rust's max and min.
+See also https://github.com/rust-lang/rust/pull/153343.
+
 Generated asm:
 - aarch64 (+lsfe) https://godbolt.org/z/7vaxeofv1
 */
@@ -19,8 +23,6 @@ use super::int::{AtomicF32, AtomicF64};
 
 // TODO: optimize no return cases:
 // https://developer.arm.com/documentation/ddi0602/2025-06/SIMD-FP-Instructions/STFADD--STFADDL--Floating-point-atomic-add-in-memory--without-return-
-// https://developer.arm.com/documentation/ddi0602/2025-06/SIMD-FP-Instructions/STFMAXNM--STFMAXNML--Floating-point-atomic-maximum-number-in-memory--without-return-
-// https://developer.arm.com/documentation/ddi0602/2025-06/SIMD-FP-Instructions/STFMINNM--STFMINNML--Floating-point-atomic-minimum-number-in-memory--without-return-
 
 #[cfg(not(portable_atomic_pre_llvm_20))]
 macro_rules! start_lsfe {
@@ -127,94 +129,6 @@ macro_rules! atomic_float {
                 // There is no atomic sub instruction, so add `-val`.
                 self.fetch_add(-val, order)
             }
-            #[inline]
-            pub(crate) fn fetch_max(&self, val: $float_type, order: Ordering) -> $float_type {
-                let dst = self.as_ptr();
-                let out;
-                // SAFETY: any data races are prevented by atomic intrinsics and the raw
-                // pointer passed in is valid because we got it from a reference.
-                //
-                // Refs: https://developer.arm.com/documentation/ddi0602/2025-06/SIMD-FP-Instructions/LDFMAXNM--LDFMAXNMA--LDFMAXNMAL--LDFMAXNML--Floating-point-atomic-maximum-number-in-memory-
-                unsafe {
-                    #[cfg(not(portable_atomic_pre_llvm_20))]
-                    macro_rules! max {
-                        ($acquire:tt, $release:tt, $_msvc_fence:tt) => {
-                            __asm!(
-                                start_lsfe!(),
-                                concat!("ldfmaxnm", $acquire, $release, " {val:", $modifier, "}, {out:", $modifier, "}, [{dst}]"), // atomic { _x = *dst; *dst = _x.max(val); out = _x }
-                                dst = in(reg) ptr_reg!(dst),
-                                val = in(vreg) val,
-                                out = lateout(vreg) out,
-                                options(nostack),
-                            )
-                        };
-                    }
-                    #[cfg(not(portable_atomic_pre_llvm_20))]
-                    atomic_rmw!(max, order);
-                    // LLVM supports FEAT_LSFE instructions on LLVM 20+, so use .inst directive on old LLVM.
-                    // https://github.com/llvm/llvm-project/commit/67ff5ba9af9754261abe11d762af11532a816126
-                    #[cfg(portable_atomic_pre_llvm_20)]
-                    macro_rules! max {
-                        ($order:tt, $_msvc_fence:tt) => {
-                            __asm!(
-                                // ldfmaxnm{,a,l,al} {h,s,d}0, {h,s,d}1, [x2] // atomic { _x = *x2; *x2 = _x.max({h,s,d}0); {h,s,d}1 = _x }
-                                concat!(".inst 0x", $inst_modifier, "c", $order, "06041"),
-                                in("x2") ptr_reg!(dst),
-                                in("v0") val,
-                                out("v1") out,
-                                options(nostack),
-                            )
-                        };
-                    }
-                    #[cfg(portable_atomic_pre_llvm_20)]
-                    atomic_rmw_inst!(max, order);
-                }
-                out
-            }
-            #[inline]
-            pub(crate) fn fetch_min(&self, val: $float_type, order: Ordering) -> $float_type {
-                let dst = self.as_ptr();
-                let out;
-                // SAFETY: any data races are prevented by atomic intrinsics and the raw
-                // pointer passed in is valid because we got it from a reference.
-                //
-                // Refs: https://developer.arm.com/documentation/ddi0602/2025-06/SIMD-FP-Instructions/LDFMINNM--LDFMINNMA--LDFMINNMAL--LDFMINNML--Floating-point-atomic-minimum-number-in-memory-
-                unsafe {
-                    #[cfg(not(portable_atomic_pre_llvm_20))]
-                    macro_rules! min {
-                        ($acquire:tt, $release:tt, $_msvc_fence:tt) => {
-                            __asm!(
-                                start_lsfe!(),
-                                concat!("ldfminnm", $acquire, $release, " {val:", $modifier, "}, {out:", $modifier, "}, [{dst}]"), // atomic { _x = *dst; *dst = _x.min(val); out = _x }
-                                dst = in(reg) ptr_reg!(dst),
-                                val = in(vreg) val,
-                                out = lateout(vreg) out,
-                                options(nostack),
-                            )
-                        };
-                    }
-                    #[cfg(not(portable_atomic_pre_llvm_20))]
-                    atomic_rmw!(min, order);
-                    // LLVM supports FEAT_LSFE instructions on LLVM 20+, so use .inst directive on old LLVM.
-                    // https://github.com/llvm/llvm-project/commit/67ff5ba9af9754261abe11d762af11532a816126
-                    #[cfg(portable_atomic_pre_llvm_20)]
-                    macro_rules! min {
-                        ($order:tt, $_msvc_fence:tt) => {
-                            __asm!(
-                                // ldfminnm{,a,l,al} {h,s,d}0, {h,s,d}1, [x2] // atomic { _x = *x2; *x2 = _x.min({h,s,d}0); {h,s,d}1 = _x }
-                                concat!(".inst 0x", $inst_modifier, "c", $order, "07041"),
-                                in("x2") ptr_reg!(dst),
-                                in("v0") val,
-                                out("v1") out,
-                                options(nostack),
-                            )
-                        };
-                    }
-                    #[cfg(portable_atomic_pre_llvm_20)]
-                    atomic_rmw_inst!(min, order);
-                }
-                out
-            }
         }
     };
 }
@@ -233,29 +147,5 @@ impl AtomicF128 {
     #[inline]
     pub(crate) fn fetch_sub(&self, val: f128, order: Ordering) -> f128 {
         self.fetch_update_(order, |x| x - val)
-    }
-    #[inline]
-    pub(super) fn fetch_update_<F>(&self, order: Ordering, mut f: F) -> f128
-    where
-        F: FnMut(f128) -> f128,
-    {
-        // This is a private function and all instances of `f` only operate on the value
-        // loaded, so there is no need to synchronize the first load/failed CAS.
-        let mut prev = self.load(Ordering::Relaxed);
-        loop {
-            let next = f(prev);
-            match self.compare_exchange_weak(prev, next, order, Ordering::Relaxed) {
-                Ok(x) => return x,
-                Err(next_prev) => prev = next_prev,
-            }
-        }
-    }
-    #[inline]
-    pub(crate) fn fetch_max(&self, val: f128, order: Ordering) -> f128 {
-        self.fetch_update_(order, |x| x.max(val))
-    }
-    #[inline]
-    pub(crate) fn fetch_min(&self, val: f128, order: Ordering) -> f128 {
-        self.fetch_update_(order, |x| x.min(val))
     }
 }

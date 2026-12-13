@@ -203,6 +203,7 @@ slgr
 slgrk
 sllw
 smstop
+snan
 sreg
 srlw
 sshpass

@@ -1341,6 +1341,17 @@ macro_rules! __test_atomic_float {
                 assert_eq!(a.load(Ordering::Relaxed), 23.);
                 assert_eq!(a.fetch_max(24., order), 23.);
                 assert_eq!(a.load(Ordering::Relaxed), 24.);
+
+                // AArch64 LDFMAXNM can store NaN instead of the number for a signaling NaN.
+                let snan_bits = $float_type::INFINITY.to_bits() | 1;
+                let snan = $float_type::from_bits(snan_bits);
+                let old = a.fetch_max(snan, order);
+                assert_eq!(old, 24.);
+                assert_float_op_eq!(a.load(Ordering::Relaxed), old.max(snan));
+                a.as_bits().store(snan_bits, Ordering::Relaxed);
+                let old = a.fetch_max(24., order);
+                assert!(old.is_nan());
+                assert_float_op_eq!(a.load(Ordering::Relaxed), old.max(24.));
             }
         }
         #[test]
@@ -1367,6 +1378,17 @@ macro_rules! __test_atomic_float {
                 assert_eq!(a.load(Ordering::Relaxed), 23.);
                 assert_eq!(a.fetch_min(22., order), 23.);
                 assert_eq!(a.load(Ordering::Relaxed), 22.);
+
+                // AArch64 LDFMINNM can store NaN instead of the number for a signaling NaN.
+                let snan_bits = $float_type::INFINITY.to_bits() | 1;
+                let snan = $float_type::from_bits(snan_bits);
+                let old = a.fetch_min(snan, order);
+                assert_eq!(old, 22.);
+                assert_float_op_eq!(a.load(Ordering::Relaxed), old.min(snan));
+                a.as_bits().store(snan_bits, Ordering::Relaxed);
+                let old = a.fetch_min(22., order);
+                assert!(old.is_nan());
+                assert_float_op_eq!(a.load(Ordering::Relaxed), old.min(22.));
             }
         }
         #[test]
