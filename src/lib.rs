@@ -63,7 +63,9 @@ See the [`atomic128` module's readme](https://github.com/taiki-e/portable-atomic
 
 For atomics up to 32 bits, this crate checks the address of the atomic itself at run time.
 
-**By default, read-modify-write operations (`compare_exchange`, `swap`, `fetch_add`, etc.) panic in the PSRAM address range which the native CAS instruction doesn't work.** Loads and stores still work.
+**By default, read-modify-write operations (`compare_exchange`, `swap`, `fetch_add`, etc.) panic in the PSRAM address range** because the native CAS instruction does not work on PSRAM. Loads and stores still work.
+
+On ESP32-S3, this crate treats `0x3C00_0000..0x3C00_4000` as PSRAM even when ESP-IDF uses this region as internal RAM with `CONFIG_ESP32S3_DATA_CACHE_16KB=y`. The same restrictions apply to allocations in this region even if no PSRAM is installed.
 
 To use these operations in PSRAM, enable [`critical-section`](#optional-features-critical-section) and provide a critical-section implementation. On single-core systems that meet its safety requirements, [`unsafe-assume-single-core`](#optional-features-unsafe-assume-single-core) can be used instead. With `critical-section`, `is_lock_free` and `is_always_lock_free` return `false` for these types regardless of the address.
 
