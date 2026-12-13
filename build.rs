@@ -857,23 +857,21 @@ fn main() {
             // specified.
             // ESP32-S2 has no s32c1i at all and is handled by the generic
             // no-CAS path, so it is intentionally absent here.
-            if let Some(cpu) = rustflags.target_cpu {
-                if cpu == "esp32" || cpu == "esp32s3" {
-                    target_cpu_fallback(cpu);
-                    println!("cargo:rustc-cfg=portable_atomic_xtensa_cas");
-                }
-            } else {
-                let esp_cpu = match target {
+            let esp_cpu = match rustflags.target_cpu {
+                Some("esp32") => Some("esp32"),
+                // https://github.com/espressif/llvm-project/blob/release/esp_23.x/llvm/lib/Target/Xtensa/XtensaTargetMachine.cpp#L54
+                // https://github.com/espressif/llvm-project/blob/xtensa_release_19.1.2/llvm/include/llvm/TargetParser/XtensaTargetParser.def#L92
+                Some("esp32s3") | Some("esp32-s3") => Some("esp32s3"),
+                Some(_) => None,
+                None => match target {
                     "xtensa-esp32-none-elf" | "xtensa-esp32-espidf" => Some("esp32"),
                     "xtensa-esp32s3-none-elf" | "xtensa-esp32s3-espidf" => Some("esp32s3"),
-                    // ESP32-S2 does not have s32c1i, so it is not affected by the issue the same way.
-                    // For other Xtensa CPUs, assume they are not affected.
                     _ => None,
-                };
-                if let Some(cpu) = esp_cpu {
-                    target_cpu_fallback(cpu);
-                    println!("cargo:rustc-cfg=portable_atomic_xtensa_cas");
-                }
+                },
+            };
+            if let Some(cpu) = esp_cpu {
+                target_cpu_fallback(cpu);
+                println!("cargo:rustc-cfg=portable_atomic_xtensa_cas");
             }
         }
         _ => {}
