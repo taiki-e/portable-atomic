@@ -19,6 +19,7 @@ Here is the table of targets that support run-time CPU feature detection and the
 | aarch64/arm64ec | windows | IsProcessorFeaturePresent | lse, lse2 | |
 | aarch64 | fuchsia | zx_system_get_features | lse | |
 | riscv32/riscv64 | linux/android | riscv_hwprobe | all | |
+| loongarch64 | all | cpucfg | all | Requires LLVM 20+ |
 | powerpc64 | linux (gnu) | getauxval | all | weakref is used on big endian by default for compatibility with older versions |
 | powerpc64 | linux (musl) | getauxval | all | weakref is used by default unless dynamic linking or `std` feature enabled (both disabled by default, see [auxv.rs](auxv.rs) for details) |
 | powerpc64 | freebsd | elf_aux_info | all | weakref is used on big endian by default for compatibility with older versions |

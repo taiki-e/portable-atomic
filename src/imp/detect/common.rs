@@ -58,6 +58,10 @@ pub(crate) fn detect() -> CpuInfo {
             any(target_arch = "riscv32", target_arch = "riscv64"),
             not(any(target_feature = "zacas", portable_atomic_target_feature = "zacas")),
         ),
+        all(
+            target_arch = "loongarch64",
+            not(any(target_feature = "scq", portable_atomic_target_feature = "scq")),
+        ),
     )) {
         // Use CAS if the detection result affects lock-freeness.
         match CACHE.compare_exchange(0, info.0, Ordering::Relaxed, Ordering::Relaxed) {
@@ -198,6 +202,13 @@ flags! {
 flags! {
     #[cfg(test)] // test-only
     lpae("lpae", any(/* no corresponding target feature */)),
+}
+
+// LLVM definitions: https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/llvm/lib/Target/LoongArch/LoongArch.td
+#[cfg(target_arch = "loongarch64")]
+flags! {
+    // sc.q
+    scq("scq", any(target_feature /* 1.97+ */, portable_atomic_target_feature)),
 }
 
 // LLVM definitions: https://github.com/llvm/llvm-project/blob/llvmorg-22.1.0-rc1/llvm/lib/Target/PowerPC/PPC.td
