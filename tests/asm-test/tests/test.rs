@@ -60,6 +60,8 @@ fn test() {
             .rustc_args(["-C", "target-feature=+lamcas"]),
         Revision::new("loongarch64_v1_1", "loongarch64-unknown-linux-gnu")
             .rustc_args(["-C", "target-feature=+lam-bh,+lamcas,+scq"]),
+        Revision::new("loongarch64_scq_no_lsx", "loongarch64-unknown-linux-gnu")
+            .rustc_args(["-C", "target-feature=+scq,-lsx"]),
         // MSP430
         Revision::new("msp430", "msp430-none-elf"),
         // PowerPC64

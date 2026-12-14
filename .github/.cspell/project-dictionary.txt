@@ -17,6 +17,8 @@ Auxinfo
 auxv
 auxvec
 balign
+bceqz
+beqz
 bitops
 BOOKE
 braich
@@ -50,6 +52,7 @@ copyback
 cpio
 cpsid
 CPSR
+cpucfg
 cpuid
 cpus
 csel
@@ -60,6 +63,7 @@ Ctarget
 CTLFLAG
 cxchg
 cxchgweak
+dbar
 devkitc
 devkitm
 devtmpfs
@@ -94,6 +98,7 @@ ishld
 isync
 kuser
 lamcas
+lasx
 lcgr
 ldar
 ldaxp
@@ -128,6 +133,8 @@ lqarx
 lrcpc
 lsfe
 lwsync
+maskeqz
+masknez
 maxu
 mcpu
 memcheck
@@ -141,6 +148,7 @@ minu
 miscompiles
 mknod
 mmfr
+movcf
 movlps
 movq
 movs
@@ -180,6 +188,7 @@ rcpc
 rdinit
 RDONLY
 revidr
+rodata
 rootcerts
 rsil
 RTLD
@@ -202,6 +211,7 @@ slbgr
 slgr
 slgrk
 sllw
+sltu
 smstop
 snan
 sreg
@@ -236,11 +246,15 @@ usart
 uscat
 usesh
 versatilepb
+vinsgr
 virt
 virtio
 vmlinux
 vmovdqa
+vpickve
 vreg
+vseteqz
+vxor
 wfxt
 wokwi
 xadd
