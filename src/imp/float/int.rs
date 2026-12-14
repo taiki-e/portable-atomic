@@ -176,10 +176,11 @@ macro_rules! atomic_float {
             pub(crate) fn fetch_sub(&self, val: $float_type, order: Ordering) -> $float_type {
                 self.fetch_update_(order, |x| x - val)
             }
-
+        }
+        impl $atomic_type {
             #[inline]
             #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
-            fn fetch_update_<F>(&self, order: Ordering, mut f: F) -> $float_type
+            pub(super) fn fetch_update_<F>(&self, order: Ordering, mut f: F) -> $float_type
             where
                 F: FnMut($float_type) -> $float_type,
             {

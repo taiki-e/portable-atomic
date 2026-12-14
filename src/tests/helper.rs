@@ -1319,6 +1319,16 @@ macro_rules! __test_atomic_float {
         }
         #[test]
         fn fetch_max() {
+            // Keep both operands dynamic. With a constant operand, LLVM can fold
+            // max or assume its result is not NaN, even on targets where max
+            // returns NaN for a signaling NaN.
+            // See https://github.com/rust-lang/rust/issues/149537.
+            #[inline(never)]
+            fn check(a: &$atomic_type, val: $float_type, order: Ordering) -> $float_type {
+                let old = a.fetch_max(val, order);
+                assert_float_op_eq!(a.load(Ordering::Relaxed), old.max(val));
+                old
+            }
             if mem::size_of::<$float_type>() == 16
                 && cfg!(any(
                     target_arch = "arm",
@@ -1341,10 +1351,24 @@ macro_rules! __test_atomic_float {
                 assert_eq!(a.load(Ordering::Relaxed), 23.);
                 assert_eq!(a.fetch_max(24., order), 23.);
                 assert_eq!(a.load(Ordering::Relaxed), 24.);
+
+                // AArch64 LDFMAXNM can store NaN instead of the number for a signaling NaN.
+                let snan_bits = $float_type::INFINITY.to_bits() | 1;
+                let snan = $float_type::from_bits(snan_bits);
+                assert_eq!(check(&a, snan, order), 24.);
+                a.as_bits().store(snan_bits, Ordering::Relaxed);
+                assert!(check(&a, 24., order).is_nan());
             }
         }
         #[test]
         fn fetch_min() {
+            // See fetch_max above.
+            #[inline(never)]
+            fn check(a: &$atomic_type, val: $float_type, order: Ordering) -> $float_type {
+                let old = a.fetch_min(val, order);
+                assert_float_op_eq!(a.load(Ordering::Relaxed), old.min(val));
+                old
+            }
             if mem::size_of::<$float_type>() == 16
                 && cfg!(any(
                     target_arch = "arm",
@@ -1367,6 +1391,13 @@ macro_rules! __test_atomic_float {
                 assert_eq!(a.load(Ordering::Relaxed), 23.);
                 assert_eq!(a.fetch_min(22., order), 23.);
                 assert_eq!(a.load(Ordering::Relaxed), 22.);
+
+                // AArch64 LDFMINNM can store NaN instead of the number for a signaling NaN.
+                let snan_bits = $float_type::INFINITY.to_bits() | 1;
+                let snan = $float_type::from_bits(snan_bits);
+                assert_eq!(check(&a, snan, order), 22.);
+                a.as_bits().store(snan_bits, Ordering::Relaxed);
+                assert!(check(&a, 22., order).is_nan());
             }
         }
         #[test]

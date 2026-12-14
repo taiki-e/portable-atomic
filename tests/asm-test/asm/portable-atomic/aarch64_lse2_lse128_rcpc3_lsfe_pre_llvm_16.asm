@@ -9302,63 +9302,163 @@ asm_test::fetch_max::i8::release:
         ret
 
 asm_test::fetch_max::f32::acqrel:
-        mov               x2, x0
-        ldfmaxnmal        s0, s1, [x2]
-        fmov              s0, s1
+        fminnm            s0, s0, s0
+        ldr               w8, [x0]
+        mov               w9, w8
+0:
+        fmov              s1, w8
+        fminnm            s1, s1, s1
+        fmaxnm            s1, s1, s0
+        fmov              w10, s1
+        casal             w9, w10, [x0]
+        cmp               w9, w8
+        mov               w8, w9
+        b.ne              0b
+        fmov              s0, w8
         ret
 
 asm_test::fetch_max::f32::seqcst:
-        mov               x2, x0
-        ldfmaxnmal        s0, s1, [x2]
-        fmov              s0, s1
+        fminnm            s0, s0, s0
+        ldr               w8, [x0]
+        mov               w9, w8
+0:
+        fmov              s1, w8
+        fminnm            s1, s1, s1
+        fmaxnm            s1, s1, s0
+        fmov              w10, s1
+        casal             w9, w10, [x0]
+        cmp               w9, w8
+        mov               w8, w9
+        b.ne              0b
+        fmov              s0, w8
         ret
 
 asm_test::fetch_max::f32::acquire:
-        mov               x2, x0
-        ldfmaxnma         s0, s1, [x2]
-        fmov              s0, s1
+        fminnm            s0, s0, s0
+        ldr               w8, [x0]
+        mov               w9, w8
+0:
+        fmov              s1, w8
+        fminnm            s1, s1, s1
+        fmaxnm            s1, s1, s0
+        fmov              w10, s1
+        casa              w9, w10, [x0]
+        cmp               w9, w8
+        mov               w8, w9
+        b.ne              0b
+        fmov              s0, w8
         ret
 
 asm_test::fetch_max::f32::relaxed:
-        mov               x2, x0
-        ldfmaxnm          s0, s1, [x2]
-        fmov              s0, s1
+        fminnm            s0, s0, s0
+        ldr               w8, [x0]
+        mov               w9, w8
+0:
+        fmov              s1, w8
+        fminnm            s1, s1, s1
+        fmaxnm            s1, s1, s0
+        fmov              w10, s1
+        cas               w9, w10, [x0]
+        cmp               w9, w8
+        mov               w8, w9
+        b.ne              0b
+        fmov              s0, w8
         ret
 
 asm_test::fetch_max::f32::release:
-        mov               x2, x0
-        ldfmaxnml         s0, s1, [x2]
-        fmov              s0, s1
+        fminnm            s0, s0, s0
+        ldr               w8, [x0]
+        mov               w9, w8
+0:
+        fmov              s1, w8
+        fminnm            s1, s1, s1
+        fmaxnm            s1, s1, s0
+        fmov              w10, s1
+        casl              w9, w10, [x0]
+        cmp               w9, w8
+        mov               w8, w9
+        b.ne              0b
+        fmov              s0, w8
         ret
 
 asm_test::fetch_max::f64::acqrel:
-        mov               x2, x0
-        ldfmaxnmal        d0, d1, [x2]
-        fmov              d0, d1
+        fminnm            d0, d0, d0
+        ldr               x8, [x0]
+        mov               x9, x8
+0:
+        fmov              d1, x8
+        fminnm            d1, d1, d1
+        fmaxnm            d1, d1, d0
+        fmov              x10, d1
+        casal             x9, x10, [x0]
+        cmp               x9, x8
+        mov               x8, x9
+        b.ne              0b
+        fmov              d0, x8
         ret
 
 asm_test::fetch_max::f64::seqcst:
-        mov               x2, x0
-        ldfmaxnmal        d0, d1, [x2]
-        fmov              d0, d1
+        fminnm            d0, d0, d0
+        ldr               x8, [x0]
+        mov               x9, x8
+0:
+        fmov              d1, x8
+        fminnm            d1, d1, d1
+        fmaxnm            d1, d1, d0
+        fmov              x10, d1
+        casal             x9, x10, [x0]
+        cmp               x9, x8
+        mov               x8, x9
+        b.ne              0b
+        fmov              d0, x8
         ret
 
 asm_test::fetch_max::f64::acquire:
-        mov               x2, x0
-        ldfmaxnma         d0, d1, [x2]
-        fmov              d0, d1
+        fminnm            d0, d0, d0
+        ldr               x8, [x0]
+        mov               x9, x8
+0:
+        fmov              d1, x8
+        fminnm            d1, d1, d1
+        fmaxnm            d1, d1, d0
+        fmov              x10, d1
+        casa              x9, x10, [x0]
+        cmp               x9, x8
+        mov               x8, x9
+        b.ne              0b
+        fmov              d0, x8
         ret
 
 asm_test::fetch_max::f64::relaxed:
-        mov               x2, x0
-        ldfmaxnm          d0, d1, [x2]
-        fmov              d0, d1
+        fminnm            d0, d0, d0
+        ldr               x8, [x0]
+        mov               x9, x8
+0:
+        fmov              d1, x8
+        fminnm            d1, d1, d1
+        fmaxnm            d1, d1, d0
+        fmov              x10, d1
+        cas               x9, x10, [x0]
+        cmp               x9, x8
+        mov               x8, x9
+        b.ne              0b
+        fmov              d0, x8
         ret
 
 asm_test::fetch_max::f64::release:
-        mov               x2, x0
-        ldfmaxnml         d0, d1, [x2]
-        fmov              d0, d1
+        fminnm            d0, d0, d0
+        ldr               x8, [x0]
+        mov               x9, x8
+0:
+        fmov              d1, x8
+        fminnm            d1, d1, d1
+        fmaxnm            d1, d1, d0
+        fmov              x10, d1
+        casl              x9, x10, [x0]
+        cmp               x9, x8
+        mov               x8, x9
+        b.ne              0b
+        fmov              d0, x8
         ret
 
 asm_test::fetch_max::i16::acqrel:
@@ -9637,63 +9737,163 @@ asm_test::fetch_min::i8::release:
         ret
 
 asm_test::fetch_min::f32::acqrel:
-        mov               x2, x0
-        ldfminnmal        s0, s1, [x2]
-        fmov              s0, s1
+        fminnm            s0, s0, s0
+        ldr               w8, [x0]
+        mov               w9, w8
+0:
+        fmov              s1, w8
+        fminnm            s1, s1, s1
+        fminnm            s1, s1, s0
+        fmov              w10, s1
+        casal             w9, w10, [x0]
+        cmp               w9, w8
+        mov               w8, w9
+        b.ne              0b
+        fmov              s0, w8
         ret
 
 asm_test::fetch_min::f32::seqcst:
-        mov               x2, x0
-        ldfminnmal        s0, s1, [x2]
-        fmov              s0, s1
+        fminnm            s0, s0, s0
+        ldr               w8, [x0]
+        mov               w9, w8
+0:
+        fmov              s1, w8
+        fminnm            s1, s1, s1
+        fminnm            s1, s1, s0
+        fmov              w10, s1
+        casal             w9, w10, [x0]
+        cmp               w9, w8
+        mov               w8, w9
+        b.ne              0b
+        fmov              s0, w8
         ret
 
 asm_test::fetch_min::f32::acquire:
-        mov               x2, x0
-        ldfminnma         s0, s1, [x2]
-        fmov              s0, s1
+        fminnm            s0, s0, s0
+        ldr               w8, [x0]
+        mov               w9, w8
+0:
+        fmov              s1, w8
+        fminnm            s1, s1, s1
+        fminnm            s1, s1, s0
+        fmov              w10, s1
+        casa              w9, w10, [x0]
+        cmp               w9, w8
+        mov               w8, w9
+        b.ne              0b
+        fmov              s0, w8
         ret
 
 asm_test::fetch_min::f32::relaxed:
-        mov               x2, x0
-        ldfminnm          s0, s1, [x2]
-        fmov              s0, s1
+        fminnm            s0, s0, s0
+        ldr               w8, [x0]
+        mov               w9, w8
+0:
+        fmov              s1, w8
+        fminnm            s1, s1, s1
+        fminnm            s1, s1, s0
+        fmov              w10, s1
+        cas               w9, w10, [x0]
+        cmp               w9, w8
+        mov               w8, w9
+        b.ne              0b
+        fmov              s0, w8
         ret
 
 asm_test::fetch_min::f32::release:
-        mov               x2, x0
-        ldfminnml         s0, s1, [x2]
-        fmov              s0, s1
+        fminnm            s0, s0, s0
+        ldr               w8, [x0]
+        mov               w9, w8
+0:
+        fmov              s1, w8
+        fminnm            s1, s1, s1
+        fminnm            s1, s1, s0
+        fmov              w10, s1
+        casl              w9, w10, [x0]
+        cmp               w9, w8
+        mov               w8, w9
+        b.ne              0b
+        fmov              s0, w8
         ret
 
 asm_test::fetch_min::f64::acqrel:
-        mov               x2, x0
-        ldfminnmal        d0, d1, [x2]
-        fmov              d0, d1
+        fminnm            d0, d0, d0
+        ldr               x8, [x0]
+        mov               x9, x8
+0:
+        fmov              d1, x8
+        fminnm            d1, d1, d1
+        fminnm            d1, d1, d0
+        fmov              x10, d1
+        casal             x9, x10, [x0]
+        cmp               x9, x8
+        mov               x8, x9
+        b.ne              0b
+        fmov              d0, x8
         ret
 
 asm_test::fetch_min::f64::seqcst:
-        mov               x2, x0
-        ldfminnmal        d0, d1, [x2]
-        fmov              d0, d1
+        fminnm            d0, d0, d0
+        ldr               x8, [x0]
+        mov               x9, x8
+0:
+        fmov              d1, x8
+        fminnm            d1, d1, d1
+        fminnm            d1, d1, d0
+        fmov              x10, d1
+        casal             x9, x10, [x0]
+        cmp               x9, x8
+        mov               x8, x9
+        b.ne              0b
+        fmov              d0, x8
         ret
 
 asm_test::fetch_min::f64::acquire:
-        mov               x2, x0
-        ldfminnma         d0, d1, [x2]
-        fmov              d0, d1
+        fminnm            d0, d0, d0
+        ldr               x8, [x0]
+        mov               x9, x8
+0:
+        fmov              d1, x8
+        fminnm            d1, d1, d1
+        fminnm            d1, d1, d0
+        fmov              x10, d1
+        casa              x9, x10, [x0]
+        cmp               x9, x8
+        mov               x8, x9
+        b.ne              0b
+        fmov              d0, x8
         ret
 
 asm_test::fetch_min::f64::relaxed:
-        mov               x2, x0
-        ldfminnm          d0, d1, [x2]
-        fmov              d0, d1
+        fminnm            d0, d0, d0
+        ldr               x8, [x0]
+        mov               x9, x8
+0:
+        fmov              d1, x8
+        fminnm            d1, d1, d1
+        fminnm            d1, d1, d0
+        fmov              x10, d1
+        cas               x9, x10, [x0]
+        cmp               x9, x8
+        mov               x8, x9
+        b.ne              0b
+        fmov              d0, x8
         ret
 
 asm_test::fetch_min::f64::release:
-        mov               x2, x0
-        ldfminnml         d0, d1, [x2]
-        fmov              d0, d1
+        fminnm            d0, d0, d0
+        ldr               x8, [x0]
+        mov               x9, x8
+0:
+        fmov              d1, x8
+        fminnm            d1, d1, d1
+        fminnm            d1, d1, d0
+        fmov              x10, d1
+        casl              x9, x10, [x0]
+        cmp               x9, x8
+        mov               x8, x9
+        b.ne              0b
+        fmov              d0, x8
         ret
 
 asm_test::fetch_min::i16::acqrel:
