@@ -122,7 +122,6 @@ jobs:
       - uses: taiki-e/setup-cross-toolchain-action@2c4f1f98ffaee85d11b5409fb11d468fa847abf2 # v1.45.0
         with:
           target: ${{ matrix.target }}
-          runner: ${{ matrix.container && 'native' || '' }}
         if: steps.prepare.outputs.target-not-host == 'true'
       - run: |
           target_lower="${TARGET//-/_}"
