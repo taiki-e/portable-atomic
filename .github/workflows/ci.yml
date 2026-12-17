@@ -45,6 +45,11 @@ jobs:
     with:
       clippy: false # covered by TESTS=1 ./tools/build.sh
       docs-target: x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,powerpc64le-unknown-linux-gnu,s390x-unknown-linux-gnu,armv5te-unknown-linux-gnueabi
+  asm-test:
+    needs: tidy
+    uses: taiki-e/github-actions/.github/workflows/rust-asm-test.yml@9e77d7572c2db18432be076a61194ff369d781f4 # 2026.12.9
+    with:
+      esp: esp32,esp32s2,esp32s3
   codeql:
     needs: tidy
     uses: taiki-e/github-actions/.github/workflows/codeql.yml@9e77d7572c2db18432be076a61194ff369d781f4 # 2026.12.9
@@ -1396,30 +1401,3 @@ jobs:
           RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }} -C target-cpu=z15
           RUSTFLAGS: ${{ env.RUSTFLAGS }} -C target-cpu=z15
         if: startsWith(matrix.target, 's390x')
-
-  asm-test:
-    needs: tidy
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
-      - uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519 # v2.90.5
-        with:
-          tool: rust@nightly+rust-src,espup
-          fallback: none
-      - run: |
-          retry() {
-            for i in {1..10}; do
-              if "$@"; then
-                return 0
-              else
-                sleep "${i}"
-              fi
-            done
-            "$@"
-          }
-          retry espup install --targets esp32,esp32s2,esp32s3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: cargo test --manifest-path tests/asm-test/Cargo.toml
-      - run: cargo +esp test --manifest-path tests/asm-test/Cargo.toml
