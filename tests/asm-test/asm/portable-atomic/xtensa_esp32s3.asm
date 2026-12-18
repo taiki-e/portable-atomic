@@ -4435,23 +4435,21 @@ asm_test::compare_exchange::u8::acqrel_seqcst:
         sll               a9, a9
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -4459,15 +4457,15 @@ asm_test::compare_exchange::u8::acqrel_seqcst:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, 78 <asm_test::compare_exchange::u8::acqrel_seqcst+0x78> (ffffa1f0 <asm_test::compare_exchange::u8::acqrel_seqcst+0xffffa1f0>)
-        l32r              a8, fffc007c <asm_test::compare_exchange::u8::acqrel_seqcst+0xfffc007c>
+        l32r              a10, fffc0074 <asm_test::compare_exchange::u8::acqrel_seqcst+0xfffc0074>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::u8::acqrel_seqcst+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::seqcst_seqcst:
@@ -4495,23 +4493,21 @@ asm_test::compare_exchange::u8::seqcst_seqcst:
         sll               a9, a9
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -4519,15 +4515,15 @@ asm_test::compare_exchange::u8::seqcst_seqcst:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, 78 <asm_test::compare_exchange::u8::seqcst_seqcst+0x78> (ffffa1f0 <asm_test::compare_exchange::u8::seqcst_seqcst+0xffffa1f0>)
-        l32r              a8, fffc007c <asm_test::compare_exchange::u8::seqcst_seqcst+0xfffc007c>
+        l32r              a10, fffc0074 <asm_test::compare_exchange::u8::seqcst_seqcst+0xfffc0074>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::u8::seqcst_seqcst+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::acqrel_acquire:
@@ -4555,23 +4551,21 @@ asm_test::compare_exchange::u8::acqrel_acquire:
         sll               a9, a9
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -4579,15 +4573,15 @@ asm_test::compare_exchange::u8::acqrel_acquire:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, 78 <asm_test::compare_exchange::u8::acqrel_acquire+0x78> (ffffa1f0 <asm_test::compare_exchange::u8::acqrel_acquire+0xffffa1f0>)
-        l32r              a8, fffc007c <asm_test::compare_exchange::u8::acqrel_acquire+0xfffc007c>
+        l32r              a10, fffc0074 <asm_test::compare_exchange::u8::acqrel_acquire+0xfffc0074>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::u8::acqrel_acquire+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::acqrel_relaxed:
@@ -4615,23 +4609,21 @@ asm_test::compare_exchange::u8::acqrel_relaxed:
         sll               a9, a9
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -4639,15 +4631,15 @@ asm_test::compare_exchange::u8::acqrel_relaxed:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, 78 <asm_test::compare_exchange::u8::acqrel_relaxed+0x78> (ffffa1f0 <asm_test::compare_exchange::u8::acqrel_relaxed+0xffffa1f0>)
-        l32r              a8, fffc007c <asm_test::compare_exchange::u8::acqrel_relaxed+0xfffc007c>
+        l32r              a10, fffc0074 <asm_test::compare_exchange::u8::acqrel_relaxed+0xfffc0074>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::u8::acqrel_relaxed+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::acquire_seqcst:
@@ -4675,23 +4667,21 @@ asm_test::compare_exchange::u8::acquire_seqcst:
         sll               a9, a9
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -4699,15 +4689,15 @@ asm_test::compare_exchange::u8::acquire_seqcst:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, 78 <asm_test::compare_exchange::u8::acquire_seqcst+0x78> (ffffa1f0 <asm_test::compare_exchange::u8::acquire_seqcst+0xffffa1f0>)
-        l32r              a8, fffc007c <asm_test::compare_exchange::u8::acquire_seqcst+0xfffc007c>
+        l32r              a10, fffc0074 <asm_test::compare_exchange::u8::acquire_seqcst+0xfffc0074>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::u8::acquire_seqcst+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::relaxed_seqcst:
@@ -4735,23 +4725,21 @@ asm_test::compare_exchange::u8::relaxed_seqcst:
         sll               a9, a9
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -4759,15 +4747,15 @@ asm_test::compare_exchange::u8::relaxed_seqcst:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, 78 <asm_test::compare_exchange::u8::relaxed_seqcst+0x78> (ffffa1f0 <asm_test::compare_exchange::u8::relaxed_seqcst+0xffffa1f0>)
-        l32r              a8, fffc007c <asm_test::compare_exchange::u8::relaxed_seqcst+0xfffc007c>
+        l32r              a10, fffc0074 <asm_test::compare_exchange::u8::relaxed_seqcst+0xfffc0074>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::u8::relaxed_seqcst+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::release_seqcst:
@@ -4795,23 +4783,21 @@ asm_test::compare_exchange::u8::release_seqcst:
         sll               a9, a9
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -4819,15 +4805,15 @@ asm_test::compare_exchange::u8::release_seqcst:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, 78 <asm_test::compare_exchange::u8::release_seqcst+0x78> (ffffa1f0 <asm_test::compare_exchange::u8::release_seqcst+0xffffa1f0>)
-        l32r              a8, fffc007c <asm_test::compare_exchange::u8::release_seqcst+0xfffc007c>
+        l32r              a10, fffc0074 <asm_test::compare_exchange::u8::release_seqcst+0xfffc0074>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::u8::release_seqcst+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::seqcst_acquire:
@@ -4855,23 +4841,21 @@ asm_test::compare_exchange::u8::seqcst_acquire:
         sll               a9, a9
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -4879,15 +4863,15 @@ asm_test::compare_exchange::u8::seqcst_acquire:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, 78 <asm_test::compare_exchange::u8::seqcst_acquire+0x78> (ffffa1f0 <asm_test::compare_exchange::u8::seqcst_acquire+0xffffa1f0>)
-        l32r              a8, fffc007c <asm_test::compare_exchange::u8::seqcst_acquire+0xfffc007c>
+        l32r              a10, fffc0074 <asm_test::compare_exchange::u8::seqcst_acquire+0xfffc0074>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::u8::seqcst_acquire+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::seqcst_relaxed:
@@ -4915,23 +4899,21 @@ asm_test::compare_exchange::u8::seqcst_relaxed:
         sll               a9, a9
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -4939,15 +4921,15 @@ asm_test::compare_exchange::u8::seqcst_relaxed:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, 78 <asm_test::compare_exchange::u8::seqcst_relaxed+0x78> (ffffa1f0 <asm_test::compare_exchange::u8::seqcst_relaxed+0xffffa1f0>)
-        l32r              a8, fffc007c <asm_test::compare_exchange::u8::seqcst_relaxed+0xfffc007c>
+        l32r              a10, fffc0074 <asm_test::compare_exchange::u8::seqcst_relaxed+0xfffc0074>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::u8::seqcst_relaxed+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::acquire_acquire:
@@ -4961,53 +4943,50 @@ asm_test::compare_exchange::u8::acquire_acquire:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::u8::acquire_acquire+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::u8::acquire_acquire+0x8> (ffff8105 <asm_test::compare_exchange::u8::acquire_acquire+0xffff8105>)
-        bltu              a2, a8, 7f
+        bltu              a2, a8, 6f
 1:
-        movi              a10, 255
-        and               a9, a4, a10
+        movi              a9, 255
+        and               a10, a4, a9
         slli              a8, a2, 3
         movi.n            a11, 24
         and               a8, a8, a11
         ssl               a8
-        sll               a11, a9
-        and               a9, a3, a10
+        sll               a11, a10
+        and               a10, a3, a9
         ssl               a8
-        sll               a9, a9
+        sll               a10, a10
         ssl               a8
-        sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
-        movi.n            a10, -4
-        and               a15, a2, a10
-        l32i              a7, a15, 0
+        sll               a12, a9
+        movi.n            a9, -4
+        and               a14, a2, a9
+        l32i              a15, a14, 0
 2:
-        mov.n             a10, a7
-        and               a14, a10, a12
-        bne               a14, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
-        wsr.scompare1     a10
-        s32c1i            a7, a15, 0
-        bne               a7, a10, 2b
+        mov.n             a9, a15
+        and               a13, a9, a12
+        bne               a13, a10, 4f
+        xor               a15, a9, a10
+        or                a15, a15, a11
+        wsr.scompare1     a9
+        s32c1i            a15, a14, 0
+        bne               a15, a9, 2b
         memw
-        beq               a14, a9, 5f
+        beq               a13, a10, 5f
 3:
         movi.n            a2, 1
         ssr               a8
-        srl               a3, a10
+        srl               a3, a9
         retw.n
 4:
         memw
-        bne               a14, a9, 3b
+        bne               a13, a10, 3b
 5:
         movi.n            a2, 0
         ssr               a8
-        srl               a3, a10
-6:
+        srl               a3, a9
         retw.n
-7:
-        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::u8::acquire_acquire+0xffa1f01d>)
-        l32r              a8, 78 <asm_test::compare_exchange::u8::acquire_acquire+0x78> (ffff81ff <asm_test::compare_exchange::u8::acquire_acquire+0xffff81ff>)
+6:
+        l32r              a10, 70 <asm_test::compare_exchange::u8::acquire_acquire+0x70> (ffffa1f0 <asm_test::compare_exchange::u8::acquire_acquire+0xffffa1f0>)
+        l32r              a8, fffc0074 <asm_test::compare_exchange::u8::acquire_acquire+0xfffc0074>
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::acquire_relaxed:
@@ -5021,53 +5000,50 @@ asm_test::compare_exchange::u8::acquire_relaxed:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::u8::acquire_relaxed+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::u8::acquire_relaxed+0x8> (ffff8105 <asm_test::compare_exchange::u8::acquire_relaxed+0xffff8105>)
-        bltu              a2, a8, 7f
+        bltu              a2, a8, 6f
 1:
-        movi              a10, 255
-        and               a9, a4, a10
+        movi              a9, 255
+        and               a10, a4, a9
         slli              a8, a2, 3
         movi.n            a11, 24
         and               a8, a8, a11
         ssl               a8
-        sll               a11, a9
-        and               a9, a3, a10
+        sll               a11, a10
+        and               a10, a3, a9
         ssl               a8
-        sll               a9, a9
+        sll               a10, a10
         ssl               a8
-        sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
-        movi.n            a10, -4
-        and               a15, a2, a10
-        l32i              a7, a15, 0
+        sll               a12, a9
+        movi.n            a9, -4
+        and               a14, a2, a9
+        l32i              a15, a14, 0
 2:
-        mov.n             a10, a7
-        and               a14, a10, a12
-        bne               a14, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
-        wsr.scompare1     a10
-        s32c1i            a7, a15, 0
-        bne               a7, a10, 2b
+        mov.n             a9, a15
+        and               a13, a9, a12
+        bne               a13, a10, 4f
+        xor               a15, a9, a10
+        or                a15, a15, a11
+        wsr.scompare1     a9
+        s32c1i            a15, a14, 0
+        bne               a15, a9, 2b
         memw
-        beq               a14, a9, 5f
+        beq               a13, a10, 5f
 3:
         movi.n            a2, 1
         ssr               a8
-        srl               a3, a10
+        srl               a3, a9
         retw.n
 4:
         memw
-        bne               a14, a9, 3b
+        bne               a13, a10, 3b
 5:
         movi.n            a2, 0
         ssr               a8
-        srl               a3, a10
-6:
+        srl               a3, a9
         retw.n
-7:
-        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::u8::acquire_relaxed+0xffa1f01d>)
-        l32r              a8, 78 <asm_test::compare_exchange::u8::acquire_relaxed+0x78> (ffff81ff <asm_test::compare_exchange::u8::acquire_relaxed+0xffff81ff>)
+6:
+        l32r              a10, 70 <asm_test::compare_exchange::u8::acquire_relaxed+0x70> (ffffa1f0 <asm_test::compare_exchange::u8::acquire_relaxed+0xffffa1f0>)
+        l32r              a8, fffc0074 <asm_test::compare_exchange::u8::acquire_relaxed+0xfffc0074>
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::relaxed_acquire:
@@ -5081,53 +5057,50 @@ asm_test::compare_exchange::u8::relaxed_acquire:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::u8::relaxed_acquire+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::u8::relaxed_acquire+0x8> (ffff8105 <asm_test::compare_exchange::u8::relaxed_acquire+0xffff8105>)
-        bltu              a2, a8, 7f
+        bltu              a2, a8, 6f
 1:
-        movi              a10, 255
-        and               a9, a4, a10
+        movi              a9, 255
+        and               a10, a4, a9
         slli              a8, a2, 3
         movi.n            a11, 24
         and               a8, a8, a11
         ssl               a8
-        sll               a11, a9
-        and               a9, a3, a10
+        sll               a11, a10
+        and               a10, a3, a9
         ssl               a8
-        sll               a9, a9
+        sll               a10, a10
         ssl               a8
-        sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
-        movi.n            a10, -4
-        and               a15, a2, a10
-        l32i              a7, a15, 0
+        sll               a12, a9
+        movi.n            a9, -4
+        and               a14, a2, a9
+        l32i              a15, a14, 0
 2:
-        mov.n             a10, a7
-        and               a14, a10, a12
-        bne               a14, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
-        wsr.scompare1     a10
-        s32c1i            a7, a15, 0
-        bne               a7, a10, 2b
+        mov.n             a9, a15
+        and               a13, a9, a12
+        bne               a13, a10, 4f
+        xor               a15, a9, a10
+        or                a15, a15, a11
+        wsr.scompare1     a9
+        s32c1i            a15, a14, 0
+        bne               a15, a9, 2b
         memw
-        beq               a14, a9, 5f
+        beq               a13, a10, 5f
 3:
         movi.n            a2, 1
         ssr               a8
-        srl               a3, a10
+        srl               a3, a9
         retw.n
 4:
         memw
-        bne               a14, a9, 3b
+        bne               a13, a10, 3b
 5:
         movi.n            a2, 0
         ssr               a8
-        srl               a3, a10
-6:
+        srl               a3, a9
         retw.n
-7:
-        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::u8::relaxed_acquire+0xffa1f01d>)
-        l32r              a8, 78 <asm_test::compare_exchange::u8::relaxed_acquire+0x78> (ffff81ff <asm_test::compare_exchange::u8::relaxed_acquire+0xffff81ff>)
+6:
+        l32r              a10, 70 <asm_test::compare_exchange::u8::relaxed_acquire+0x70> (ffffa1f0 <asm_test::compare_exchange::u8::relaxed_acquire+0xffffa1f0>)
+        l32r              a8, fffc0074 <asm_test::compare_exchange::u8::relaxed_acquire+0xfffc0074>
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::relaxed_relaxed:
@@ -5143,46 +5116,44 @@ asm_test::compare_exchange::u8::relaxed_relaxed:
         l32r              a8, 8 <asm_test::compare_exchange::u8::relaxed_relaxed+0x8> (ffff8105 <asm_test::compare_exchange::u8::relaxed_relaxed+0xffff8105>)
         bltu              a2, a8, 5f
 1:
-        movi              a11, 255
-        and               a9, a4, a11
+        movi              a10, 255
+        and               a9, a4, a10
         slli              a8, a2, 3
-        movi.n            a10, 24
-        and               a8, a8, a10
+        movi.n            a11, 24
+        and               a8, a8, a11
         ssl               a8
         sll               a9, a9
-        and               a10, a3, a11
+        and               a11, a3, a10
         ssl               a8
-        sll               a10, a10
+        sll               a11, a11
         ssl               a8
-        sll               a12, a11
-        movi.n            a11, -1
-        xor               a13, a12, a11
-        movi.n            a11, -4
-        and               a14, a2, a11
-        l32i              a7, a14, 0
+        sll               a12, a10
+        movi.n            a10, -4
+        and               a13, a2, a10
+        l32i              a15, a13, 0
 2:
-        mov.n             a11, a7
-        and               a15, a11, a12
-        bne               a15, a10, 3f
-        and               a7, a11, a13
-        or                a7, a7, a9
-        wsr.scompare1     a11
-        s32c1i            a7, a14, 0
-        bne               a7, a11, 2b
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a11, 3f
+        xor               a15, a10, a11
+        or                a15, a15, a9
+        wsr.scompare1     a10
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
 3:
-        bne               a15, a10, 4f
+        bne               a14, a11, 4f
         movi.n            a2, 0
         ssr               a8
-        srl               a3, a11
+        srl               a3, a10
         retw.n
 4:
         movi.n            a2, 1
         ssr               a8
-        srl               a3, a11
+        srl               a3, a10
         retw.n
 5:
-        l32r              a10, 6c <asm_test::compare_exchange::u8::relaxed_relaxed+0x6c> (ffffa1f0 <asm_test::compare_exchange::u8::relaxed_relaxed+0xffffa1f0>)
-        l32r              a8, fffc0070 <asm_test::compare_exchange::u8::relaxed_relaxed+0xfffc0070>
+        l32r              a10, fffc0068 <asm_test::compare_exchange::u8::relaxed_relaxed+0xfffc0068>
+        l32r              a8, 5b (810000a1 <asm_test::compare_exchange::u8::relaxed_relaxed+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::release_acquire:
@@ -5210,23 +5181,21 @@ asm_test::compare_exchange::u8::release_acquire:
         sll               a9, a9
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -5234,15 +5203,15 @@ asm_test::compare_exchange::u8::release_acquire:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, 78 <asm_test::compare_exchange::u8::release_acquire+0x78> (ffffa1f0 <asm_test::compare_exchange::u8::release_acquire+0xffffa1f0>)
-        l32r              a8, fffc007c <asm_test::compare_exchange::u8::release_acquire+0xfffc007c>
+        l32r              a10, fffc0074 <asm_test::compare_exchange::u8::release_acquire+0xfffc0074>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::u8::release_acquire+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u8::release_relaxed:
@@ -5270,23 +5239,21 @@ asm_test::compare_exchange::u8::release_relaxed:
         sll               a10, a10
         ssl               a8
         sll               a12, a11
-        movi.n            a11, -1
-        xor               a13, a12, a11
         movi.n            a11, -4
-        and               a14, a2, a11
+        and               a13, a2, a11
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a11, a7
-        and               a15, a11, a12
-        bne               a15, a10, 3f
-        and               a7, a11, a13
-        or                a7, a7, a9
+        mov.n             a11, a15
+        and               a14, a11, a12
+        bne               a14, a10, 3f
+        xor               a15, a11, a10
+        or                a15, a15, a9
         wsr.scompare1     a11
-        s32c1i            a7, a14, 0
-        bne               a7, a11, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a11, 2b
 3:
-        bne               a15, a10, 4f
+        bne               a14, a10, 4f
         movi.n            a2, 0
         ssr               a8
         srl               a3, a11
@@ -5297,8 +5264,8 @@ asm_test::compare_exchange::u8::release_relaxed:
         srl               a3, a11
         retw.n
 5:
-        l32r              a10, fffc0070 <asm_test::compare_exchange::u8::release_relaxed+0xfffc0070>
-        l32r              a8, 5b (810000a1 <asm_test::compare_exchange::u8::release_relaxed+0x810000a1>)
+        l32r              a10, 68 <asm_test::compare_exchange::u8::release_relaxed+0x68> (a1f01d91 <asm_test::compare_exchange::u8::release_relaxed+0xa1f01d91>)
+        l32r              a8, 6c <asm_test::compare_exchange::u8::release_relaxed+0x6c> (ff81ffff <asm_test::compare_exchange::u8::release_relaxed+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::f32::acqrel_seqcst:
@@ -5426,7 +5393,7 @@ asm_test::compare_exchange::f32::acqrel_relaxed:
         retw.n
 3:
         l32r              a10, 2c <asm_test::compare_exchange::f32::acqrel_relaxed+0x2c> (ffffa1f0 <asm_test::compare_exchange::f32::acqrel_relaxed+0xffffa1f0>)
-        l32r              a8, 2c <asm_test::compare_exchange::f32::acqrel_relaxed+0x2c> (ffffa1f0 <asm_test::compare_exchange::f32::acqrel_relaxed+0xffffa1f0>)
+        l32r              a8, fffc0030 <asm_test::compare_exchange::f32::acqrel_relaxed+0xfffc0030>
         callx8            a8
 
 .literal.asm_test::compare_exchange::f32::acquire_seqcst:
@@ -5790,9 +5757,9 @@ asm_test::compare_exchange::u16::acqrel_seqcst:
         bltu              a2, a8, 2f
         l32r              a8, 8 <asm_test::compare_exchange::u16::acqrel_seqcst+0x8> (ffff8105 <asm_test::compare_exchange::u16::acqrel_seqcst+0xffff8105>)
 1:
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 2:
-        l32r              a10, 1b (a1633287 <asm_test::compare_exchange::u16::acqrel_seqcst+0xa1633287>)
+        l32r              a10, 1b (a15e3287 <asm_test::compare_exchange::u16::acqrel_seqcst+0xa15e3287>)
         and               a9, a4, a10
         slli              a8, a2, 3
         movi.n            a11, 16
@@ -5804,21 +5771,19 @@ asm_test::compare_exchange::u16::acqrel_seqcst:
         sll               a11, a11
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -3
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
+        mov.n             a10, a14
+        and               a14, a10, a12
+        bne               a14, a11, 4f
+        xor               a14, a10, a11
+        or                a14, a14, a9
         wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        s32c1i            a14, a13, 0
+        bne               a14, a10, 3b
         memw
         movi.n            a2, 0
         ssr               a8
@@ -5829,10 +5794,11 @@ asm_test::compare_exchange::u16::acqrel_seqcst:
         movi.n            a2, 1
         ssr               a8
         srl               a3, a10
-        retw.n
 5:
-        l32r              a10, 70 <asm_test::compare_exchange::u16::acqrel_seqcst+0x70> (a1f01d91 <asm_test::compare_exchange::u16::acqrel_seqcst+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::u16::acqrel_seqcst+0x74> (ff81ffff <asm_test::compare_exchange::u16::acqrel_seqcst+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::u16::acqrel_seqcst+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::u16::acqrel_seqcst+0x70> (ffff81ff <asm_test::compare_exchange::u16::acqrel_seqcst+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::seqcst_seqcst:
@@ -5849,9 +5815,9 @@ asm_test::compare_exchange::u16::seqcst_seqcst:
         bltu              a2, a8, 2f
         l32r              a8, 8 <asm_test::compare_exchange::u16::seqcst_seqcst+0x8> (ffff8105 <asm_test::compare_exchange::u16::seqcst_seqcst+0xffff8105>)
 1:
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 2:
-        l32r              a10, 1b (a1633287 <asm_test::compare_exchange::u16::seqcst_seqcst+0xa1633287>)
+        l32r              a10, 1b (a15e3287 <asm_test::compare_exchange::u16::seqcst_seqcst+0xa15e3287>)
         and               a9, a4, a10
         slli              a8, a2, 3
         movi.n            a11, 16
@@ -5863,21 +5829,19 @@ asm_test::compare_exchange::u16::seqcst_seqcst:
         sll               a11, a11
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -3
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
+        mov.n             a10, a14
+        and               a14, a10, a12
+        bne               a14, a11, 4f
+        xor               a14, a10, a11
+        or                a14, a14, a9
         wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        s32c1i            a14, a13, 0
+        bne               a14, a10, 3b
         memw
         movi.n            a2, 0
         ssr               a8
@@ -5888,10 +5852,11 @@ asm_test::compare_exchange::u16::seqcst_seqcst:
         movi.n            a2, 1
         ssr               a8
         srl               a3, a10
-        retw.n
 5:
-        l32r              a10, 70 <asm_test::compare_exchange::u16::seqcst_seqcst+0x70> (a1f01d91 <asm_test::compare_exchange::u16::seqcst_seqcst+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::u16::seqcst_seqcst+0x74> (ff81ffff <asm_test::compare_exchange::u16::seqcst_seqcst+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::u16::seqcst_seqcst+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::u16::seqcst_seqcst+0x70> (ffff81ff <asm_test::compare_exchange::u16::seqcst_seqcst+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::acqrel_acquire:
@@ -5908,9 +5873,9 @@ asm_test::compare_exchange::u16::acqrel_acquire:
         bltu              a2, a8, 2f
         l32r              a8, 8 <asm_test::compare_exchange::u16::acqrel_acquire+0x8> (ffff8105 <asm_test::compare_exchange::u16::acqrel_acquire+0xffff8105>)
 1:
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 2:
-        l32r              a10, 1b (a1633287 <asm_test::compare_exchange::u16::acqrel_acquire+0xa1633287>)
+        l32r              a10, 1b (a15e3287 <asm_test::compare_exchange::u16::acqrel_acquire+0xa15e3287>)
         and               a9, a4, a10
         slli              a8, a2, 3
         movi.n            a11, 16
@@ -5922,21 +5887,19 @@ asm_test::compare_exchange::u16::acqrel_acquire:
         sll               a11, a11
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -3
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
+        mov.n             a10, a14
+        and               a14, a10, a12
+        bne               a14, a11, 4f
+        xor               a14, a10, a11
+        or                a14, a14, a9
         wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        s32c1i            a14, a13, 0
+        bne               a14, a10, 3b
         memw
         movi.n            a2, 0
         ssr               a8
@@ -5947,10 +5910,11 @@ asm_test::compare_exchange::u16::acqrel_acquire:
         movi.n            a2, 1
         ssr               a8
         srl               a3, a10
-        retw.n
 5:
-        l32r              a10, 70 <asm_test::compare_exchange::u16::acqrel_acquire+0x70> (a1f01d91 <asm_test::compare_exchange::u16::acqrel_acquire+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::u16::acqrel_acquire+0x74> (ff81ffff <asm_test::compare_exchange::u16::acqrel_acquire+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::u16::acqrel_acquire+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::u16::acqrel_acquire+0x70> (ffff81ff <asm_test::compare_exchange::u16::acqrel_acquire+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::acqrel_relaxed:
@@ -5967,9 +5931,9 @@ asm_test::compare_exchange::u16::acqrel_relaxed:
         bltu              a2, a8, 2f
         l32r              a8, 8 <asm_test::compare_exchange::u16::acqrel_relaxed+0x8> (ffff8105 <asm_test::compare_exchange::u16::acqrel_relaxed+0xffff8105>)
 1:
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 2:
-        l32r              a10, 1b (a1633287 <asm_test::compare_exchange::u16::acqrel_relaxed+0xa1633287>)
+        l32r              a10, 1b (a15e3287 <asm_test::compare_exchange::u16::acqrel_relaxed+0xa15e3287>)
         and               a9, a4, a10
         slli              a8, a2, 3
         movi.n            a11, 16
@@ -5981,21 +5945,19 @@ asm_test::compare_exchange::u16::acqrel_relaxed:
         sll               a11, a11
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -3
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
+        mov.n             a10, a14
+        and               a14, a10, a12
+        bne               a14, a11, 4f
+        xor               a14, a10, a11
+        or                a14, a14, a9
         wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        s32c1i            a14, a13, 0
+        bne               a14, a10, 3b
         memw
         movi.n            a2, 0
         ssr               a8
@@ -6006,10 +5968,11 @@ asm_test::compare_exchange::u16::acqrel_relaxed:
         movi.n            a2, 1
         ssr               a8
         srl               a3, a10
-        retw.n
 5:
-        l32r              a10, 70 <asm_test::compare_exchange::u16::acqrel_relaxed+0x70> (a1f01d91 <asm_test::compare_exchange::u16::acqrel_relaxed+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::u16::acqrel_relaxed+0x74> (ff81ffff <asm_test::compare_exchange::u16::acqrel_relaxed+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::u16::acqrel_relaxed+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::u16::acqrel_relaxed+0x70> (ffff81ff <asm_test::compare_exchange::u16::acqrel_relaxed+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::acquire_seqcst:
@@ -6026,9 +5989,9 @@ asm_test::compare_exchange::u16::acquire_seqcst:
         bltu              a2, a8, 2f
         l32r              a8, 8 <asm_test::compare_exchange::u16::acquire_seqcst+0x8> (ffff8105 <asm_test::compare_exchange::u16::acquire_seqcst+0xffff8105>)
 1:
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 2:
-        l32r              a10, 1b (a1633287 <asm_test::compare_exchange::u16::acquire_seqcst+0xa1633287>)
+        l32r              a10, 1b (a15e3287 <asm_test::compare_exchange::u16::acquire_seqcst+0xa15e3287>)
         and               a9, a4, a10
         slli              a8, a2, 3
         movi.n            a11, 16
@@ -6040,21 +6003,19 @@ asm_test::compare_exchange::u16::acquire_seqcst:
         sll               a11, a11
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -3
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
+        mov.n             a10, a14
+        and               a14, a10, a12
+        bne               a14, a11, 4f
+        xor               a14, a10, a11
+        or                a14, a14, a9
         wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        s32c1i            a14, a13, 0
+        bne               a14, a10, 3b
         memw
         movi.n            a2, 0
         ssr               a8
@@ -6065,10 +6026,11 @@ asm_test::compare_exchange::u16::acquire_seqcst:
         movi.n            a2, 1
         ssr               a8
         srl               a3, a10
-        retw.n
 5:
-        l32r              a10, 70 <asm_test::compare_exchange::u16::acquire_seqcst+0x70> (a1f01d91 <asm_test::compare_exchange::u16::acquire_seqcst+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::u16::acquire_seqcst+0x74> (ff81ffff <asm_test::compare_exchange::u16::acquire_seqcst+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::u16::acquire_seqcst+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::u16::acquire_seqcst+0x70> (ffff81ff <asm_test::compare_exchange::u16::acquire_seqcst+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::relaxed_seqcst:
@@ -6085,9 +6047,9 @@ asm_test::compare_exchange::u16::relaxed_seqcst:
         bltu              a2, a8, 2f
         l32r              a8, 8 <asm_test::compare_exchange::u16::relaxed_seqcst+0x8> (ffff8105 <asm_test::compare_exchange::u16::relaxed_seqcst+0xffff8105>)
 1:
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 2:
-        l32r              a10, 1b (a1633287 <asm_test::compare_exchange::u16::relaxed_seqcst+0xa1633287>)
+        l32r              a10, 1b (a15e3287 <asm_test::compare_exchange::u16::relaxed_seqcst+0xa15e3287>)
         and               a9, a4, a10
         slli              a8, a2, 3
         movi.n            a11, 16
@@ -6099,21 +6061,19 @@ asm_test::compare_exchange::u16::relaxed_seqcst:
         sll               a11, a11
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -3
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
+        mov.n             a10, a14
+        and               a14, a10, a12
+        bne               a14, a11, 4f
+        xor               a14, a10, a11
+        or                a14, a14, a9
         wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        s32c1i            a14, a13, 0
+        bne               a14, a10, 3b
         memw
         movi.n            a2, 0
         ssr               a8
@@ -6124,10 +6084,11 @@ asm_test::compare_exchange::u16::relaxed_seqcst:
         movi.n            a2, 1
         ssr               a8
         srl               a3, a10
-        retw.n
 5:
-        l32r              a10, 70 <asm_test::compare_exchange::u16::relaxed_seqcst+0x70> (a1f01d91 <asm_test::compare_exchange::u16::relaxed_seqcst+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::u16::relaxed_seqcst+0x74> (ff81ffff <asm_test::compare_exchange::u16::relaxed_seqcst+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::u16::relaxed_seqcst+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::u16::relaxed_seqcst+0x70> (ffff81ff <asm_test::compare_exchange::u16::relaxed_seqcst+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::release_seqcst:
@@ -6144,9 +6105,9 @@ asm_test::compare_exchange::u16::release_seqcst:
         bltu              a2, a8, 2f
         l32r              a8, 8 <asm_test::compare_exchange::u16::release_seqcst+0x8> (ffff8105 <asm_test::compare_exchange::u16::release_seqcst+0xffff8105>)
 1:
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 2:
-        l32r              a10, 1b (a1633287 <asm_test::compare_exchange::u16::release_seqcst+0xa1633287>)
+        l32r              a10, 1b (a15e3287 <asm_test::compare_exchange::u16::release_seqcst+0xa15e3287>)
         and               a9, a4, a10
         slli              a8, a2, 3
         movi.n            a11, 16
@@ -6158,21 +6119,19 @@ asm_test::compare_exchange::u16::release_seqcst:
         sll               a11, a11
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -3
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
+        mov.n             a10, a14
+        and               a14, a10, a12
+        bne               a14, a11, 4f
+        xor               a14, a10, a11
+        or                a14, a14, a9
         wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        s32c1i            a14, a13, 0
+        bne               a14, a10, 3b
         memw
         movi.n            a2, 0
         ssr               a8
@@ -6183,10 +6142,11 @@ asm_test::compare_exchange::u16::release_seqcst:
         movi.n            a2, 1
         ssr               a8
         srl               a3, a10
-        retw.n
 5:
-        l32r              a10, 70 <asm_test::compare_exchange::u16::release_seqcst+0x70> (a1f01d91 <asm_test::compare_exchange::u16::release_seqcst+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::u16::release_seqcst+0x74> (ff81ffff <asm_test::compare_exchange::u16::release_seqcst+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::u16::release_seqcst+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::u16::release_seqcst+0x70> (ffff81ff <asm_test::compare_exchange::u16::release_seqcst+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::seqcst_acquire:
@@ -6203,9 +6163,9 @@ asm_test::compare_exchange::u16::seqcst_acquire:
         bltu              a2, a8, 2f
         l32r              a8, 8 <asm_test::compare_exchange::u16::seqcst_acquire+0x8> (ffff8105 <asm_test::compare_exchange::u16::seqcst_acquire+0xffff8105>)
 1:
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 2:
-        l32r              a10, 1b (a1633287 <asm_test::compare_exchange::u16::seqcst_acquire+0xa1633287>)
+        l32r              a10, 1b (a15e3287 <asm_test::compare_exchange::u16::seqcst_acquire+0xa15e3287>)
         and               a9, a4, a10
         slli              a8, a2, 3
         movi.n            a11, 16
@@ -6217,21 +6177,19 @@ asm_test::compare_exchange::u16::seqcst_acquire:
         sll               a11, a11
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -3
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
+        mov.n             a10, a14
+        and               a14, a10, a12
+        bne               a14, a11, 4f
+        xor               a14, a10, a11
+        or                a14, a14, a9
         wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        s32c1i            a14, a13, 0
+        bne               a14, a10, 3b
         memw
         movi.n            a2, 0
         ssr               a8
@@ -6242,10 +6200,11 @@ asm_test::compare_exchange::u16::seqcst_acquire:
         movi.n            a2, 1
         ssr               a8
         srl               a3, a10
-        retw.n
 5:
-        l32r              a10, 70 <asm_test::compare_exchange::u16::seqcst_acquire+0x70> (a1f01d91 <asm_test::compare_exchange::u16::seqcst_acquire+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::u16::seqcst_acquire+0x74> (ff81ffff <asm_test::compare_exchange::u16::seqcst_acquire+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::u16::seqcst_acquire+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::u16::seqcst_acquire+0x70> (ffff81ff <asm_test::compare_exchange::u16::seqcst_acquire+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::seqcst_relaxed:
@@ -6262,9 +6221,9 @@ asm_test::compare_exchange::u16::seqcst_relaxed:
         bltu              a2, a8, 2f
         l32r              a8, 8 <asm_test::compare_exchange::u16::seqcst_relaxed+0x8> (ffff8105 <asm_test::compare_exchange::u16::seqcst_relaxed+0xffff8105>)
 1:
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 2:
-        l32r              a10, 1b (a1633287 <asm_test::compare_exchange::u16::seqcst_relaxed+0xa1633287>)
+        l32r              a10, 1b (a15e3287 <asm_test::compare_exchange::u16::seqcst_relaxed+0xa15e3287>)
         and               a9, a4, a10
         slli              a8, a2, 3
         movi.n            a11, 16
@@ -6276,21 +6235,19 @@ asm_test::compare_exchange::u16::seqcst_relaxed:
         sll               a11, a11
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -3
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
+        mov.n             a10, a14
+        and               a14, a10, a12
+        bne               a14, a11, 4f
+        xor               a14, a10, a11
+        or                a14, a14, a9
         wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        s32c1i            a14, a13, 0
+        bne               a14, a10, 3b
         memw
         movi.n            a2, 0
         ssr               a8
@@ -6301,10 +6258,11 @@ asm_test::compare_exchange::u16::seqcst_relaxed:
         movi.n            a2, 1
         ssr               a8
         srl               a3, a10
-        retw.n
 5:
-        l32r              a10, 70 <asm_test::compare_exchange::u16::seqcst_relaxed+0x70> (a1f01d91 <asm_test::compare_exchange::u16::seqcst_relaxed+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::u16::seqcst_relaxed+0x74> (ff81ffff <asm_test::compare_exchange::u16::seqcst_relaxed+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::u16::seqcst_relaxed+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::u16::seqcst_relaxed+0x70> (ffff81ff <asm_test::compare_exchange::u16::seqcst_relaxed+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::acquire_acquire:
@@ -6323,46 +6281,44 @@ asm_test::compare_exchange::u16::acquire_acquire:
 1:
         bltu              a2, a8, 5f
 2:
-        l32r              a10, 1b (a1603287 <asm_test::compare_exchange::u16::acquire_acquire+0xa1603287>)
-        and               a9, a4, a10
+        l32r              a9, 1b (915b3287 <asm_test::compare_exchange::u16::acquire_acquire+0x915b3287>)
+        and               a10, a4, a9
         slli              a8, a2, 3
         movi.n            a11, 16
         and               a8, a8, a11
         ssl               a8
-        sll               a9, a9
-        and               a11, a3, a10
+        sll               a10, a10
+        and               a11, a3, a9
         ssl               a8
         sll               a11, a11
         ssl               a8
-        sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
-        movi.n            a10, -3
-        and               a14, a2, a10
-        l32i              a15, a14, 0
+        sll               a12, a9
+        movi.n            a9, -3
+        and               a13, a2, a9
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
-        wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        mov.n             a9, a14
+        and               a14, a9, a12
+        bne               a14, a11, 4f
+        xor               a14, a9, a11
+        or                a14, a14, a10
+        wsr.scompare1     a9
+        s32c1i            a14, a13, 0
+        bne               a14, a9, 3b
         memw
         movi.n            a2, 0
         ssr               a8
-        srl               a3, a10
+        srl               a3, a9
         retw.n
 4:
         memw
         movi.n            a2, 1
         ssr               a8
-        srl               a3, a10
+        srl               a3, a9
         retw.n
 5:
-        l32r              a10, fffc0070 <asm_test::compare_exchange::u16::acquire_acquire+0xfffc0070>
-        l32r              a8, 5b (810000a1 <asm_test::compare_exchange::u16::acquire_acquire+0x810000a1>)
+        l32r              a10, 68 <asm_test::compare_exchange::u16::acquire_acquire+0x68> (a1f01d91 <asm_test::compare_exchange::u16::acquire_acquire+0xa1f01d91>)
+        l32r              a8, 6c <asm_test::compare_exchange::u16::acquire_acquire+0x6c> (ff81ffff <asm_test::compare_exchange::u16::acquire_acquire+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::acquire_relaxed:
@@ -6381,46 +6337,44 @@ asm_test::compare_exchange::u16::acquire_relaxed:
 1:
         bltu              a2, a8, 5f
 2:
-        l32r              a10, 1b (a1603287 <asm_test::compare_exchange::u16::acquire_relaxed+0xa1603287>)
-        and               a9, a4, a10
+        l32r              a9, 1b (915b3287 <asm_test::compare_exchange::u16::acquire_relaxed+0x915b3287>)
+        and               a10, a4, a9
         slli              a8, a2, 3
         movi.n            a11, 16
         and               a8, a8, a11
         ssl               a8
-        sll               a9, a9
-        and               a11, a3, a10
+        sll               a10, a10
+        and               a11, a3, a9
         ssl               a8
         sll               a11, a11
         ssl               a8
-        sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
-        movi.n            a10, -3
-        and               a14, a2, a10
-        l32i              a15, a14, 0
+        sll               a12, a9
+        movi.n            a9, -3
+        and               a13, a2, a9
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
-        wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        mov.n             a9, a14
+        and               a14, a9, a12
+        bne               a14, a11, 4f
+        xor               a14, a9, a11
+        or                a14, a14, a10
+        wsr.scompare1     a9
+        s32c1i            a14, a13, 0
+        bne               a14, a9, 3b
         memw
         movi.n            a2, 0
         ssr               a8
-        srl               a3, a10
+        srl               a3, a9
         retw.n
 4:
         memw
         movi.n            a2, 1
         ssr               a8
-        srl               a3, a10
+        srl               a3, a9
         retw.n
 5:
-        l32r              a10, fffc0070 <asm_test::compare_exchange::u16::acquire_relaxed+0xfffc0070>
-        l32r              a8, 5b (810000a1 <asm_test::compare_exchange::u16::acquire_relaxed+0x810000a1>)
+        l32r              a10, 68 <asm_test::compare_exchange::u16::acquire_relaxed+0x68> (a1f01d91 <asm_test::compare_exchange::u16::acquire_relaxed+0xa1f01d91>)
+        l32r              a8, 6c <asm_test::compare_exchange::u16::acquire_relaxed+0x6c> (ff81ffff <asm_test::compare_exchange::u16::acquire_relaxed+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::relaxed_acquire:
@@ -6439,46 +6393,44 @@ asm_test::compare_exchange::u16::relaxed_acquire:
 1:
         bltu              a2, a8, 5f
 2:
-        l32r              a10, 1b (a1603287 <asm_test::compare_exchange::u16::relaxed_acquire+0xa1603287>)
-        and               a9, a4, a10
+        l32r              a9, 1b (915b3287 <asm_test::compare_exchange::u16::relaxed_acquire+0x915b3287>)
+        and               a10, a4, a9
         slli              a8, a2, 3
         movi.n            a11, 16
         and               a8, a8, a11
         ssl               a8
-        sll               a9, a9
-        and               a11, a3, a10
+        sll               a10, a10
+        and               a11, a3, a9
         ssl               a8
         sll               a11, a11
         ssl               a8
-        sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
-        movi.n            a10, -3
-        and               a14, a2, a10
-        l32i              a15, a14, 0
+        sll               a12, a9
+        movi.n            a9, -3
+        and               a13, a2, a9
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
-        wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        mov.n             a9, a14
+        and               a14, a9, a12
+        bne               a14, a11, 4f
+        xor               a14, a9, a11
+        or                a14, a14, a10
+        wsr.scompare1     a9
+        s32c1i            a14, a13, 0
+        bne               a14, a9, 3b
         memw
         movi.n            a2, 0
         ssr               a8
-        srl               a3, a10
+        srl               a3, a9
         retw.n
 4:
         memw
         movi.n            a2, 1
         ssr               a8
-        srl               a3, a10
+        srl               a3, a9
         retw.n
 5:
-        l32r              a10, fffc0070 <asm_test::compare_exchange::u16::relaxed_acquire+0xfffc0070>
-        l32r              a8, 5b (810000a1 <asm_test::compare_exchange::u16::relaxed_acquire+0x810000a1>)
+        l32r              a10, 68 <asm_test::compare_exchange::u16::relaxed_acquire+0x68> (a1f01d91 <asm_test::compare_exchange::u16::relaxed_acquire+0xa1f01d91>)
+        l32r              a8, 6c <asm_test::compare_exchange::u16::relaxed_acquire+0x6c> (ff81ffff <asm_test::compare_exchange::u16::relaxed_acquire+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::relaxed_relaxed:
@@ -6497,7 +6449,7 @@ asm_test::compare_exchange::u16::relaxed_relaxed:
 1:
         bltu              a2, a8, 5f
 2:
-        l32r              a11, 1b (b1543287 <asm_test::compare_exchange::u16::relaxed_relaxed+0xb1543287>)
+        l32r              a11, 1b (b14f3287 <asm_test::compare_exchange::u16::relaxed_relaxed+0xb14f3287>)
         and               a9, a4, a11
         slli              a8, a2, 3
         movi.n            a10, 16
@@ -6509,30 +6461,28 @@ asm_test::compare_exchange::u16::relaxed_relaxed:
         sll               a10, a10
         ssl               a8
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -3
-        and               a14, a2, a13
-        l32i              a7, a14, 0
+        movi.n            a12, -3
+        and               a13, a2, a12
+        l32i              a15, a13, 0
         movi.n            a2, 1
-        movi.n            a15, 0
+        movi.n            a14, 0
 3:
-        mov.n             a13, a7
-        and               a7, a13, a11
-        bne               a7, a10, 4f
-        and               a7, a13, a12
-        or                a7, a7, a9
-        wsr.scompare1     a13
-        s32c1i            a7, a14, 0
-        bne               a7, a13, 3b
-        mov.n             a2, a15
+        mov.n             a12, a15
+        and               a15, a12, a11
+        bne               a15, a10, 4f
+        xor               a15, a12, a10
+        or                a15, a15, a9
+        wsr.scompare1     a12
+        s32c1i            a15, a13, 0
+        bne               a15, a12, 3b
+        mov.n             a2, a14
 4:
         ssr               a8
-        srl               a3, a13
+        srl               a3, a12
         retw.n
 5:
-        l32r              a10, fffc0064 <asm_test::compare_exchange::u16::relaxed_relaxed+0xfffc0064>
-        l32r              a8, 5b (810000a1 <asm_test::compare_exchange::u16::relaxed_relaxed+0x810000a1>)
+        l32r              a10, 5c <asm_test::compare_exchange::u16::relaxed_relaxed+0x5c> (a1f01d91 <asm_test::compare_exchange::u16::relaxed_relaxed+0xa1f01d91>)
+        l32r              a8, 60 <asm_test::compare_exchange::u16::relaxed_relaxed+0x60> (ff81ffff <asm_test::compare_exchange::u16::relaxed_relaxed+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::release_acquire:
@@ -6549,9 +6499,9 @@ asm_test::compare_exchange::u16::release_acquire:
         bltu              a2, a8, 2f
         l32r              a8, 8 <asm_test::compare_exchange::u16::release_acquire+0x8> (ffff8105 <asm_test::compare_exchange::u16::release_acquire+0xffff8105>)
 1:
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 2:
-        l32r              a10, 1b (a1633287 <asm_test::compare_exchange::u16::release_acquire+0xa1633287>)
+        l32r              a10, 1b (a15e3287 <asm_test::compare_exchange::u16::release_acquire+0xa15e3287>)
         and               a9, a4, a10
         slli              a8, a2, 3
         movi.n            a11, 16
@@ -6563,21 +6513,19 @@ asm_test::compare_exchange::u16::release_acquire:
         sll               a11, a11
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -3
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 3:
-        mov.n             a10, a15
-        and               a15, a10, a12
-        bne               a15, a11, 4f
-        and               a15, a10, a13
-        or                a15, a15, a9
+        mov.n             a10, a14
+        and               a14, a10, a12
+        bne               a14, a11, 4f
+        xor               a14, a10, a11
+        or                a14, a14, a9
         wsr.scompare1     a10
-        s32c1i            a15, a14, 0
-        bne               a15, a10, 3b
+        s32c1i            a14, a13, 0
+        bne               a14, a10, 3b
         memw
         movi.n            a2, 0
         ssr               a8
@@ -6588,10 +6536,11 @@ asm_test::compare_exchange::u16::release_acquire:
         movi.n            a2, 1
         ssr               a8
         srl               a3, a10
-        retw.n
 5:
-        l32r              a10, 70 <asm_test::compare_exchange::u16::release_acquire+0x70> (a1f01d91 <asm_test::compare_exchange::u16::release_acquire+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::u16::release_acquire+0x74> (ff81ffff <asm_test::compare_exchange::u16::release_acquire+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::u16::release_acquire+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::u16::release_acquire+0x70> (ffff81ff <asm_test::compare_exchange::u16::release_acquire+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u16::release_relaxed:
@@ -6608,9 +6557,9 @@ asm_test::compare_exchange::u16::release_relaxed:
         bltu              a2, a8, 2f
         l32r              a8, 8 <asm_test::compare_exchange::u16::release_relaxed+0x8> (ffff8105 <asm_test::compare_exchange::u16::release_relaxed+0xffff8105>)
 1:
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 2:
-        l32r              a11, 1b (b1573287 <asm_test::compare_exchange::u16::release_relaxed+0xb1573287>)
+        l32r              a11, 1b (b1523287 <asm_test::compare_exchange::u16::release_relaxed+0xb1523287>)
         and               a9, a4, a11
         slli              a8, a2, 3
         movi.n            a10, 16
@@ -6622,31 +6571,30 @@ asm_test::compare_exchange::u16::release_relaxed:
         sll               a10, a10
         ssl               a8
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -3
-        and               a14, a2, a13
+        movi.n            a12, -3
+        and               a13, a2, a12
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
         movi.n            a2, 1
-        movi.n            a15, 0
+        movi.n            a14, 0
 3:
-        mov.n             a13, a7
-        and               a7, a13, a11
-        bne               a7, a10, 4f
-        and               a7, a13, a12
-        or                a7, a7, a9
-        wsr.scompare1     a13
-        s32c1i            a7, a14, 0
-        bne               a7, a13, 3b
-        mov.n             a2, a15
+        mov.n             a12, a15
+        and               a15, a12, a11
+        bne               a15, a10, 4f
+        xor               a15, a12, a10
+        or                a15, a15, a9
+        wsr.scompare1     a12
+        s32c1i            a15, a13, 0
+        bne               a15, a12, 3b
+        mov.n             a2, a14
 4:
         ssr               a8
-        srl               a3, a13
-        retw.n
+        srl               a3, a12
 5:
-        l32r              a10, 64 <asm_test::compare_exchange::u16::release_relaxed+0x64> (a1f01d91 <asm_test::compare_exchange::u16::release_relaxed+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::u16::release_relaxed+0x68> (ff81ffff <asm_test::compare_exchange::u16::release_relaxed+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::u16::release_relaxed+0xffa1f01d>)
+        l32r              a8, 64 <asm_test::compare_exchange::u16::release_relaxed+0x64> (ffff81ff <asm_test::compare_exchange::u16::release_relaxed+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::u32::acqrel_seqcst:
@@ -7135,7 +7083,7 @@ asm_test::compare_exchange::bool::acqrel_seqcst:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::acqrel_seqcst+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::acqrel_seqcst+0x8> (ffff8105 <asm_test::compare_exchange::bool::acqrel_seqcst+0xffff8105>)
-        bltu              a2, a8, 6f
+        bltu              a2, a8, 7f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -7147,23 +7095,21 @@ asm_test::compare_exchange::bool::acqrel_seqcst:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7171,15 +7117,16 @@ asm_test::compare_exchange::bool::acqrel_seqcst:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
-        retw.n
 6:
-        l32r              a10, 70 <asm_test::compare_exchange::bool::acqrel_seqcst+0x70> (a1f01d91 <asm_test::compare_exchange::bool::acqrel_seqcst+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::bool::acqrel_seqcst+0x74> (ff81ffff <asm_test::compare_exchange::bool::acqrel_seqcst+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acqrel_seqcst+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::bool::acqrel_seqcst+0x70> (ffff81ff <asm_test::compare_exchange::bool::acqrel_seqcst+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_seqcst:
@@ -7193,7 +7140,7 @@ asm_test::compare_exchange::bool::seqcst_seqcst:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::seqcst_seqcst+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::seqcst_seqcst+0x8> (ffff8105 <asm_test::compare_exchange::bool::seqcst_seqcst+0xffff8105>)
-        bltu              a2, a8, 6f
+        bltu              a2, a8, 7f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -7205,23 +7152,21 @@ asm_test::compare_exchange::bool::seqcst_seqcst:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7229,15 +7174,16 @@ asm_test::compare_exchange::bool::seqcst_seqcst:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
-        retw.n
 6:
-        l32r              a10, 70 <asm_test::compare_exchange::bool::seqcst_seqcst+0x70> (a1f01d91 <asm_test::compare_exchange::bool::seqcst_seqcst+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::bool::seqcst_seqcst+0x74> (ff81ffff <asm_test::compare_exchange::bool::seqcst_seqcst+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::seqcst_seqcst+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::bool::seqcst_seqcst+0x70> (ffff81ff <asm_test::compare_exchange::bool::seqcst_seqcst+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_acquire:
@@ -7251,7 +7197,7 @@ asm_test::compare_exchange::bool::acqrel_acquire:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::acqrel_acquire+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::acqrel_acquire+0x8> (ffff8105 <asm_test::compare_exchange::bool::acqrel_acquire+0xffff8105>)
-        bltu              a2, a8, 6f
+        bltu              a2, a8, 7f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -7263,23 +7209,21 @@ asm_test::compare_exchange::bool::acqrel_acquire:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7287,15 +7231,16 @@ asm_test::compare_exchange::bool::acqrel_acquire:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
-        retw.n
 6:
-        l32r              a10, 70 <asm_test::compare_exchange::bool::acqrel_acquire+0x70> (a1f01d91 <asm_test::compare_exchange::bool::acqrel_acquire+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::bool::acqrel_acquire+0x74> (ff81ffff <asm_test::compare_exchange::bool::acqrel_acquire+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acqrel_acquire+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::bool::acqrel_acquire+0x70> (ffff81ff <asm_test::compare_exchange::bool::acqrel_acquire+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_relaxed:
@@ -7309,7 +7254,7 @@ asm_test::compare_exchange::bool::acqrel_relaxed:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::acqrel_relaxed+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::acqrel_relaxed+0x8> (ffff8105 <asm_test::compare_exchange::bool::acqrel_relaxed+0xffff8105>)
-        bltu              a2, a8, 6f
+        bltu              a2, a8, 7f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -7321,23 +7266,21 @@ asm_test::compare_exchange::bool::acqrel_relaxed:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7345,15 +7288,16 @@ asm_test::compare_exchange::bool::acqrel_relaxed:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
-        retw.n
 6:
-        l32r              a10, 70 <asm_test::compare_exchange::bool::acqrel_relaxed+0x70> (a1f01d91 <asm_test::compare_exchange::bool::acqrel_relaxed+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::bool::acqrel_relaxed+0x74> (ff81ffff <asm_test::compare_exchange::bool::acqrel_relaxed+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acqrel_relaxed+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::bool::acqrel_relaxed+0x70> (ffff81ff <asm_test::compare_exchange::bool::acqrel_relaxed+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_seqcst:
@@ -7367,7 +7311,7 @@ asm_test::compare_exchange::bool::acquire_seqcst:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::acquire_seqcst+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::acquire_seqcst+0x8> (ffff8105 <asm_test::compare_exchange::bool::acquire_seqcst+0xffff8105>)
-        bltu              a2, a8, 6f
+        bltu              a2, a8, 7f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -7379,23 +7323,21 @@ asm_test::compare_exchange::bool::acquire_seqcst:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7403,15 +7345,16 @@ asm_test::compare_exchange::bool::acquire_seqcst:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
-        retw.n
 6:
-        l32r              a10, 70 <asm_test::compare_exchange::bool::acquire_seqcst+0x70> (a1f01d91 <asm_test::compare_exchange::bool::acquire_seqcst+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::bool::acquire_seqcst+0x74> (ff81ffff <asm_test::compare_exchange::bool::acquire_seqcst+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acquire_seqcst+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::bool::acquire_seqcst+0x70> (ffff81ff <asm_test::compare_exchange::bool::acquire_seqcst+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_seqcst:
@@ -7425,7 +7368,7 @@ asm_test::compare_exchange::bool::relaxed_seqcst:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::relaxed_seqcst+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::relaxed_seqcst+0x8> (ffff8105 <asm_test::compare_exchange::bool::relaxed_seqcst+0xffff8105>)
-        bltu              a2, a8, 6f
+        bltu              a2, a8, 7f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -7437,23 +7380,21 @@ asm_test::compare_exchange::bool::relaxed_seqcst:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7461,15 +7402,16 @@ asm_test::compare_exchange::bool::relaxed_seqcst:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
-        retw.n
 6:
-        l32r              a10, 70 <asm_test::compare_exchange::bool::relaxed_seqcst+0x70> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_seqcst+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::bool::relaxed_seqcst+0x74> (ff81ffff <asm_test::compare_exchange::bool::relaxed_seqcst+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::relaxed_seqcst+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::bool::relaxed_seqcst+0x70> (ffff81ff <asm_test::compare_exchange::bool::relaxed_seqcst+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_seqcst:
@@ -7483,7 +7425,7 @@ asm_test::compare_exchange::bool::release_seqcst:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::release_seqcst+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::release_seqcst+0x8> (ffff8105 <asm_test::compare_exchange::bool::release_seqcst+0xffff8105>)
-        bltu              a2, a8, 6f
+        bltu              a2, a8, 7f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -7495,23 +7437,21 @@ asm_test::compare_exchange::bool::release_seqcst:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7519,15 +7459,16 @@ asm_test::compare_exchange::bool::release_seqcst:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
-        retw.n
 6:
-        l32r              a10, 70 <asm_test::compare_exchange::bool::release_seqcst+0x70> (a1f01d91 <asm_test::compare_exchange::bool::release_seqcst+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::bool::release_seqcst+0x74> (ff81ffff <asm_test::compare_exchange::bool::release_seqcst+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::release_seqcst+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::bool::release_seqcst+0x70> (ffff81ff <asm_test::compare_exchange::bool::release_seqcst+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_acquire:
@@ -7541,7 +7482,7 @@ asm_test::compare_exchange::bool::seqcst_acquire:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::seqcst_acquire+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::seqcst_acquire+0x8> (ffff8105 <asm_test::compare_exchange::bool::seqcst_acquire+0xffff8105>)
-        bltu              a2, a8, 6f
+        bltu              a2, a8, 7f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -7553,23 +7494,21 @@ asm_test::compare_exchange::bool::seqcst_acquire:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7577,15 +7516,16 @@ asm_test::compare_exchange::bool::seqcst_acquire:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
-        retw.n
 6:
-        l32r              a10, 70 <asm_test::compare_exchange::bool::seqcst_acquire+0x70> (a1f01d91 <asm_test::compare_exchange::bool::seqcst_acquire+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::bool::seqcst_acquire+0x74> (ff81ffff <asm_test::compare_exchange::bool::seqcst_acquire+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::seqcst_acquire+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::bool::seqcst_acquire+0x70> (ffff81ff <asm_test::compare_exchange::bool::seqcst_acquire+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_relaxed:
@@ -7599,7 +7539,7 @@ asm_test::compare_exchange::bool::seqcst_relaxed:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::seqcst_relaxed+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::seqcst_relaxed+0x8> (ffff8105 <asm_test::compare_exchange::bool::seqcst_relaxed+0xffff8105>)
-        bltu              a2, a8, 6f
+        bltu              a2, a8, 7f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -7611,23 +7551,21 @@ asm_test::compare_exchange::bool::seqcst_relaxed:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7635,15 +7573,16 @@ asm_test::compare_exchange::bool::seqcst_relaxed:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
-        retw.n
 6:
-        l32r              a10, 70 <asm_test::compare_exchange::bool::seqcst_relaxed+0x70> (a1f01d91 <asm_test::compare_exchange::bool::seqcst_relaxed+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::bool::seqcst_relaxed+0x74> (ff81ffff <asm_test::compare_exchange::bool::seqcst_relaxed+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::seqcst_relaxed+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::bool::seqcst_relaxed+0x70> (ffff81ff <asm_test::compare_exchange::bool::seqcst_relaxed+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_acquire:
@@ -7669,22 +7608,20 @@ asm_test::compare_exchange::bool::acquire_acquire:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
-        l32i              a7, a14, 0
+        and               a13, a2, a10
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7692,15 +7629,15 @@ asm_test::compare_exchange::bool::acquire_acquire:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, fffc0070 <asm_test::compare_exchange::bool::acquire_acquire+0xfffc0070>
-        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::bool::acquire_acquire+0x810000a1>)
+        l32r              a10, 68 <asm_test::compare_exchange::bool::acquire_acquire+0x68> (a1f01d91 <asm_test::compare_exchange::bool::acquire_acquire+0xa1f01d91>)
+        l32r              a8, 6c <asm_test::compare_exchange::bool::acquire_acquire+0x6c> (ff81ffff <asm_test::compare_exchange::bool::acquire_acquire+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_relaxed:
@@ -7726,22 +7663,20 @@ asm_test::compare_exchange::bool::acquire_relaxed:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
-        l32i              a7, a14, 0
+        and               a13, a2, a10
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7749,15 +7684,15 @@ asm_test::compare_exchange::bool::acquire_relaxed:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, fffc0070 <asm_test::compare_exchange::bool::acquire_relaxed+0xfffc0070>
-        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::bool::acquire_relaxed+0x810000a1>)
+        l32r              a10, 68 <asm_test::compare_exchange::bool::acquire_relaxed+0x68> (a1f01d91 <asm_test::compare_exchange::bool::acquire_relaxed+0xa1f01d91>)
+        l32r              a8, 6c <asm_test::compare_exchange::bool::acquire_relaxed+0x6c> (ff81ffff <asm_test::compare_exchange::bool::acquire_relaxed+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_acquire:
@@ -7783,22 +7718,20 @@ asm_test::compare_exchange::bool::relaxed_acquire:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
-        l32i              a7, a14, 0
+        and               a13, a2, a10
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7806,15 +7739,15 @@ asm_test::compare_exchange::bool::relaxed_acquire:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
         retw.n
 6:
-        l32r              a10, fffc0070 <asm_test::compare_exchange::bool::relaxed_acquire+0xfffc0070>
-        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::bool::relaxed_acquire+0x810000a1>)
+        l32r              a10, 68 <asm_test::compare_exchange::bool::relaxed_acquire+0x68> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_acquire+0xa1f01d91>)
+        l32r              a8, 6c <asm_test::compare_exchange::bool::relaxed_acquire+0x6c> (ff81ffff <asm_test::compare_exchange::bool::relaxed_acquire+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_relaxed:
@@ -7828,7 +7761,7 @@ asm_test::compare_exchange::bool::relaxed_relaxed:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::relaxed_relaxed+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::relaxed_relaxed+0x8> (ffff8105 <asm_test::compare_exchange::bool::relaxed_relaxed+0xffff8105>)
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -7840,22 +7773,20 @@ asm_test::compare_exchange::bool::relaxed_relaxed:
         movi              a11, 255
         ssl               a8
         sll               a12, a11
-        movi.n            a11, -1
-        xor               a13, a12, a11
         movi.n            a11, -4
-        and               a14, a2, a11
-        l32i              a7, a14, 0
+        and               a13, a2, a11
+        l32i              a15, a13, 0
 2:
-        mov.n             a11, a7
-        and               a15, a11, a12
-        bne               a15, a10, 3f
-        and               a7, a11, a13
-        or                a7, a7, a9
+        mov.n             a11, a15
+        and               a14, a11, a12
+        bne               a14, a10, 3f
+        xor               a15, a11, a10
+        or                a15, a15, a9
         wsr.scompare1     a11
-        s32c1i            a7, a14, 0
-        bne               a7, a11, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a11, 2b
 3:
-        bne               a15, a10, 4f
+        bne               a14, a10, 4f
         movi.n            a2, 0
         ssr               a8
         srl               a3, a11
@@ -7864,10 +7795,11 @@ asm_test::compare_exchange::bool::relaxed_relaxed:
         movi.n            a2, 1
         ssr               a8
         srl               a3, a11
-        retw.n
 5:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::relaxed_relaxed+0x64> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_relaxed+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::relaxed_relaxed+0x68> (ff81ffff <asm_test::compare_exchange::bool::relaxed_relaxed+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::bool::relaxed_relaxed+0xffa1f01d>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::relaxed_relaxed+0x64> (ffff81ff <asm_test::compare_exchange::bool::relaxed_relaxed+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_acquire:
@@ -7881,7 +7813,7 @@ asm_test::compare_exchange::bool::release_acquire:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::release_acquire+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::release_acquire+0x8> (ffff8105 <asm_test::compare_exchange::bool::release_acquire+0xffff8105>)
-        bltu              a2, a8, 6f
+        bltu              a2, a8, 7f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -7893,23 +7825,21 @@ asm_test::compare_exchange::bool::release_acquire:
         movi              a10, 255
         ssl               a8
         sll               a12, a10
-        movi.n            a10, -1
-        xor               a13, a12, a10
         movi.n            a10, -4
-        and               a14, a2, a10
+        and               a13, a2, a10
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a10, a7
-        and               a15, a10, a12
-        bne               a15, a9, 4f
-        and               a7, a10, a13
-        or                a7, a7, a11
+        mov.n             a10, a15
+        and               a14, a10, a12
+        bne               a14, a9, 4f
+        xor               a15, a10, a9
+        or                a15, a15, a11
         wsr.scompare1     a10
-        s32c1i            a7, a14, 0
-        bne               a7, a10, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a10, 2b
         memw
-        beq               a15, a9, 5f
+        beq               a14, a9, 5f
 3:
         movi.n            a2, 1
         ssr               a8
@@ -7917,15 +7847,16 @@ asm_test::compare_exchange::bool::release_acquire:
         retw.n
 4:
         memw
-        bne               a15, a9, 3b
+        bne               a14, a9, 3b
 5:
         movi.n            a2, 0
         ssr               a8
         srl               a3, a10
-        retw.n
 6:
-        l32r              a10, 70 <asm_test::compare_exchange::bool::release_acquire+0x70> (a1f01d91 <asm_test::compare_exchange::bool::release_acquire+0xa1f01d91>)
-        l32r              a8, 74 <asm_test::compare_exchange::bool::release_acquire+0x74> (ff81ffff <asm_test::compare_exchange::bool::release_acquire+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::release_acquire+0xffa1f01d>)
+        l32r              a8, 70 <asm_test::compare_exchange::bool::release_acquire+0x70> (ffff81ff <asm_test::compare_exchange::bool::release_acquire+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_relaxed:
@@ -7939,7 +7870,7 @@ asm_test::compare_exchange::bool::release_relaxed:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::release_relaxed+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::release_relaxed+0x8> (ffff8105 <asm_test::compare_exchange::bool::release_relaxed+0xffff8105>)
-        bltu              a2, a8, 6f
+        bltu              a2, a8, 5f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -7951,23 +7882,21 @@ asm_test::compare_exchange::bool::release_relaxed:
         movi              a11, 255
         ssl               a8
         sll               a12, a11
-        movi.n            a11, -1
-        xor               a13, a12, a11
         movi.n            a11, -4
-        and               a14, a2, a11
+        and               a13, a2, a11
         memw
-        l32i              a7, a14, 0
+        l32i              a15, a13, 0
 2:
-        mov.n             a11, a7
-        and               a15, a11, a12
-        bne               a15, a10, 3f
-        and               a7, a11, a13
-        or                a7, a7, a9
+        mov.n             a11, a15
+        and               a14, a11, a12
+        bne               a14, a10, 3f
+        xor               a15, a11, a10
+        or                a15, a15, a9
         wsr.scompare1     a11
-        s32c1i            a7, a14, 0
-        bne               a7, a11, 2b
+        s32c1i            a15, a13, 0
+        bne               a15, a11, 2b
 3:
-        bne               a15, a10, 4f
+        bne               a14, a10, 4f
         movi.n            a2, 0
         ssr               a8
         srl               a3, a11
@@ -7976,11 +7905,10 @@ asm_test::compare_exchange::bool::release_relaxed:
         movi.n            a2, 1
         ssr               a8
         srl               a3, a11
-5:
         retw.n
-6:
-        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::bool::release_relaxed+0xffa1f01d>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::release_relaxed+0x6c> (ffff81ff <asm_test::compare_exchange::bool::release_relaxed+0xffff81ff>)
+5:
+        l32r              a10, 64 <asm_test::compare_exchange::bool::release_relaxed+0x64> (ffffa1f0 <asm_test::compare_exchange::bool::release_relaxed+0xffffa1f0>)
+        l32r              a8, fffc0068 <asm_test::compare_exchange::bool::release_relaxed+0xfffc0068>
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_seqcst_true_true:
@@ -8006,27 +7934,24 @@ asm_test::compare_exchange::bool::acqrel_seqcst_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -8036,7 +7961,7 @@ asm_test::compare_exchange::bool::acqrel_seqcst_true_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acqrel_seqcst_true_true+0xffa1f01d>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::acqrel_seqcst_true_true+0x6c> (ffff81ff <asm_test::compare_exchange::bool::acqrel_seqcst_true_true+0xffff81ff>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::acqrel_seqcst_true_true+0x64> (ffff81ff <asm_test::compare_exchange::bool::acqrel_seqcst_true_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_seqcst_true_true:
@@ -8062,27 +7987,24 @@ asm_test::compare_exchange::bool::seqcst_seqcst_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -8092,7 +8014,7 @@ asm_test::compare_exchange::bool::seqcst_seqcst_true_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::seqcst_seqcst_true_true+0xffa1f01d>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::seqcst_seqcst_true_true+0x6c> (ffff81ff <asm_test::compare_exchange::bool::seqcst_seqcst_true_true+0xffff81ff>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::seqcst_seqcst_true_true+0x64> (ffff81ff <asm_test::compare_exchange::bool::seqcst_seqcst_true_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_acquire_true_true:
@@ -8118,27 +8040,24 @@ asm_test::compare_exchange::bool::acqrel_acquire_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -8148,7 +8067,7 @@ asm_test::compare_exchange::bool::acqrel_acquire_true_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acqrel_acquire_true_true+0xffa1f01d>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::acqrel_acquire_true_true+0x6c> (ffff81ff <asm_test::compare_exchange::bool::acqrel_acquire_true_true+0xffff81ff>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::acqrel_acquire_true_true+0x64> (ffff81ff <asm_test::compare_exchange::bool::acqrel_acquire_true_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_relaxed_true_true:
@@ -8174,27 +8093,24 @@ asm_test::compare_exchange::bool::acqrel_relaxed_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -8204,7 +8120,7 @@ asm_test::compare_exchange::bool::acqrel_relaxed_true_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acqrel_relaxed_true_true+0xffa1f01d>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::acqrel_relaxed_true_true+0x6c> (ffff81ff <asm_test::compare_exchange::bool::acqrel_relaxed_true_true+0xffff81ff>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::acqrel_relaxed_true_true+0x64> (ffff81ff <asm_test::compare_exchange::bool::acqrel_relaxed_true_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_seqcst_false_true:
@@ -8230,29 +8146,26 @@ asm_test::compare_exchange::bool::acqrel_seqcst_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
+        movi.n            a12, -4
+        and               a13, a8, a12
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -8262,7 +8175,7 @@ asm_test::compare_exchange::bool::acqrel_seqcst_false_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acqrel_seqcst_false_true+0xffa1f01d>)
-        l32r              a8, 70 <asm_test::compare_exchange::bool::acqrel_seqcst_false_true+0x70> (ffff81ff <asm_test::compare_exchange::bool::acqrel_seqcst_false_true+0xffff81ff>)
+        l32r              a8, 68 <asm_test::compare_exchange::bool::acqrel_seqcst_false_true+0x68> (ffff81ff <asm_test::compare_exchange::bool::acqrel_seqcst_false_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_seqcst_true_false:
@@ -8277,7 +8190,7 @@ asm_test::compare_exchange::bool::acqrel_seqcst_true_false:
 0:
         bltu              a8, a9, 1f
         l32r              a9, 0b (91053897 <asm_test::compare_exchange::bool::acqrel_seqcst_true_false+0x91053897>)
-        bltu              a8, a9, 6f
+        bltu              a8, a9, 7f
 1:
         slli              a9, a8, 3
         movi.n            a10, 24
@@ -8288,35 +8201,34 @@ asm_test::compare_exchange::bool::acqrel_seqcst_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
         ssr               a9
         srl               a3, a8
-        retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::acqrel_seqcst_true_false+0x64> (a1f01d91 <asm_test::compare_exchange::bool::acqrel_seqcst_true_false+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::acqrel_seqcst_true_false+0x68> (ff81ffff <asm_test::compare_exchange::bool::acqrel_seqcst_true_false+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acqrel_seqcst_true_false+0xffa1f01d>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::acqrel_seqcst_true_false+0x64> (ffff81ff <asm_test::compare_exchange::bool::acqrel_seqcst_true_false+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_seqcst_true_true:
@@ -8342,27 +8254,24 @@ asm_test::compare_exchange::bool::acquire_seqcst_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -8372,7 +8281,7 @@ asm_test::compare_exchange::bool::acquire_seqcst_true_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acquire_seqcst_true_true+0xffa1f01d>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::acquire_seqcst_true_true+0x6c> (ffff81ff <asm_test::compare_exchange::bool::acquire_seqcst_true_true+0xffff81ff>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::acquire_seqcst_true_true+0x64> (ffff81ff <asm_test::compare_exchange::bool::acquire_seqcst_true_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_seqcst_true_true:
@@ -8398,27 +8307,24 @@ asm_test::compare_exchange::bool::relaxed_seqcst_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -8428,7 +8334,7 @@ asm_test::compare_exchange::bool::relaxed_seqcst_true_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::relaxed_seqcst_true_true+0xffa1f01d>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::relaxed_seqcst_true_true+0x6c> (ffff81ff <asm_test::compare_exchange::bool::relaxed_seqcst_true_true+0xffff81ff>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::relaxed_seqcst_true_true+0x64> (ffff81ff <asm_test::compare_exchange::bool::relaxed_seqcst_true_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_seqcst_true_true:
@@ -8454,27 +8360,24 @@ asm_test::compare_exchange::bool::release_seqcst_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -8484,7 +8387,7 @@ asm_test::compare_exchange::bool::release_seqcst_true_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::release_seqcst_true_true+0xffa1f01d>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::release_seqcst_true_true+0x6c> (ffff81ff <asm_test::compare_exchange::bool::release_seqcst_true_true+0xffff81ff>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::release_seqcst_true_true+0x64> (ffff81ff <asm_test::compare_exchange::bool::release_seqcst_true_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_acquire_true_true:
@@ -8510,27 +8413,24 @@ asm_test::compare_exchange::bool::seqcst_acquire_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -8540,7 +8440,7 @@ asm_test::compare_exchange::bool::seqcst_acquire_true_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::seqcst_acquire_true_true+0xffa1f01d>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::seqcst_acquire_true_true+0x6c> (ffff81ff <asm_test::compare_exchange::bool::seqcst_acquire_true_true+0xffff81ff>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::seqcst_acquire_true_true+0x64> (ffff81ff <asm_test::compare_exchange::bool::seqcst_acquire_true_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_relaxed_true_true:
@@ -8566,27 +8466,24 @@ asm_test::compare_exchange::bool::seqcst_relaxed_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -8596,7 +8493,7 @@ asm_test::compare_exchange::bool::seqcst_relaxed_true_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::seqcst_relaxed_true_true+0xffa1f01d>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::seqcst_relaxed_true_true+0x6c> (ffff81ff <asm_test::compare_exchange::bool::seqcst_relaxed_true_true+0xffff81ff>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::seqcst_relaxed_true_true+0x64> (ffff81ff <asm_test::compare_exchange::bool::seqcst_relaxed_true_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_seqcst_false_true:
@@ -8622,29 +8519,26 @@ asm_test::compare_exchange::bool::seqcst_seqcst_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
+        movi.n            a12, -4
+        and               a13, a8, a12
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -8654,7 +8548,7 @@ asm_test::compare_exchange::bool::seqcst_seqcst_false_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::seqcst_seqcst_false_true+0xffa1f01d>)
-        l32r              a8, 70 <asm_test::compare_exchange::bool::seqcst_seqcst_false_true+0x70> (ffff81ff <asm_test::compare_exchange::bool::seqcst_seqcst_false_true+0xffff81ff>)
+        l32r              a8, 68 <asm_test::compare_exchange::bool::seqcst_seqcst_false_true+0x68> (ffff81ff <asm_test::compare_exchange::bool::seqcst_seqcst_false_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_seqcst_true_false:
@@ -8669,7 +8563,7 @@ asm_test::compare_exchange::bool::seqcst_seqcst_true_false:
 0:
         bltu              a8, a9, 1f
         l32r              a9, 0b (91053897 <asm_test::compare_exchange::bool::seqcst_seqcst_true_false+0x91053897>)
-        bltu              a8, a9, 6f
+        bltu              a8, a9, 7f
 1:
         slli              a9, a8, 3
         movi.n            a10, 24
@@ -8680,35 +8574,34 @@ asm_test::compare_exchange::bool::seqcst_seqcst_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
         ssr               a9
         srl               a3, a8
-        retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::seqcst_seqcst_true_false+0x64> (a1f01d91 <asm_test::compare_exchange::bool::seqcst_seqcst_true_false+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::seqcst_seqcst_true_false+0x68> (ff81ffff <asm_test::compare_exchange::bool::seqcst_seqcst_true_false+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::seqcst_seqcst_true_false+0xffa1f01d>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::seqcst_seqcst_true_false+0x64> (ffff81ff <asm_test::compare_exchange::bool::seqcst_seqcst_true_false+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_acquire_false_true:
@@ -8734,29 +8627,26 @@ asm_test::compare_exchange::bool::acqrel_acquire_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
+        movi.n            a12, -4
+        and               a13, a8, a12
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -8766,7 +8656,7 @@ asm_test::compare_exchange::bool::acqrel_acquire_false_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acqrel_acquire_false_true+0xffa1f01d>)
-        l32r              a8, 70 <asm_test::compare_exchange::bool::acqrel_acquire_false_true+0x70> (ffff81ff <asm_test::compare_exchange::bool::acqrel_acquire_false_true+0xffff81ff>)
+        l32r              a8, 68 <asm_test::compare_exchange::bool::acqrel_acquire_false_true+0x68> (ffff81ff <asm_test::compare_exchange::bool::acqrel_acquire_false_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_acquire_true_false:
@@ -8781,7 +8671,7 @@ asm_test::compare_exchange::bool::acqrel_acquire_true_false:
 0:
         bltu              a8, a9, 1f
         l32r              a9, 0b (91053897 <asm_test::compare_exchange::bool::acqrel_acquire_true_false+0x91053897>)
-        bltu              a8, a9, 6f
+        bltu              a8, a9, 7f
 1:
         slli              a9, a8, 3
         movi.n            a10, 24
@@ -8792,35 +8682,34 @@ asm_test::compare_exchange::bool::acqrel_acquire_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
         ssr               a9
         srl               a3, a8
-        retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::acqrel_acquire_true_false+0x64> (a1f01d91 <asm_test::compare_exchange::bool::acqrel_acquire_true_false+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::acqrel_acquire_true_false+0x68> (ff81ffff <asm_test::compare_exchange::bool::acqrel_acquire_true_false+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acqrel_acquire_true_false+0xffa1f01d>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::acqrel_acquire_true_false+0x64> (ffff81ff <asm_test::compare_exchange::bool::acqrel_acquire_true_false+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_relaxed_false_true:
@@ -8846,29 +8735,26 @@ asm_test::compare_exchange::bool::acqrel_relaxed_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
+        movi.n            a12, -4
+        and               a13, a8, a12
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -8878,7 +8764,7 @@ asm_test::compare_exchange::bool::acqrel_relaxed_false_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acqrel_relaxed_false_true+0xffa1f01d>)
-        l32r              a8, 70 <asm_test::compare_exchange::bool::acqrel_relaxed_false_true+0x70> (ffff81ff <asm_test::compare_exchange::bool::acqrel_relaxed_false_true+0xffff81ff>)
+        l32r              a8, 68 <asm_test::compare_exchange::bool::acqrel_relaxed_false_true+0x68> (ffff81ff <asm_test::compare_exchange::bool::acqrel_relaxed_false_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_relaxed_true_false:
@@ -8893,7 +8779,7 @@ asm_test::compare_exchange::bool::acqrel_relaxed_true_false:
 0:
         bltu              a8, a9, 1f
         l32r              a9, 0b (91053897 <asm_test::compare_exchange::bool::acqrel_relaxed_true_false+0x91053897>)
-        bltu              a8, a9, 6f
+        bltu              a8, a9, 7f
 1:
         slli              a9, a8, 3
         movi.n            a10, 24
@@ -8904,35 +8790,34 @@ asm_test::compare_exchange::bool::acqrel_relaxed_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
         ssr               a9
         srl               a3, a8
-        retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::acqrel_relaxed_true_false+0x64> (a1f01d91 <asm_test::compare_exchange::bool::acqrel_relaxed_true_false+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::acqrel_relaxed_true_false+0x68> (ff81ffff <asm_test::compare_exchange::bool::acqrel_relaxed_true_false+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acqrel_relaxed_true_false+0xffa1f01d>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::acqrel_relaxed_true_false+0x64> (ffff81ff <asm_test::compare_exchange::bool::acqrel_relaxed_true_false+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_seqcst_false_false:
@@ -8954,28 +8839,26 @@ asm_test::compare_exchange::bool::acqrel_seqcst_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a12, a2, a9
+        and               a11, a2, a9
         memw
-        l32i              a14, a12, 0
+        l32i              a13, a11, 0
 2:
-        mov.n             a9, a14
-        and               a13, a9, a10
-        bnez              a13, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a12, a9, a10
+        bnez              a12, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a12, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a11, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a13, a2, 4f
+        bne               a12, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a13, a2, 5f
+        beq               a12, a2, 5f
 4:
         movi.n            a2, 1
 5:
@@ -8983,8 +8866,8 @@ asm_test::compare_exchange::bool::acqrel_seqcst_false_false:
         srl               a3, a9
         retw.n
 6:
-        l32r              a10, 60 <asm_test::compare_exchange::bool::acqrel_seqcst_false_false+0x60> (ffffa1f0 <asm_test::compare_exchange::bool::acqrel_seqcst_false_false+0xffffa1f0>)
-        l32r              a8, fffc0064 <asm_test::compare_exchange::bool::acqrel_seqcst_false_false+0xfffc0064>
+        l32r              a10, 58 <asm_test::compare_exchange::bool::acqrel_seqcst_false_false+0x58> (a1f01d91 <asm_test::compare_exchange::bool::acqrel_seqcst_false_false+0xa1f01d91>)
+        l32r              a8, 5c <asm_test::compare_exchange::bool::acqrel_seqcst_false_false+0x5c> (ff81ffff <asm_test::compare_exchange::bool::acqrel_seqcst_false_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_acquire_true_true:
@@ -9010,26 +8893,23 @@ asm_test::compare_exchange::bool::acquire_acquire_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
-        l32i              a15, a14, 0
+        movi.n            a12, -4
+        and               a13, a8, a12
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bne               a13, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bne               a12, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -9037,8 +8917,8 @@ asm_test::compare_exchange::bool::acquire_acquire_true_true:
         srl               a3, a8
         retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::acquire_acquire_true_true+0x64> (a1f01d91 <asm_test::compare_exchange::bool::acquire_acquire_true_true+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::acquire_acquire_true_true+0x68> (ff81ffff <asm_test::compare_exchange::bool::acquire_acquire_true_true+0xff81ffff>)
+        l32r              a10, 5c <asm_test::compare_exchange::bool::acquire_acquire_true_true+0x5c> (a1f01d91 <asm_test::compare_exchange::bool::acquire_acquire_true_true+0xa1f01d91>)
+        l32r              a8, 60 <asm_test::compare_exchange::bool::acquire_acquire_true_true+0x60> (ff81ffff <asm_test::compare_exchange::bool::acquire_acquire_true_true+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_relaxed_true_true:
@@ -9064,26 +8944,23 @@ asm_test::compare_exchange::bool::acquire_relaxed_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
-        l32i              a15, a14, 0
+        movi.n            a12, -4
+        and               a13, a8, a12
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bne               a13, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bne               a12, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -9091,8 +8968,8 @@ asm_test::compare_exchange::bool::acquire_relaxed_true_true:
         srl               a3, a8
         retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::acquire_relaxed_true_true+0x64> (a1f01d91 <asm_test::compare_exchange::bool::acquire_relaxed_true_true+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::acquire_relaxed_true_true+0x68> (ff81ffff <asm_test::compare_exchange::bool::acquire_relaxed_true_true+0xff81ffff>)
+        l32r              a10, 5c <asm_test::compare_exchange::bool::acquire_relaxed_true_true+0x5c> (a1f01d91 <asm_test::compare_exchange::bool::acquire_relaxed_true_true+0xa1f01d91>)
+        l32r              a8, 60 <asm_test::compare_exchange::bool::acquire_relaxed_true_true+0x60> (ff81ffff <asm_test::compare_exchange::bool::acquire_relaxed_true_true+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_seqcst_false_true:
@@ -9118,29 +8995,26 @@ asm_test::compare_exchange::bool::acquire_seqcst_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
+        movi.n            a12, -4
+        and               a13, a8, a12
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -9150,7 +9024,7 @@ asm_test::compare_exchange::bool::acquire_seqcst_false_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acquire_seqcst_false_true+0xffa1f01d>)
-        l32r              a8, 70 <asm_test::compare_exchange::bool::acquire_seqcst_false_true+0x70> (ffff81ff <asm_test::compare_exchange::bool::acquire_seqcst_false_true+0xffff81ff>)
+        l32r              a8, 68 <asm_test::compare_exchange::bool::acquire_seqcst_false_true+0x68> (ffff81ff <asm_test::compare_exchange::bool::acquire_seqcst_false_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_seqcst_true_false:
@@ -9165,7 +9039,7 @@ asm_test::compare_exchange::bool::acquire_seqcst_true_false:
 0:
         bltu              a8, a9, 1f
         l32r              a9, 0b (91053897 <asm_test::compare_exchange::bool::acquire_seqcst_true_false+0x91053897>)
-        bltu              a8, a9, 6f
+        bltu              a8, a9, 7f
 1:
         slli              a9, a8, 3
         movi.n            a10, 24
@@ -9176,35 +9050,34 @@ asm_test::compare_exchange::bool::acquire_seqcst_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
         ssr               a9
         srl               a3, a8
-        retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::acquire_seqcst_true_false+0x64> (a1f01d91 <asm_test::compare_exchange::bool::acquire_seqcst_true_false+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::acquire_seqcst_true_false+0x68> (ff81ffff <asm_test::compare_exchange::bool::acquire_seqcst_true_false+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acquire_seqcst_true_false+0xffa1f01d>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::acquire_seqcst_true_false+0x64> (ffff81ff <asm_test::compare_exchange::bool::acquire_seqcst_true_false+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_acquire_true_true:
@@ -9230,26 +9103,23 @@ asm_test::compare_exchange::bool::relaxed_acquire_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
-        l32i              a15, a14, 0
+        movi.n            a12, -4
+        and               a13, a8, a12
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bne               a13, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bne               a12, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -9257,8 +9127,8 @@ asm_test::compare_exchange::bool::relaxed_acquire_true_true:
         srl               a3, a8
         retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::relaxed_acquire_true_true+0x64> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_acquire_true_true+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::relaxed_acquire_true_true+0x68> (ff81ffff <asm_test::compare_exchange::bool::relaxed_acquire_true_true+0xff81ffff>)
+        l32r              a10, 5c <asm_test::compare_exchange::bool::relaxed_acquire_true_true+0x5c> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_acquire_true_true+0xa1f01d91>)
+        l32r              a8, 60 <asm_test::compare_exchange::bool::relaxed_acquire_true_true+0x60> (ff81ffff <asm_test::compare_exchange::bool::relaxed_acquire_true_true+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_relaxed_true_true:
@@ -9284,30 +9154,27 @@ asm_test::compare_exchange::bool::relaxed_relaxed_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
-        l32i              a15, a13, 0
+        movi.n            a12, -4
+        and               a12, a8, a12
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
 3:
-        bne               a14, a10, 4f
+        bne               a13, a10, 4f
         movi.n            a2, 0
 4:
         ssr               a9
         srl               a3, a8
         retw.n
 5:
-        l32r              a10, 58 <asm_test::compare_exchange::bool::relaxed_relaxed_true_true+0x58> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_relaxed_true_true+0xa1f01d91>)
-        l32r              a8, 5c <asm_test::compare_exchange::bool::relaxed_relaxed_true_true+0x5c> (ff81ffff <asm_test::compare_exchange::bool::relaxed_relaxed_true_true+0xff81ffff>)
+        l32r              a10, 50 <asm_test::compare_exchange::bool::relaxed_relaxed_true_true+0x50> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_relaxed_true_true+0xa1f01d91>)
+        l32r              a8, 54 <asm_test::compare_exchange::bool::relaxed_relaxed_true_true+0x54> (ff81ffff <asm_test::compare_exchange::bool::relaxed_relaxed_true_true+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_seqcst_false_true:
@@ -9333,29 +9200,26 @@ asm_test::compare_exchange::bool::relaxed_seqcst_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
+        movi.n            a12, -4
+        and               a13, a8, a12
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -9365,7 +9229,7 @@ asm_test::compare_exchange::bool::relaxed_seqcst_false_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::relaxed_seqcst_false_true+0xffa1f01d>)
-        l32r              a8, 70 <asm_test::compare_exchange::bool::relaxed_seqcst_false_true+0x70> (ffff81ff <asm_test::compare_exchange::bool::relaxed_seqcst_false_true+0xffff81ff>)
+        l32r              a8, 68 <asm_test::compare_exchange::bool::relaxed_seqcst_false_true+0x68> (ffff81ff <asm_test::compare_exchange::bool::relaxed_seqcst_false_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_seqcst_true_false:
@@ -9380,7 +9244,7 @@ asm_test::compare_exchange::bool::relaxed_seqcst_true_false:
 0:
         bltu              a8, a9, 1f
         l32r              a9, 0b (91053897 <asm_test::compare_exchange::bool::relaxed_seqcst_true_false+0x91053897>)
-        bltu              a8, a9, 6f
+        bltu              a8, a9, 7f
 1:
         slli              a9, a8, 3
         movi.n            a10, 24
@@ -9391,35 +9255,34 @@ asm_test::compare_exchange::bool::relaxed_seqcst_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
         ssr               a9
         srl               a3, a8
-        retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::relaxed_seqcst_true_false+0x64> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_seqcst_true_false+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::relaxed_seqcst_true_false+0x68> (ff81ffff <asm_test::compare_exchange::bool::relaxed_seqcst_true_false+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::relaxed_seqcst_true_false+0xffa1f01d>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::relaxed_seqcst_true_false+0x64> (ffff81ff <asm_test::compare_exchange::bool::relaxed_seqcst_true_false+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_acquire_true_true:
@@ -9445,27 +9308,24 @@ asm_test::compare_exchange::bool::release_acquire_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -9475,7 +9335,7 @@ asm_test::compare_exchange::bool::release_acquire_true_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::release_acquire_true_true+0xffa1f01d>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::release_acquire_true_true+0x6c> (ffff81ff <asm_test::compare_exchange::bool::release_acquire_true_true+0xffff81ff>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::release_acquire_true_true+0x64> (ffff81ff <asm_test::compare_exchange::bool::release_acquire_true_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_relaxed_true_true:
@@ -9501,23 +9361,20 @@ asm_test::compare_exchange::bool::release_relaxed_true_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
 3:
-        bne               a14, a10, 4f
+        bne               a13, a10, 4f
         movi.n            a2, 0
 4:
         ssr               a9
@@ -9526,7 +9383,7 @@ asm_test::compare_exchange::bool::release_relaxed_true_true:
         retw.n
 6:
         l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::bool::release_relaxed_true_true+0xffa1f01d>)
-        l32r              a8, 60 <asm_test::compare_exchange::bool::release_relaxed_true_true+0x60> (ffff81ff <asm_test::compare_exchange::bool::release_relaxed_true_true+0xffff81ff>)
+        l32r              a8, 58 <asm_test::compare_exchange::bool::release_relaxed_true_true+0x58> (ffff81ff <asm_test::compare_exchange::bool::release_relaxed_true_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_seqcst_false_true:
@@ -9552,29 +9409,26 @@ asm_test::compare_exchange::bool::release_seqcst_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
+        movi.n            a12, -4
+        and               a13, a8, a12
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -9584,7 +9438,7 @@ asm_test::compare_exchange::bool::release_seqcst_false_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::release_seqcst_false_true+0xffa1f01d>)
-        l32r              a8, 70 <asm_test::compare_exchange::bool::release_seqcst_false_true+0x70> (ffff81ff <asm_test::compare_exchange::bool::release_seqcst_false_true+0xffff81ff>)
+        l32r              a8, 68 <asm_test::compare_exchange::bool::release_seqcst_false_true+0x68> (ffff81ff <asm_test::compare_exchange::bool::release_seqcst_false_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_seqcst_true_false:
@@ -9599,7 +9453,7 @@ asm_test::compare_exchange::bool::release_seqcst_true_false:
 0:
         bltu              a8, a9, 1f
         l32r              a9, 0b (91053897 <asm_test::compare_exchange::bool::release_seqcst_true_false+0x91053897>)
-        bltu              a8, a9, 6f
+        bltu              a8, a9, 7f
 1:
         slli              a9, a8, 3
         movi.n            a10, 24
@@ -9610,35 +9464,34 @@ asm_test::compare_exchange::bool::release_seqcst_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
         ssr               a9
         srl               a3, a8
-        retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::release_seqcst_true_false+0x64> (a1f01d91 <asm_test::compare_exchange::bool::release_seqcst_true_false+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::release_seqcst_true_false+0x68> (ff81ffff <asm_test::compare_exchange::bool::release_seqcst_true_false+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::release_seqcst_true_false+0xffa1f01d>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::release_seqcst_true_false+0x64> (ffff81ff <asm_test::compare_exchange::bool::release_seqcst_true_false+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_acquire_false_true:
@@ -9664,29 +9517,26 @@ asm_test::compare_exchange::bool::seqcst_acquire_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
+        movi.n            a12, -4
+        and               a13, a8, a12
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -9696,7 +9546,7 @@ asm_test::compare_exchange::bool::seqcst_acquire_false_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::seqcst_acquire_false_true+0xffa1f01d>)
-        l32r              a8, 70 <asm_test::compare_exchange::bool::seqcst_acquire_false_true+0x70> (ffff81ff <asm_test::compare_exchange::bool::seqcst_acquire_false_true+0xffff81ff>)
+        l32r              a8, 68 <asm_test::compare_exchange::bool::seqcst_acquire_false_true+0x68> (ffff81ff <asm_test::compare_exchange::bool::seqcst_acquire_false_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_acquire_true_false:
@@ -9711,7 +9561,7 @@ asm_test::compare_exchange::bool::seqcst_acquire_true_false:
 0:
         bltu              a8, a9, 1f
         l32r              a9, 0b (91053897 <asm_test::compare_exchange::bool::seqcst_acquire_true_false+0x91053897>)
-        bltu              a8, a9, 6f
+        bltu              a8, a9, 7f
 1:
         slli              a9, a8, 3
         movi.n            a10, 24
@@ -9722,35 +9572,34 @@ asm_test::compare_exchange::bool::seqcst_acquire_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
         ssr               a9
         srl               a3, a8
-        retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::seqcst_acquire_true_false+0x64> (a1f01d91 <asm_test::compare_exchange::bool::seqcst_acquire_true_false+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::seqcst_acquire_true_false+0x68> (ff81ffff <asm_test::compare_exchange::bool::seqcst_acquire_true_false+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::seqcst_acquire_true_false+0xffa1f01d>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::seqcst_acquire_true_false+0x64> (ffff81ff <asm_test::compare_exchange::bool::seqcst_acquire_true_false+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_relaxed_false_true:
@@ -9776,29 +9625,26 @@ asm_test::compare_exchange::bool::seqcst_relaxed_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
+        movi.n            a12, -4
+        and               a13, a8, a12
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -9808,7 +9654,7 @@ asm_test::compare_exchange::bool::seqcst_relaxed_false_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::seqcst_relaxed_false_true+0xffa1f01d>)
-        l32r              a8, 70 <asm_test::compare_exchange::bool::seqcst_relaxed_false_true+0x70> (ffff81ff <asm_test::compare_exchange::bool::seqcst_relaxed_false_true+0xffff81ff>)
+        l32r              a8, 68 <asm_test::compare_exchange::bool::seqcst_relaxed_false_true+0x68> (ffff81ff <asm_test::compare_exchange::bool::seqcst_relaxed_false_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_relaxed_true_false:
@@ -9823,7 +9669,7 @@ asm_test::compare_exchange::bool::seqcst_relaxed_true_false:
 0:
         bltu              a8, a9, 1f
         l32r              a9, 0b (91053897 <asm_test::compare_exchange::bool::seqcst_relaxed_true_false+0x91053897>)
-        bltu              a8, a9, 6f
+        bltu              a8, a9, 7f
 1:
         slli              a9, a8, 3
         movi.n            a10, 24
@@ -9834,35 +9680,34 @@ asm_test::compare_exchange::bool::seqcst_relaxed_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
         ssr               a9
         srl               a3, a8
-        retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::seqcst_relaxed_true_false+0x64> (a1f01d91 <asm_test::compare_exchange::bool::seqcst_relaxed_true_false+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::seqcst_relaxed_true_false+0x68> (ff81ffff <asm_test::compare_exchange::bool::seqcst_relaxed_true_false+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::seqcst_relaxed_true_false+0xffa1f01d>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::seqcst_relaxed_true_false+0x64> (ffff81ff <asm_test::compare_exchange::bool::seqcst_relaxed_true_false+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_seqcst_false_false:
@@ -9884,28 +9729,26 @@ asm_test::compare_exchange::bool::seqcst_seqcst_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a12, a2, a9
+        and               a11, a2, a9
         memw
-        l32i              a14, a12, 0
+        l32i              a13, a11, 0
 2:
-        mov.n             a9, a14
-        and               a13, a9, a10
-        bnez              a13, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a12, a9, a10
+        bnez              a12, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a12, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a11, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a13, a2, 4f
+        bne               a12, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a13, a2, 5f
+        beq               a12, a2, 5f
 4:
         movi.n            a2, 1
 5:
@@ -9913,8 +9756,8 @@ asm_test::compare_exchange::bool::seqcst_seqcst_false_false:
         srl               a3, a9
         retw.n
 6:
-        l32r              a10, 60 <asm_test::compare_exchange::bool::seqcst_seqcst_false_false+0x60> (ffffa1f0 <asm_test::compare_exchange::bool::seqcst_seqcst_false_false+0xffffa1f0>)
-        l32r              a8, fffc0064 <asm_test::compare_exchange::bool::seqcst_seqcst_false_false+0xfffc0064>
+        l32r              a10, 58 <asm_test::compare_exchange::bool::seqcst_seqcst_false_false+0x58> (a1f01d91 <asm_test::compare_exchange::bool::seqcst_seqcst_false_false+0xa1f01d91>)
+        l32r              a8, 5c <asm_test::compare_exchange::bool::seqcst_seqcst_false_false+0x5c> (ff81ffff <asm_test::compare_exchange::bool::seqcst_seqcst_false_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_acquire_false_false:
@@ -9936,28 +9779,26 @@ asm_test::compare_exchange::bool::acqrel_acquire_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a12, a2, a9
+        and               a11, a2, a9
         memw
-        l32i              a14, a12, 0
+        l32i              a13, a11, 0
 2:
-        mov.n             a9, a14
-        and               a13, a9, a10
-        bnez              a13, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a12, a9, a10
+        bnez              a12, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a12, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a11, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a13, a2, 4f
+        bne               a12, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a13, a2, 5f
+        beq               a12, a2, 5f
 4:
         movi.n            a2, 1
 5:
@@ -9965,8 +9806,8 @@ asm_test::compare_exchange::bool::acqrel_acquire_false_false:
         srl               a3, a9
         retw.n
 6:
-        l32r              a10, 60 <asm_test::compare_exchange::bool::acqrel_acquire_false_false+0x60> (ffffa1f0 <asm_test::compare_exchange::bool::acqrel_acquire_false_false+0xffffa1f0>)
-        l32r              a8, fffc0064 <asm_test::compare_exchange::bool::acqrel_acquire_false_false+0xfffc0064>
+        l32r              a10, 58 <asm_test::compare_exchange::bool::acqrel_acquire_false_false+0x58> (a1f01d91 <asm_test::compare_exchange::bool::acqrel_acquire_false_false+0xa1f01d91>)
+        l32r              a8, 5c <asm_test::compare_exchange::bool::acqrel_acquire_false_false+0x5c> (ff81ffff <asm_test::compare_exchange::bool::acqrel_acquire_false_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acqrel_relaxed_false_false:
@@ -9988,28 +9829,26 @@ asm_test::compare_exchange::bool::acqrel_relaxed_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a12, a2, a9
+        and               a11, a2, a9
         memw
-        l32i              a14, a12, 0
+        l32i              a13, a11, 0
 2:
-        mov.n             a9, a14
-        and               a13, a9, a10
-        bnez              a13, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a12, a9, a10
+        bnez              a12, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a12, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a11, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a13, a2, 4f
+        bne               a12, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a13, a2, 5f
+        beq               a12, a2, 5f
 4:
         movi.n            a2, 1
 5:
@@ -10017,8 +9856,8 @@ asm_test::compare_exchange::bool::acqrel_relaxed_false_false:
         srl               a3, a9
         retw.n
 6:
-        l32r              a10, 60 <asm_test::compare_exchange::bool::acqrel_relaxed_false_false+0x60> (ffffa1f0 <asm_test::compare_exchange::bool::acqrel_relaxed_false_false+0xffffa1f0>)
-        l32r              a8, fffc0064 <asm_test::compare_exchange::bool::acqrel_relaxed_false_false+0xfffc0064>
+        l32r              a10, 58 <asm_test::compare_exchange::bool::acqrel_relaxed_false_false+0x58> (a1f01d91 <asm_test::compare_exchange::bool::acqrel_relaxed_false_false+0xa1f01d91>)
+        l32r              a8, 5c <asm_test::compare_exchange::bool::acqrel_relaxed_false_false+0x5c> (ff81ffff <asm_test::compare_exchange::bool::acqrel_relaxed_false_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_acquire_false_true:
@@ -10044,28 +9883,25 @@ asm_test::compare_exchange::bool::acquire_acquire_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
-        l32i              a15, a14, 0
+        movi.n            a12, -4
+        and               a13, a8, a12
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -10073,8 +9909,8 @@ asm_test::compare_exchange::bool::acquire_acquire_false_true:
         srl               a3, a8
         retw.n
 6:
-        l32r              a10, 68 <asm_test::compare_exchange::bool::acquire_acquire_false_true+0x68> (a1f01d91 <asm_test::compare_exchange::bool::acquire_acquire_false_true+0xa1f01d91>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::acquire_acquire_false_true+0x6c> (ff81ffff <asm_test::compare_exchange::bool::acquire_acquire_false_true+0xff81ffff>)
+        l32r              a10, 60 <asm_test::compare_exchange::bool::acquire_acquire_false_true+0x60> (a1f01d91 <asm_test::compare_exchange::bool::acquire_acquire_false_true+0xa1f01d91>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::acquire_acquire_false_true+0x64> (ff81ffff <asm_test::compare_exchange::bool::acquire_acquire_false_true+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_acquire_true_false:
@@ -10100,25 +9936,23 @@ asm_test::compare_exchange::bool::acquire_acquire_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
-        l32i              a15, a14, 0
+        movi.n            a12, -4
+        and               a13, a8, a12
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bne               a13, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bne               a12, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -10126,8 +9960,8 @@ asm_test::compare_exchange::bool::acquire_acquire_true_false:
         srl               a3, a8
         retw.n
 6:
-        l32r              a10, fffc0064 <asm_test::compare_exchange::bool::acquire_acquire_true_false+0xfffc0064>
-        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::bool::acquire_acquire_true_false+0x810000a1>)
+        l32r              a10, 5c <asm_test::compare_exchange::bool::acquire_acquire_true_false+0x5c> (a1f01d91 <asm_test::compare_exchange::bool::acquire_acquire_true_false+0xa1f01d91>)
+        l32r              a8, 60 <asm_test::compare_exchange::bool::acquire_acquire_true_false+0x60> (ff81ffff <asm_test::compare_exchange::bool::acquire_acquire_true_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_relaxed_false_true:
@@ -10153,28 +9987,25 @@ asm_test::compare_exchange::bool::acquire_relaxed_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
-        l32i              a15, a14, 0
+        movi.n            a12, -4
+        and               a13, a8, a12
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -10182,8 +10013,8 @@ asm_test::compare_exchange::bool::acquire_relaxed_false_true:
         srl               a3, a8
         retw.n
 6:
-        l32r              a10, 68 <asm_test::compare_exchange::bool::acquire_relaxed_false_true+0x68> (a1f01d91 <asm_test::compare_exchange::bool::acquire_relaxed_false_true+0xa1f01d91>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::acquire_relaxed_false_true+0x6c> (ff81ffff <asm_test::compare_exchange::bool::acquire_relaxed_false_true+0xff81ffff>)
+        l32r              a10, 60 <asm_test::compare_exchange::bool::acquire_relaxed_false_true+0x60> (a1f01d91 <asm_test::compare_exchange::bool::acquire_relaxed_false_true+0xa1f01d91>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::acquire_relaxed_false_true+0x64> (ff81ffff <asm_test::compare_exchange::bool::acquire_relaxed_false_true+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_relaxed_true_false:
@@ -10209,25 +10040,23 @@ asm_test::compare_exchange::bool::acquire_relaxed_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
-        l32i              a15, a14, 0
+        movi.n            a12, -4
+        and               a13, a8, a12
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bne               a13, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bne               a12, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -10235,8 +10064,8 @@ asm_test::compare_exchange::bool::acquire_relaxed_true_false:
         srl               a3, a8
         retw.n
 6:
-        l32r              a10, fffc0064 <asm_test::compare_exchange::bool::acquire_relaxed_true_false+0xfffc0064>
-        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::bool::acquire_relaxed_true_false+0x810000a1>)
+        l32r              a10, 5c <asm_test::compare_exchange::bool::acquire_relaxed_true_false+0x5c> (a1f01d91 <asm_test::compare_exchange::bool::acquire_relaxed_true_false+0xa1f01d91>)
+        l32r              a8, 60 <asm_test::compare_exchange::bool::acquire_relaxed_true_false+0x60> (ff81ffff <asm_test::compare_exchange::bool::acquire_relaxed_true_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_seqcst_false_false:
@@ -10258,28 +10087,26 @@ asm_test::compare_exchange::bool::acquire_seqcst_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a12, a2, a9
+        and               a11, a2, a9
         memw
-        l32i              a14, a12, 0
+        l32i              a13, a11, 0
 2:
-        mov.n             a9, a14
-        and               a13, a9, a10
-        bnez              a13, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a12, a9, a10
+        bnez              a12, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a12, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a11, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a13, a2, 4f
+        bne               a12, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a13, a2, 5f
+        beq               a12, a2, 5f
 4:
         movi.n            a2, 1
 5:
@@ -10287,8 +10114,8 @@ asm_test::compare_exchange::bool::acquire_seqcst_false_false:
         srl               a3, a9
         retw.n
 6:
-        l32r              a10, 60 <asm_test::compare_exchange::bool::acquire_seqcst_false_false+0x60> (ffffa1f0 <asm_test::compare_exchange::bool::acquire_seqcst_false_false+0xffffa1f0>)
-        l32r              a8, fffc0064 <asm_test::compare_exchange::bool::acquire_seqcst_false_false+0xfffc0064>
+        l32r              a10, 58 <asm_test::compare_exchange::bool::acquire_seqcst_false_false+0x58> (a1f01d91 <asm_test::compare_exchange::bool::acquire_seqcst_false_false+0xa1f01d91>)
+        l32r              a8, 5c <asm_test::compare_exchange::bool::acquire_seqcst_false_false+0x5c> (ff81ffff <asm_test::compare_exchange::bool::acquire_seqcst_false_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_acquire_false_true:
@@ -10314,28 +10141,25 @@ asm_test::compare_exchange::bool::relaxed_acquire_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
-        l32i              a15, a14, 0
+        movi.n            a12, -4
+        and               a13, a8, a12
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -10343,8 +10167,8 @@ asm_test::compare_exchange::bool::relaxed_acquire_false_true:
         srl               a3, a8
         retw.n
 6:
-        l32r              a10, 68 <asm_test::compare_exchange::bool::relaxed_acquire_false_true+0x68> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_acquire_false_true+0xa1f01d91>)
-        l32r              a8, 6c <asm_test::compare_exchange::bool::relaxed_acquire_false_true+0x6c> (ff81ffff <asm_test::compare_exchange::bool::relaxed_acquire_false_true+0xff81ffff>)
+        l32r              a10, 60 <asm_test::compare_exchange::bool::relaxed_acquire_false_true+0x60> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_acquire_false_true+0xa1f01d91>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::relaxed_acquire_false_true+0x64> (ff81ffff <asm_test::compare_exchange::bool::relaxed_acquire_false_true+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_acquire_true_false:
@@ -10370,25 +10194,23 @@ asm_test::compare_exchange::bool::relaxed_acquire_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
-        l32i              a15, a14, 0
+        movi.n            a12, -4
+        and               a13, a8, a12
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bne               a13, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bne               a12, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         movi.n            a2, 0
 5:
@@ -10396,8 +10218,8 @@ asm_test::compare_exchange::bool::relaxed_acquire_true_false:
         srl               a3, a8
         retw.n
 6:
-        l32r              a10, fffc0064 <asm_test::compare_exchange::bool::relaxed_acquire_true_false+0xfffc0064>
-        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::bool::relaxed_acquire_true_false+0x810000a1>)
+        l32r              a10, 5c <asm_test::compare_exchange::bool::relaxed_acquire_true_false+0x5c> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_acquire_true_false+0xa1f01d91>)
+        l32r              a8, 60 <asm_test::compare_exchange::bool::relaxed_acquire_true_false+0x60> (ff81ffff <asm_test::compare_exchange::bool::relaxed_acquire_true_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_relaxed_false_true:
@@ -10423,31 +10245,28 @@ asm_test::compare_exchange::bool::relaxed_relaxed_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
-        l32i              a15, a13, 0
+        movi.n            a12, -4
+        and               a12, a8, a12
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bnez              a14, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bnez              a13, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
 3:
         movi.n            a10, 0
-        bne               a14, a10, 4f
+        bne               a13, a10, 4f
         mov.n             a2, a10
 4:
         ssr               a9
         srl               a3, a8
         retw.n
 5:
-        l32r              a10, 5c <asm_test::compare_exchange::bool::relaxed_relaxed_false_true+0x5c> (ffffa1f0 <asm_test::compare_exchange::bool::relaxed_relaxed_false_true+0xffffa1f0>)
-        l32r              a8, fffc0060 <asm_test::compare_exchange::bool::relaxed_relaxed_false_true+0xfffc0060>
+        l32r              a10, 54 <asm_test::compare_exchange::bool::relaxed_relaxed_false_true+0x54> (ffffa1f0 <asm_test::compare_exchange::bool::relaxed_relaxed_false_true+0xffffa1f0>)
+        l32r              a8, fffc0058 <asm_test::compare_exchange::bool::relaxed_relaxed_false_true+0xfffc0058>
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_relaxed_true_false:
@@ -10473,29 +10292,27 @@ asm_test::compare_exchange::bool::relaxed_relaxed_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
-        l32i              a15, a13, 0
+        movi.n            a12, -4
+        and               a12, a8, a12
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
 3:
-        bne               a14, a10, 4f
+        bne               a13, a10, 4f
         movi.n            a2, 0
 4:
         ssr               a9
         srl               a3, a8
         retw.n
 5:
-        l32r              a10, fffc0058 <asm_test::compare_exchange::bool::relaxed_relaxed_true_false+0xfffc0058>
-        l32r              a8, 5b (810000a1 <asm_test::compare_exchange::bool::relaxed_relaxed_true_false+0x810000a1>)
+        l32r              a10, 50 <asm_test::compare_exchange::bool::relaxed_relaxed_true_false+0x50> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_relaxed_true_false+0xa1f01d91>)
+        l32r              a8, 54 <asm_test::compare_exchange::bool::relaxed_relaxed_true_false+0x54> (ff81ffff <asm_test::compare_exchange::bool::relaxed_relaxed_true_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_seqcst_false_false:
@@ -10517,28 +10334,26 @@ asm_test::compare_exchange::bool::relaxed_seqcst_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a12, a2, a9
+        and               a11, a2, a9
         memw
-        l32i              a14, a12, 0
+        l32i              a13, a11, 0
 2:
-        mov.n             a9, a14
-        and               a13, a9, a10
-        bnez              a13, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a12, a9, a10
+        bnez              a12, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a12, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a11, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a13, a2, 4f
+        bne               a12, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a13, a2, 5f
+        beq               a12, a2, 5f
 4:
         movi.n            a2, 1
 5:
@@ -10546,8 +10361,8 @@ asm_test::compare_exchange::bool::relaxed_seqcst_false_false:
         srl               a3, a9
         retw.n
 6:
-        l32r              a10, 60 <asm_test::compare_exchange::bool::relaxed_seqcst_false_false+0x60> (ffffa1f0 <asm_test::compare_exchange::bool::relaxed_seqcst_false_false+0xffffa1f0>)
-        l32r              a8, fffc0064 <asm_test::compare_exchange::bool::relaxed_seqcst_false_false+0xfffc0064>
+        l32r              a10, 58 <asm_test::compare_exchange::bool::relaxed_seqcst_false_false+0x58> (a1f01d91 <asm_test::compare_exchange::bool::relaxed_seqcst_false_false+0xa1f01d91>)
+        l32r              a8, 5c <asm_test::compare_exchange::bool::relaxed_seqcst_false_false+0x5c> (ff81ffff <asm_test::compare_exchange::bool::relaxed_seqcst_false_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_acquire_false_true:
@@ -10573,29 +10388,26 @@ asm_test::compare_exchange::bool::release_acquire_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a14, a8, a13
+        movi.n            a12, -4
+        and               a13, a8, a12
         memw
-        l32i              a15, a14, 0
+        l32i              a14, a13, 0
 2:
-        mov.n             a8, a15
-        and               a13, a8, a11
-        bnez              a13, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a12, a8, a11
+        bnez              a12, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a14, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a13, 0
+        bne               a14, a8, 2b
         memw
         movi.n            a10, 0
-        beq               a13, a10, 4f
+        beq               a12, a10, 4f
         j                 5f
 3:
         memw
         movi.n            a10, 0
-        bne               a13, a10, 5f
+        bne               a12, a10, 5f
 4:
         mov.n             a2, a10
 5:
@@ -10605,7 +10417,7 @@ asm_test::compare_exchange::bool::release_acquire_false_true:
         retw.n
 7:
         l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::release_acquire_false_true+0xffa1f01d>)
-        l32r              a8, 70 <asm_test::compare_exchange::bool::release_acquire_false_true+0x70> (ffff81ff <asm_test::compare_exchange::bool::release_acquire_false_true+0xffff81ff>)
+        l32r              a8, 68 <asm_test::compare_exchange::bool::release_acquire_false_true+0x68> (ffff81ff <asm_test::compare_exchange::bool::release_acquire_false_true+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_acquire_true_false:
@@ -10620,7 +10432,7 @@ asm_test::compare_exchange::bool::release_acquire_true_false:
 0:
         bltu              a8, a9, 1f
         l32r              a9, 0b (91053897 <asm_test::compare_exchange::bool::release_acquire_true_false+0x91053897>)
-        bltu              a8, a9, 6f
+        bltu              a8, a9, 7f
 1:
         slli              a9, a8, 3
         movi.n            a10, 24
@@ -10631,35 +10443,34 @@ asm_test::compare_exchange::bool::release_acquire_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
         memw
-        beq               a14, a10, 4f
+        beq               a13, a10, 4f
         j                 5f
 3:
         memw
-        bne               a14, a10, 5f
+        bne               a13, a10, 5f
 4:
         movi.n            a2, 0
 5:
         ssr               a9
         srl               a3, a8
-        retw.n
 6:
-        l32r              a10, 64 <asm_test::compare_exchange::bool::release_acquire_true_false+0x64> (a1f01d91 <asm_test::compare_exchange::bool::release_acquire_true_false+0xa1f01d91>)
-        l32r              a8, 68 <asm_test::compare_exchange::bool::release_acquire_true_false+0x68> (ff81ffff <asm_test::compare_exchange::bool::release_acquire_true_false+0xff81ffff>)
+        retw.n
+7:
+        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::release_acquire_true_false+0xffa1f01d>)
+        l32r              a8, 64 <asm_test::compare_exchange::bool::release_acquire_true_false+0x64> (ffff81ff <asm_test::compare_exchange::bool::release_acquire_true_false+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_relaxed_false_true:
@@ -10685,31 +10496,28 @@ asm_test::compare_exchange::bool::release_relaxed_false_true:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bnez              a14, 3f
-        and               a15, a8, a12
-        or                a15, a15, a10
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bnez              a13, 3f
+        or                a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
 3:
         movi.n            a10, 0
-        bne               a14, a10, 4f
+        bne               a13, a10, 4f
         mov.n             a2, a10
 4:
         ssr               a9
         srl               a3, a8
         retw.n
 5:
-        l32r              a10, fffc0060 <asm_test::compare_exchange::bool::release_relaxed_false_true+0xfffc0060>
+        l32r              a10, fffc0058 <asm_test::compare_exchange::bool::release_relaxed_false_true+0xfffc0058>
         l32r              a8, 5b (810000a1 <asm_test::compare_exchange::bool::release_relaxed_false_true+0x810000a1>)
         callx8            a8
 
@@ -10725,7 +10533,7 @@ asm_test::compare_exchange::bool::release_relaxed_true_false:
 0:
         bltu              a8, a9, 1f
         l32r              a9, 0b (91053897 <asm_test::compare_exchange::bool::release_relaxed_true_false+0x91053897>)
-        bltu              a8, a9, 5f
+        bltu              a8, a9, 6f
 1:
         slli              a9, a8, 3
         movi.n            a10, 24
@@ -10736,30 +10544,29 @@ asm_test::compare_exchange::bool::release_relaxed_true_false:
         movi              a11, 255
         ssl               a9
         sll               a11, a11
-        movi.n            a12, -1
-        xor               a12, a11, a12
-        movi.n            a13, -4
-        and               a13, a8, a13
+        movi.n            a12, -4
+        and               a12, a8, a12
         memw
-        l32i              a15, a13, 0
+        l32i              a14, a12, 0
 2:
-        mov.n             a8, a15
-        and               a14, a8, a11
-        bne               a14, a10, 3f
-        and               a15, a8, a12
+        mov.n             a8, a14
+        and               a13, a8, a11
+        bne               a13, a10, 3f
+        xor               a14, a8, a10
         wsr.scompare1     a8
-        s32c1i            a15, a13, 0
-        bne               a15, a8, 2b
+        s32c1i            a14, a12, 0
+        bne               a14, a8, 2b
 3:
-        bne               a14, a10, 4f
+        bne               a13, a10, 4f
         movi.n            a2, 0
 4:
         ssr               a9
         srl               a3, a8
-        retw.n
 5:
-        l32r              a10, 58 <asm_test::compare_exchange::bool::release_relaxed_true_false+0x58> (a1f01d91 <asm_test::compare_exchange::bool::release_relaxed_true_false+0xa1f01d91>)
-        l32r              a8, 5c <asm_test::compare_exchange::bool::release_relaxed_true_false+0x5c> (ff81ffff <asm_test::compare_exchange::bool::release_relaxed_true_false+0xff81ffff>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::bool::release_relaxed_true_false+0xffa1f01d>)
+        l32r              a8, 58 <asm_test::compare_exchange::bool::release_relaxed_true_false+0x58> (ffff81ff <asm_test::compare_exchange::bool::release_relaxed_true_false+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_seqcst_false_false:
@@ -10781,28 +10588,26 @@ asm_test::compare_exchange::bool::release_seqcst_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a12, a2, a9
+        and               a11, a2, a9
         memw
-        l32i              a14, a12, 0
+        l32i              a13, a11, 0
 2:
-        mov.n             a9, a14
-        and               a13, a9, a10
-        bnez              a13, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a12, a9, a10
+        bnez              a12, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a12, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a11, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a13, a2, 4f
+        bne               a12, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a13, a2, 5f
+        beq               a12, a2, 5f
 4:
         movi.n            a2, 1
 5:
@@ -10810,8 +10615,8 @@ asm_test::compare_exchange::bool::release_seqcst_false_false:
         srl               a3, a9
         retw.n
 6:
-        l32r              a10, 60 <asm_test::compare_exchange::bool::release_seqcst_false_false+0x60> (ffffa1f0 <asm_test::compare_exchange::bool::release_seqcst_false_false+0xffffa1f0>)
-        l32r              a8, fffc0064 <asm_test::compare_exchange::bool::release_seqcst_false_false+0xfffc0064>
+        l32r              a10, 58 <asm_test::compare_exchange::bool::release_seqcst_false_false+0x58> (a1f01d91 <asm_test::compare_exchange::bool::release_seqcst_false_false+0xa1f01d91>)
+        l32r              a8, 5c <asm_test::compare_exchange::bool::release_seqcst_false_false+0x5c> (ff81ffff <asm_test::compare_exchange::bool::release_seqcst_false_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_acquire_false_false:
@@ -10833,28 +10638,26 @@ asm_test::compare_exchange::bool::seqcst_acquire_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a12, a2, a9
+        and               a11, a2, a9
         memw
-        l32i              a14, a12, 0
+        l32i              a13, a11, 0
 2:
-        mov.n             a9, a14
-        and               a13, a9, a10
-        bnez              a13, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a12, a9, a10
+        bnez              a12, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a12, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a11, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a13, a2, 4f
+        bne               a12, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a13, a2, 5f
+        beq               a12, a2, 5f
 4:
         movi.n            a2, 1
 5:
@@ -10862,8 +10665,8 @@ asm_test::compare_exchange::bool::seqcst_acquire_false_false:
         srl               a3, a9
         retw.n
 6:
-        l32r              a10, 60 <asm_test::compare_exchange::bool::seqcst_acquire_false_false+0x60> (ffffa1f0 <asm_test::compare_exchange::bool::seqcst_acquire_false_false+0xffffa1f0>)
-        l32r              a8, fffc0064 <asm_test::compare_exchange::bool::seqcst_acquire_false_false+0xfffc0064>
+        l32r              a10, 58 <asm_test::compare_exchange::bool::seqcst_acquire_false_false+0x58> (a1f01d91 <asm_test::compare_exchange::bool::seqcst_acquire_false_false+0xa1f01d91>)
+        l32r              a8, 5c <asm_test::compare_exchange::bool::seqcst_acquire_false_false+0x5c> (ff81ffff <asm_test::compare_exchange::bool::seqcst_acquire_false_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::seqcst_relaxed_false_false:
@@ -10885,28 +10688,26 @@ asm_test::compare_exchange::bool::seqcst_relaxed_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a12, a2, a9
+        and               a11, a2, a9
         memw
-        l32i              a14, a12, 0
+        l32i              a13, a11, 0
 2:
-        mov.n             a9, a14
-        and               a13, a9, a10
-        bnez              a13, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a12, a9, a10
+        bnez              a12, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a12, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a11, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a13, a2, 4f
+        bne               a12, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a13, a2, 5f
+        beq               a12, a2, 5f
 4:
         movi.n            a2, 1
 5:
@@ -10914,8 +10715,8 @@ asm_test::compare_exchange::bool::seqcst_relaxed_false_false:
         srl               a3, a9
         retw.n
 6:
-        l32r              a10, 60 <asm_test::compare_exchange::bool::seqcst_relaxed_false_false+0x60> (ffffa1f0 <asm_test::compare_exchange::bool::seqcst_relaxed_false_false+0xffffa1f0>)
-        l32r              a8, fffc0064 <asm_test::compare_exchange::bool::seqcst_relaxed_false_false+0xfffc0064>
+        l32r              a10, 58 <asm_test::compare_exchange::bool::seqcst_relaxed_false_false+0x58> (a1f01d91 <asm_test::compare_exchange::bool::seqcst_relaxed_false_false+0xa1f01d91>)
+        l32r              a8, 5c <asm_test::compare_exchange::bool::seqcst_relaxed_false_false+0x5c> (ff81ffff <asm_test::compare_exchange::bool::seqcst_relaxed_false_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_acquire_false_false:
@@ -10929,7 +10730,7 @@ asm_test::compare_exchange::bool::acquire_acquire_false_false:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::acquire_acquire_false_false+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::acquire_acquire_false_false+0x8> (ffff8105 <asm_test::compare_exchange::bool::acquire_acquire_false_false+0xffff8105>)
-        bltu              a2, a8, 7f
+        bltu              a2, a8, 6f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -10937,37 +10738,34 @@ asm_test::compare_exchange::bool::acquire_acquire_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a13, a2, a9
-        l32i              a14, a13, 0
+        and               a12, a2, a9
+        l32i              a13, a12, 0
 2:
-        mov.n             a9, a14
-        and               a12, a9, a10
-        bnez              a12, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a11, a9, a10
+        bnez              a11, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a13, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a12, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a12, a2, 4f
+        bne               a11, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a12, a2, 5f
+        beq               a11, a2, 5f
 4:
         movi.n            a2, 1
 5:
         ssr               a8
         srl               a3, a9
-6:
         retw.n
-7:
-        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acquire_acquire_false_false+0xffa1f01d>)
-        l32r              a8, 60 <asm_test::compare_exchange::bool::acquire_acquire_false_false+0x60> (ffff81ff <asm_test::compare_exchange::bool::acquire_acquire_false_false+0xffff81ff>)
+6:
+        l32r              a10, fffc0058 <asm_test::compare_exchange::bool::acquire_acquire_false_false+0xfffc0058>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::bool::acquire_acquire_false_false+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::acquire_relaxed_false_false:
@@ -10981,7 +10779,7 @@ asm_test::compare_exchange::bool::acquire_relaxed_false_false:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::acquire_relaxed_false_false+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::acquire_relaxed_false_false+0x8> (ffff8105 <asm_test::compare_exchange::bool::acquire_relaxed_false_false+0xffff8105>)
-        bltu              a2, a8, 7f
+        bltu              a2, a8, 6f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -10989,37 +10787,34 @@ asm_test::compare_exchange::bool::acquire_relaxed_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a13, a2, a9
-        l32i              a14, a13, 0
+        and               a12, a2, a9
+        l32i              a13, a12, 0
 2:
-        mov.n             a9, a14
-        and               a12, a9, a10
-        bnez              a12, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a11, a9, a10
+        bnez              a11, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a13, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a12, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a12, a2, 4f
+        bne               a11, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a12, a2, 5f
+        beq               a11, a2, 5f
 4:
         movi.n            a2, 1
 5:
         ssr               a8
         srl               a3, a9
-6:
         retw.n
-7:
-        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::acquire_relaxed_false_false+0xffa1f01d>)
-        l32r              a8, 60 <asm_test::compare_exchange::bool::acquire_relaxed_false_false+0x60> (ffff81ff <asm_test::compare_exchange::bool::acquire_relaxed_false_false+0xffff81ff>)
+6:
+        l32r              a10, fffc0058 <asm_test::compare_exchange::bool::acquire_relaxed_false_false+0xfffc0058>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::bool::acquire_relaxed_false_false+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_acquire_false_false:
@@ -11033,7 +10828,7 @@ asm_test::compare_exchange::bool::relaxed_acquire_false_false:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::relaxed_acquire_false_false+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::relaxed_acquire_false_false+0x8> (ffff8105 <asm_test::compare_exchange::bool::relaxed_acquire_false_false+0xffff8105>)
-        bltu              a2, a8, 7f
+        bltu              a2, a8, 6f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -11041,37 +10836,34 @@ asm_test::compare_exchange::bool::relaxed_acquire_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a13, a2, a9
-        l32i              a14, a13, 0
+        and               a12, a2, a9
+        l32i              a13, a12, 0
 2:
-        mov.n             a9, a14
-        and               a12, a9, a10
-        bnez              a12, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a11, a9, a10
+        bnez              a11, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a13, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a12, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a12, a2, 4f
+        bne               a11, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a12, a2, 5f
+        beq               a11, a2, 5f
 4:
         movi.n            a2, 1
 5:
         ssr               a8
         srl               a3, a9
-6:
         retw.n
-7:
-        l32r              a10, 6b (ffa1f01d <asm_test::compare_exchange::bool::relaxed_acquire_false_false+0xffa1f01d>)
-        l32r              a8, 60 <asm_test::compare_exchange::bool::relaxed_acquire_false_false+0x60> (ffff81ff <asm_test::compare_exchange::bool::relaxed_acquire_false_false+0xffff81ff>)
+6:
+        l32r              a10, fffc0058 <asm_test::compare_exchange::bool::relaxed_acquire_false_false+0xfffc0058>
+        l32r              a8, 6b (810000a1 <asm_test::compare_exchange::bool::relaxed_acquire_false_false+0x810000a1>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::relaxed_relaxed_false_false:
@@ -11085,7 +10877,7 @@ asm_test::compare_exchange::bool::relaxed_relaxed_false_false:
         l32r              a8, 0b (81004136 <asm_test::compare_exchange::bool::relaxed_relaxed_false_false+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::compare_exchange::bool::relaxed_relaxed_false_false+0x8> (ffff8105 <asm_test::compare_exchange::bool::relaxed_relaxed_false_false+0xffff8105>)
-        bltu              a2, a8, 5f
+        bltu              a2, a8, 6f
 1:
         slli              a8, a2, 3
         movi.n            a9, 24
@@ -11093,30 +10885,29 @@ asm_test::compare_exchange::bool::relaxed_relaxed_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a12, a2, a9
-        l32i              a14, a12, 0
+        and               a11, a2, a9
+        l32i              a13, a11, 0
 2:
-        mov.n             a9, a14
-        and               a13, a9, a10
-        bnez              a13, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a12, a9, a10
+        bnez              a12, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a12, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a11, 0
+        bne               a13, a9, 2b
 3:
         movi.n            a2, 0
-        beq               a13, a2, 4f
+        beq               a12, a2, 4f
         movi.n            a2, 1
 4:
         ssr               a8
         srl               a3, a9
-        retw.n
 5:
-        l32r              a10, fffc0050 <asm_test::compare_exchange::bool::relaxed_relaxed_false_false+0xfffc0050>
-        l32r              a8, 5b (810000a1 <asm_test::compare_exchange::bool::relaxed_relaxed_false_false+0x810000a1>)
+        retw.n
+6:
+        l32r              a10, 5b (ffa1f01d <asm_test::compare_exchange::bool::relaxed_relaxed_false_false+0xffa1f01d>)
+        l32r              a8, 4c <asm_test::compare_exchange::bool::relaxed_relaxed_false_false+0x4c> (ffff81ff <asm_test::compare_exchange::bool::relaxed_relaxed_false_false+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_acquire_false_false:
@@ -11138,28 +10929,26 @@ asm_test::compare_exchange::bool::release_acquire_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a12, a2, a9
+        and               a11, a2, a9
         memw
-        l32i              a14, a12, 0
+        l32i              a13, a11, 0
 2:
-        mov.n             a9, a14
-        and               a13, a9, a10
-        bnez              a13, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a12, a9, a10
+        bnez              a12, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a12, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a11, 0
+        bne               a13, a9, 2b
         memw
         movi.n            a2, 0
-        bne               a13, a2, 4f
+        bne               a12, a2, 4f
         j                 5f
 3:
         memw
         movi.n            a2, 0
-        beq               a13, a2, 5f
+        beq               a12, a2, 5f
 4:
         movi.n            a2, 1
 5:
@@ -11167,8 +10956,8 @@ asm_test::compare_exchange::bool::release_acquire_false_false:
         srl               a3, a9
         retw.n
 6:
-        l32r              a10, 60 <asm_test::compare_exchange::bool::release_acquire_false_false+0x60> (ffffa1f0 <asm_test::compare_exchange::bool::release_acquire_false_false+0xffffa1f0>)
-        l32r              a8, fffc0064 <asm_test::compare_exchange::bool::release_acquire_false_false+0xfffc0064>
+        l32r              a10, 58 <asm_test::compare_exchange::bool::release_acquire_false_false+0x58> (a1f01d91 <asm_test::compare_exchange::bool::release_acquire_false_false+0xa1f01d91>)
+        l32r              a8, 5c <asm_test::compare_exchange::bool::release_acquire_false_false+0x5c> (ff81ffff <asm_test::compare_exchange::bool::release_acquire_false_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::compare_exchange::bool::release_relaxed_false_false:
@@ -11190,31 +10979,29 @@ asm_test::compare_exchange::bool::release_relaxed_false_false:
         movi              a9, 255
         ssl               a8
         sll               a10, a9
-        movi.n            a9, -1
-        xor               a11, a10, a9
         movi.n            a9, -4
-        and               a12, a2, a9
+        and               a11, a2, a9
         memw
-        l32i              a14, a12, 0
+        l32i              a13, a11, 0
 2:
-        mov.n             a9, a14
-        and               a13, a9, a10
-        bnez              a13, 3f
-        and               a14, a9, a11
+        mov.n             a9, a13
+        and               a12, a9, a10
+        bnez              a12, 3f
+        mov.n             a13, a9
         wsr.scompare1     a9
-        s32c1i            a14, a12, 0
-        bne               a14, a9, 2b
+        s32c1i            a13, a11, 0
+        bne               a13, a9, 2b
 3:
         movi.n            a2, 0
-        beq               a13, a2, 4f
+        beq               a12, a2, 4f
         movi.n            a2, 1
 4:
         ssr               a8
         srl               a3, a9
         retw.n
 5:
-        l32r              a10, 50 <asm_test::compare_exchange::bool::release_relaxed_false_false+0x50> (a1f01d91 <asm_test::compare_exchange::bool::release_relaxed_false_false+0xa1f01d91>)
-        l32r              a8, 54 <asm_test::compare_exchange::bool::release_relaxed_false_false+0x54> (ff81ffff <asm_test::compare_exchange::bool::release_relaxed_false_false+0xff81ffff>)
+        l32r              a10, 4c <asm_test::compare_exchange::bool::release_relaxed_false_false+0x4c> (ffffa1f0 <asm_test::compare_exchange::bool::release_relaxed_false_false+0xffffa1f0>)
+        l32r              a8, fffc0050 <asm_test::compare_exchange::bool::release_relaxed_false_false+0xfffc0050>
         callx8            a8
 
 .literal.asm_test::compare_exchange_weak::u8::acqrel_seqcst:
@@ -15189,7 +14976,7 @@ asm_test::or::u16::acqrel_zero:
         l32r              a8, 0b (81004136 <asm_test::or::u16::acqrel_zero+0x81004136>)
         bltu              a2, a8, 1f
         l32r              a8, 8 <asm_test::or::u16::acqrel_zero+0x8> (ffff8105 <asm_test::or::u16::acqrel_zero+0xffff8105>)
-        bltu              a2, a8, 3f
+        bltu              a2, a8, 4f
 1:
         movi.n            a8, -3
         and               a8, a2, a8
@@ -15201,10 +14988,11 @@ asm_test::or::u16::acqrel_zero:
         s32c1i            a9, a8, 0
         bne               a9, a10, 2b
         memw
-        retw.n
 3:
-        l32r              a10, fffc002c <asm_test::or::u16::acqrel_zero+0xfffc002c>
-        l32r              a8, 2c <asm_test::or::u16::acqrel_zero+0x2c> (ffff8100 <asm_test::or::u16::acqrel_zero+0xffff8100>)
+        retw.n
+4:
+        l32r              a10, 3b (ffa1f01d <asm_test::or::u16::acqrel_zero+0xffa1f01d>)
+        l32r              a8, 2c <asm_test::or::u16::acqrel_zero+0x2c> (ffff81ff <asm_test::or::u16::acqrel_zero+0xffff81ff>)
         callx8            a8
 
 .literal.asm_test::or::u16::acquire_all:
@@ -17373,8 +17161,8 @@ asm_test::add::u32::relaxed_zero:
         bne               a8, a9, 2b
         retw.n
 3:
-        l32r              a10, 1c <asm_test::add::u32::relaxed_zero+0x1c> (a1f01df4 <asm_test::add::u32::relaxed_zero+0xa1f01df4>)
-        l32r              a8, 20 <asm_test::add::u32::relaxed_zero+0x20> (ff81ffff <asm_test::add::u32::relaxed_zero+0xff81ffff>)
+        l32r              a10, fffc0020 <asm_test::add::u32::relaxed_zero+0xfffc0020>
+        l32r              a8, 20 <asm_test::add::u32::relaxed_zero+0x20> (ff810000 <asm_test::add::u32::relaxed_zero+0xff810000>)
         callx8            a8
 
 .literal.asm_test::add::u32::release_zero:
@@ -32066,8 +31854,8 @@ asm_test::fetch_and::bool::release_false:
         and               a2, a8, a9
         retw.n
 3:
-        l32r              a10, fffc004c <asm_test::fetch_and::bool::release_false+0xfffc004c>
-        l32r              a8, 4c <asm_test::fetch_and::bool::release_false+0x4c> (ff810000 <asm_test::fetch_and::bool::release_false+0xff810000>)
+        l32r              a10, 48 <asm_test::fetch_and::bool::release_false+0x48> (a1f01d10 <asm_test::fetch_and::bool::release_false+0xa1f01d10>)
+        l32r              a8, 4c <asm_test::fetch_and::bool::release_false+0x4c> (ff81ffff <asm_test::fetch_and::bool::release_false+0xff81ffff>)
         callx8            a8
 
 .literal.asm_test::fetch_and::bool::acqrel:

@@ -499,7 +499,8 @@ macro_rules! atomic_ops_sub_word {
                         if prev_word & mask != old {
                             break Err(prev_word);
                         }
-                        let out = u32::cas_relaxed(aligned, prev_word, prev_word & !mask | new);
+                        // old == prev_word & mask
+                        let out = u32::cas_relaxed(aligned, prev_word, prev_word ^ old | new);
                         if out == prev_word {
                             break Ok(prev_word);
                         }
