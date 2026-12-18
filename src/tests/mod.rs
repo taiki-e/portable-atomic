@@ -263,6 +263,32 @@ fn test_is_lock_free() {
     }
 }
 
+#[cfg(portable_atomic_sanitize_thread)]
+#[test]
+fn test_tsan_fetch_min_max() {
+    macro_rules! check {
+        ($atomic:ident, $op:ident, $init:expr) => {{
+            let flag = $atomic::new($init);
+            let data = AtomicUsize::new(0);
+            crossbeam_utils::thread::scope(|s| {
+                s.spawn(|_| {
+                    unsafe { *data.as_ptr() = 42 };
+                    flag.$op(1, Ordering::Release);
+                });
+                while flag.load(Ordering::Acquire) != 1 {
+                    hint::spin_loop();
+                }
+                assert_eq!(unsafe { *data.as_ptr() }, 42);
+            })
+            .unwrap();
+        }};
+    }
+    check!(AtomicU64, fetch_max, 0);
+    check!(AtomicI64, fetch_min, 2);
+    check!(AtomicU128, fetch_max, 0);
+    check!(AtomicI128, fetch_min, 2);
+}
+
 #[cfg(feature = "serde")]
 #[test]
 fn test_serde() {

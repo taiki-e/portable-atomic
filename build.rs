@@ -329,6 +329,9 @@ fn main() {
         // but it seems that ThreadSanitizer is the only one that can cause
         // false positives in our code.
         println!("cargo:rustc-cfg=portable_atomic_sanitize_thread");
+        // ThreadSanitizer does not instrument atomic min/max.
+        // https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/llvm/lib/Transforms/Instrumentation/ThreadSanitizer.cpp#L288-L307
+        println!("cargo:rustc-cfg=portable_atomic_no_atomic_min_max");
     }
 
     match target_arch {

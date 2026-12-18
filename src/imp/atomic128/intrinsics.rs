@@ -498,7 +498,11 @@ where
 #[cfg(any(target_arch = "x86_64", all(target_arch = "s390x", portable_atomic_pre_llvm_18)))]
 atomic_rmw_by_atomic_update!();
 // On powerpc64, LLVM doesn't support 128-bit atomic min/max (see also module-level comment).
-#[cfg(target_arch = "powerpc64")]
+// ThreadSanitizer does not instrument atomic min/max.
+#[cfg(all(
+    any(target_arch = "powerpc64", portable_atomic_sanitize_thread),
+    not(any(target_arch = "x86_64", all(target_arch = "s390x", portable_atomic_pre_llvm_18))),
+))]
 atomic_rmw_by_atomic_update!(cmp);
 
 #[cfg(not(any(target_arch = "x86_64", all(target_arch = "s390x", portable_atomic_pre_llvm_18))))]
@@ -573,6 +577,7 @@ unsafe fn atomic_xor(dst: *mut u128, val: u128, order: Ordering) -> u128 {
     target_arch = "x86_64",
     target_arch = "powerpc64",
     all(target_arch = "s390x", portable_atomic_pre_llvm_18),
+    portable_atomic_sanitize_thread,
 )))]
 #[inline]
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
@@ -592,6 +597,7 @@ unsafe fn atomic_max(dst: *mut u128, val: u128, order: Ordering) -> i128 {
     target_arch = "x86_64",
     target_arch = "powerpc64",
     all(target_arch = "s390x", portable_atomic_pre_llvm_18),
+    portable_atomic_sanitize_thread,
 )))]
 #[inline]
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
@@ -611,6 +617,7 @@ unsafe fn atomic_min(dst: *mut u128, val: u128, order: Ordering) -> i128 {
     target_arch = "x86_64",
     target_arch = "powerpc64",
     all(target_arch = "s390x", portable_atomic_pre_llvm_18),
+    portable_atomic_sanitize_thread,
 )))]
 #[inline]
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
@@ -627,6 +634,7 @@ unsafe fn atomic_umax(dst: *mut u128, val: u128, order: Ordering) -> u128 {
     target_arch = "x86_64",
     target_arch = "powerpc64",
     all(target_arch = "s390x", portable_atomic_pre_llvm_18),
+    portable_atomic_sanitize_thread,
 )))]
 #[inline]
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
