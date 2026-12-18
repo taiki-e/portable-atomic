@@ -191,6 +191,7 @@ fn test_is_lock_free() {
         ),
         all(
             target_arch = "riscv64",
+            not(any(miri, portable_atomic_sanitize_thread)),
             any(target_feature = "zacas", portable_atomic_target_feature = "zacas"),
         ),
         all(
