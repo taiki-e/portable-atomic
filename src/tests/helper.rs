@@ -1269,6 +1269,14 @@ macro_rules! __test_atomic_float {
                 assert_eq!(a.load(Ordering::Relaxed), 10.);
                 assert_eq!(a.compare_exchange(6., 12., success, failure), Err(10.));
                 assert_eq!(a.load(Ordering::Relaxed), 10.);
+
+                let nan = $float_type::NAN;
+                let neg_zero = -0.;
+                let a = <$atomic_type>::new(nan);
+                let old = a.compare_exchange(nan, neg_zero, success, failure).unwrap();
+                assert_eq!(old.to_bits(), nan.to_bits());
+                let old = a.compare_exchange(0., 1., success, failure).unwrap_err();
+                assert_eq!(old.to_bits(), neg_zero.to_bits());
             }
         }
         #[test]
@@ -1449,7 +1457,7 @@ macro_rules! __test_atomic_float {
                 let mut rng = fastrand::Rng::new();
                 let z = loop {
                     let z = float_rand::$float_type(&mut rng);
-                    if z != y {
+                    if z.to_bits() != y.to_bits() {
                         break z;
                     }
                 };
