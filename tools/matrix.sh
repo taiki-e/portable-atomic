@@ -23,6 +23,7 @@ bail() {
 targets=(
   # x86_64
   x86_64-unknown-linux-gnu
+  x86_64-unknown-linux-gnux32
   x86_64-apple-darwin
   x86_64-pc-windows-msvc
   x86_64-pc-windows-gnu
@@ -305,6 +306,8 @@ for target in "${targets[@]}"; do
   case "${target}" in
     # We have no architecture-specific code for these.
     loongarch* | mips* | powerpc-* | sparc* | armv7-unknown-linux-gnueabihf | armeb-unknown-linux-gnueabi | thumbv7neon-unknown-linux-gnueabihf | arm-linux-androideabi) test_only_on_nightly=1 ;;
+    # x32 tests use unstable -Z panic_abort_tests.
+    x86_64-unknown-linux-gnux32) test_only_on_nightly=1 ;;
     # We have architecture-specific code for these, but OS-specific code are
     # also tested by other targets or have no OS-specific code.
     x86_64-apple-darwin | x86_64-pc-windows-gnu | i586-unknown-linux-gnu | i686-pc-windows-msvc | aarch64-apple-ios-macabi | aarch64-pc-windows-msvc | aarch64-pc-windows-gnullvm) test_only_on_nightly=1 ;;
@@ -355,6 +358,9 @@ for target in "${targets[@]}"; do
     esac
     flags=''
     case "${target}" in
+      x86_64-unknown-linux-gnux32)
+        flags="-C panic=abort -Z panic_abort_tests"
+        ;;
       arm64ec* | s390x*)
         case "${toolchain}" in
           1.8[4-6]) toolchain='' ;; # Handled in min stable toolchain

@@ -47,7 +47,6 @@ cmpld
 cmpw
 cmpxchg
 copyback
-cpio
 cpsid
 CPSR
 cpuid
@@ -62,7 +61,6 @@ cxchg
 cxchgweak
 devkitc
 devkitm
-devtmpfs
 dlsym
 ecall
 Espressif
@@ -115,7 +113,6 @@ libslirp
 libstd
 libsys
 libtcl
-libx
 linkall
 lldp
 llwp
@@ -139,7 +136,6 @@ mgba
 midr
 minu
 miscompiles
-mknod
 mmfr
 movlps
 movq
@@ -154,7 +150,6 @@ mvfr
 mysim
 negs
 netdev
-newc
 newtype
 nngrk
 nostartfiles
@@ -166,7 +161,6 @@ outputdir
 phdr
 picolibc
 popsection
-poweroff
 prctl
 prefetcher
 PRIMASK
@@ -177,7 +171,6 @@ purecap
 pushsection
 quadword
 rcpc
-rdinit
 RDONLY
 revidr
 rootcerts
@@ -228,7 +221,6 @@ sysctlnode
 systemsim
 tagme
 uart
-udevadm
 umax
 umin
 upstreamed
