@@ -541,11 +541,13 @@ jobs:
             done
             "$@"
           }
-          qemu_version=11.1.4-patched.0
-          retry curl --proto '=https' --tlsv1.2 -fsSL --retry 10 "https://github.com/taiki-e/qemu/releases/download/v${qemu_version}/qemu-system-x86_64-linux.tar.zst" \
-            | tar xf - --zstd
+          qemu_version=11.2.0-patched.1
+          retry curl --proto '=https' --tlsv1.2 -fsSL --retry 10 -o qemu-system.tar.zst \
+            "https://github.com/taiki-e/qemu/releases/download/v${qemu_version}/qemu-system-x86_64-linux.tar.zst"
+          sha256sum -c - >/dev/null <<<'ce97c7d9e7dc693ed8ab2427c113e8998ba7dc143ed19b89e66b9a378a5574d4 *qemu-system.tar.zst'
+          zstd -dc qemu-system.tar.zst | tar xf -
           sudo cp -r -- qemu/. /usr/local/
-          rm -rf -- ./qemu
+          rm -rf -- ./qemu ./qemu-system.tar.zst
           retry curl --proto '=https' --tlsv1.2 -fsSL --retry 10 -O https://github.com/taiki-e/illumos-gate/releases/download/braich-151055/u-boot.bin
           retry curl --proto '=https' --tlsv1.2 -fsSL --retry 10 -O https://github.com/taiki-e/illumos-gate/releases/download/braich-151055/braich-151055.raw.xz
           xz -d braich-151055.raw.xz
@@ -1004,11 +1006,13 @@ jobs:
             retry sudo apt-get -o Acquire::Retries=10 -qq update
             retry sudo apt-get -o Acquire::Retries=10 -o Dpkg::Use-Pty=0 install -y --no-install-recommends "${apt_packages[@]}"
           fi
-          qemu_version=11.1.4-patched.0
-          retry curl --proto '=https' --tlsv1.2 -fsSL --retry 10 "https://github.com/taiki-e/qemu/releases/download/v${qemu_version}/qemu-system-x86_64-linux.tar.zst" \
-            | tar xf - --zstd
+          qemu_version=11.2.0-patched.1
+          retry curl --proto '=https' --tlsv1.2 -fsSL --retry 10 -o qemu-system.tar.zst \
+            "https://github.com/taiki-e/qemu/releases/download/v${qemu_version}/qemu-system-x86_64-linux.tar.zst"
+          sha256sum -c - >/dev/null <<<'ce97c7d9e7dc693ed8ab2427c113e8998ba7dc143ed19b89e66b9a378a5574d4 *qemu-system.tar.zst'
+          zstd -dc qemu-system.tar.zst | tar xf -
           sudo cp -r -- qemu/. /usr/local/
-          rm -rf -- ./qemu
+          rm -rf -- ./qemu ./qemu-system.tar.zst
           if [[ "${RUST}" == "nightly"* ]]; then
             mkdir -p -- "${HOME}"/msp430-gcc "${HOME}"/aarch64-l4re-gcc
             # https://www.ti.com/tool/MSP430-GCC-OPENSOURCE

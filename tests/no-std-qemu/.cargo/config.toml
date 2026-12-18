@@ -2,7 +2,9 @@
 
 # Cortex-M
 [target.thumbv6m-none-eabi]
-runner = "qemu-system-arm -M lm3s6965evb -cpu cortex-m0 -display none -semihosting -kernel"
+# QEMU 11.2 rejects 64 external interrupts of lm3s6965evb on Cortex-M0.
+# Use 64 KiB RAM to match semihosting-no-std-test-rt.
+runner = "qemu-system-arm -M microbit -cpu cortex-m0 -global nrf51-soc.sram-size=65536 -display none -semihosting -kernel"
 [target.thumbv7m-none-eabi]
 runner = "qemu-system-arm -M lm3s6965evb -cpu cortex-m3 -display none -semihosting -kernel"
 [target.thumbv7em-none-eabi]

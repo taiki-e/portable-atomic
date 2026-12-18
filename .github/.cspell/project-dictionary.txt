@@ -133,6 +133,7 @@ memw
 mfcr
 mfence
 mgba
+microbit
 midr
 minu
 miscompiles
