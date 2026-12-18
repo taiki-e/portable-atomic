@@ -72,6 +72,8 @@ On ESP32-S3, this crate treats `0x3C00_0000..0x3C00_4000` as PSRAM even when ESP
 
 To use these operations in PSRAM, enable [`critical-section`](#optional-features-critical-section) and provide a critical-section implementation. On single-core systems that meet its safety requirements, [`unsafe-assume-single-core`](#optional-features-unsafe-assume-single-core) can be used instead. With `critical-section`, `is_lock_free` and `is_always_lock_free` return `false` for these types regardless of the address.
 
+If you use a custom target JSON file, pass `-C target-cpu=esp32` or `-C target-cpu=esp32s3` in rustflags for the corresponding chip. Without this flag, a custom target that exposes atomic CAS may use native CAS on PSRAM because rustc does not expose the `target-cpu` value to the code.
+
 ## <a name="optional-features"></a><a name="optional-cfg"></a>Optional features/cfgs
 
 portable-atomic provides features and cfgs to allow enabling specific APIs and customizing its behavior.
