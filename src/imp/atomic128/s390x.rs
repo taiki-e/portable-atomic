@@ -133,11 +133,18 @@ unsafe fn atomic_store(dst: *mut u128, val: u128, order: Ordering) {
     // SAFETY: the caller must uphold the safety contract.
     unsafe {
         macro_rules! atomic_store {
-            ($acquire:expr) => {
+            ($acquire:expr) => {{
+                // If dst == val.pair.hi, LLVM can assign r0 to dst. On old rustc, use inout to prevent this.
+                #[cfg(not(portable_atomic_no_reg_addr))]
+                atomic_store!($acquire, in(reg_addr) ptr_reg!(dst));
+                #[cfg(portable_atomic_no_reg_addr)]
+                atomic_store!($acquire, inout(reg) ptr_reg!(dst) => _);
+            }};
+            ($acquire:expr, $($dst:tt)+) => {
                 __asm!(
                     "stpq %r0, 0({dst})", // atomic { *dst = r0:r1 }
                     $acquire,             // fence
-                    dst = in(reg) ptr_reg!(dst),
+                    dst = $($dst)+,
                     // Quadword atomic instructions work with even/odd pair of specified register and subsequent register.
                     in("r0") val.pair.hi,
                     in("r1") val.pair.lo,
