@@ -170,7 +170,7 @@ mod atomic_32_macros {
         target_has_atomic = "64",
         all(
             not(any(target_pointer_width = "16", target_pointer_width = "32")),
-            any(not(target_arch = "bpf"), feature = "critical-section"),
+            any(not(portable_atomic_no_atomic_64), feature = "critical-section"),
         ),
         all(
             target_arch = "riscv32",
@@ -237,7 +237,7 @@ mod atomic_64_macros {
         target_has_atomic = "64",
         all(
             not(any(target_pointer_width = "16", target_pointer_width = "32")),
-            any(not(target_arch = "bpf"), feature = "critical-section"),
+            any(not(portable_atomic_no_atomic_64), feature = "critical-section"),
         ),
         all(
             target_arch = "riscv32",
@@ -621,7 +621,10 @@ macro_rules! cfg_core_atomic {
         #[cfg(not(any(
             target_arch = "avr",
             target_arch = "msp430",
-            portable_atomic_no_atomic_load_store,
+            all(
+                portable_atomic_no_atomic_load_store,
+                not(all(target_arch = "bpf", not(portable_atomic_no_atomic_64))),
+            ),
         )))]
         #[cfg_attr(
             portable_atomic_no_cfg_target_has_atomic,

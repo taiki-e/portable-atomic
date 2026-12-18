@@ -280,6 +280,11 @@ cfg_sel!({
             AtomicUsize,
         };
     }
+    // Older BPF targets only support 64-bit and pointer-sized loads/stores.
+    #[cfg(all(target_arch = "bpf", not(portable_atomic_no_atomic_64)))]
+    {
+        pub(crate) use self::core_atomic::{AtomicIsize, AtomicPtr, AtomicUsize};
+    }
     #[cfg(else)]
     {
         // no atomic
@@ -425,6 +430,11 @@ cfg_sel!({
     #[cfg(target_arch = "riscv64")]
     {
         pub(crate) use self::riscv::{AtomicI64, AtomicU64};
+    }
+    // Older BPF targets only support 64-bit and pointer-sized loads/stores.
+    #[cfg(all(target_arch = "bpf", not(portable_atomic_no_atomic_64)))]
+    {
+        pub(crate) use self::core_atomic::{AtomicI64, AtomicU64};
     }
     #[cfg(else)]
     {

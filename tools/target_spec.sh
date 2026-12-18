@@ -166,10 +166,8 @@ no_atomic_64=()
 # `"max-atomic-width" == 0` means that atomic is not supported at all.
 # We always provide lock-free atomic load/store by default for avr, msp430, and riscv
 # regardless of the contents of NO_ATOMIC.
-# We always provide lock-free atomic load/store by default for avr, msp430, and riscv regardless
-# of the contents of NO_ATOMIC. bpf has crazy per-cpu-atomic-widths currently always means
-# max-atomic-width == 0.
-no_atomic=$(jq -r '. | to_entries[] | select(((.value."max-atomic-width" == 0) or (.value."min-atomic-width" and .value."min-atomic-width" != 8) or .value.arch == "bpf") and .value.arch != "msp430") | .key' <<<"${specs}")
+# BPF has per-CPU atomic widths and is handled in build.rs.
+no_atomic=$(jq -r '. | to_entries[] | select(((.value."max-atomic-width" == 0) or (.value."min-atomic-width" and .value."min-atomic-width" != 8)) and .value.arch != "msp430" and .value.arch != "bpf") | .key' <<<"${specs}")
 
 # old rustc doesn't support all-target-specs-json
 for target in $(rustc +nightly-2022-02-10 --print target-list); do

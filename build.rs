@@ -289,8 +289,18 @@ fn main() {
             }
         }
     }
-    // We don't need to use convert_custom_linux_target here because all linux targets have atomics.
-    if generated::NO_ATOMIC.contains(&target) {
+    if target_arch == "bpf" {
+        // BPF used to support only 64-bit and pointer-sized atomic loads/stores.
+        // Newer rustc supports 8 to 64 bits on v4 and none on earlier CPUs.
+        let widths = env::var("CARGO_CFG_TARGET_HAS_ATOMIC_LOAD_STORE").unwrap_or_default();
+        if !widths.split(',').any(|width| width == "8") {
+            println!("cargo:rustc-cfg=portable_atomic_no_atomic_load_store");
+        }
+        if !widths.split(',').any(|width| width == "64") {
+            println!("cargo:rustc-cfg=portable_atomic_no_atomic_64");
+        }
+    } else if generated::NO_ATOMIC.contains(&target) {
+        // We don't need to use convert_custom_linux_target here because all linux targets have atomics.
         println!("cargo:rustc-cfg=portable_atomic_no_atomic_load_store");
     }
 
