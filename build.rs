@@ -589,13 +589,16 @@ fn main() {
                 // target_feature "zaamo"/"zabha" is available as unstable on rustc side
                 // since nightly-2024-10-02 (https://github.com/rust-lang/rust/pull/130877),
                 // and stabilized in Rust 1.94 (https://github.com/rust-lang/rust/pull/145948).
-                let check_za = !version.probe(83, 2024, 10, 1)
-                    || needs_target_feature_fallback(&version, Some(94));
+                let has_za = version.probe(83, 2024, 10, 1);
+                let check_za = !has_za || needs_target_feature_fallback(&version, Some(94));
+                // On older rustc, A doesn't imply Zaamo (see https://github.com/rust-lang/rust/pull/130877).
+                let a_implies_zaamo = version.llvm >= 20 || (version.llvm == 19 && has_za);
                 // available since LLVM 19 https://github.com/llvm/llvm-project/commit/89f87c387627150d342722b79c78cea2311cddf7 / https://github.com/llvm/llvm-project/commit/6b7444964a8d028989beee554a1f5c61d16a1cac
                 let check_zabha = check_za && version.llvm >= 19;
                 let mut zacas = false;
                 let mut zabha = false;
                 let mut zaamo = false;
+                let mut a = false;
                 // TODO: Handles cases where a specific target cpu
                 // implicitly enables target feature.
                 for &(enabled, name) in &rustflags.target_feature {
@@ -629,9 +632,10 @@ fn main() {
                         }
                         b"zaamo" => {
                             zaamo = enabled;
-                            rev_dep!(zacas, zabha);
+                            rev_dep!(a, zacas, zabha);
                         }
                         _ if !check_za => {}
+                        b"a" if !a_implies_zaamo => a = enabled,
                         b"a" | b"rva23u64" => dep!(zaamo),
                         b"zabha" if check_zabha => {
                             zabha = enabled;
@@ -653,7 +657,7 @@ fn main() {
                         emit_target_feature_fallback("zabha", zabha);
                     }
                     // amo*.{w,d}
-                    emit_target_feature_fallback("zaamo", zaamo);
+                    emit_target_feature_fallback("zaamo", a || zaamo);
                 }
             }
         }
