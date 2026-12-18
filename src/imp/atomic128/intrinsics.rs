@@ -45,13 +45,18 @@ mod detect;
 
 #[cfg(not(target_arch = "x86_64"))]
 use core::intrinsics;
+#[cfg(all(
+    not(target_arch = "x86_64"),
+    any(
+        portable_atomic_intrinsics_ordering,
+        all(portable_atomic_intrinsics_load_ordering, not(portable_atomic_sanitize_thread)),
+    ),
+))]
+use core::intrinsics::AtomicOrdering;
 use core::sync::atomic::Ordering::{self, AcqRel, Acquire, Relaxed, Release, SeqCst};
 
-#[cfg(not(target_arch = "x86_64"))]
+#[cfg(not(any(target_arch = "x86_64", portable_atomic_sanitize_thread)))]
 items!({
-    #[cfg(portable_atomic_intrinsics_load_ordering)]
-    use core::intrinsics::AtomicOrdering;
-
     #[cfg(portable_atomic_intrinsics_load_ordering)]
     macro_rules! atomic_load {
         ($ptr:ident, $order:ident) => {{
@@ -105,7 +110,10 @@ items!({
             intrinsics::atomic_store_seqcst($ptr, $val)
         };
     }
+});
 
+#[cfg(not(target_arch = "x86_64"))]
+items!({
     #[cfg(portable_atomic_intrinsics_ordering)]
     macro_rules! atomic_cxchg {
         ($op:ident, $ptr:ident, $old:ident, $new:ident, $success:ident, $failure:ident) => {{
@@ -328,7 +336,10 @@ items!({
     }
 });
 
-#[cfg(target_arch = "x86_64")]
+// ThreadSanitizer protects 128-bit load/store with a private lock, but RMWs can use
+// native instructions without taking that lock.
+// https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/compiler-rt/lib/tsan/rtl/tsan_interface_atomic.cpp#L256-L302
+#[cfg(any(target_arch = "x86_64", portable_atomic_sanitize_thread))]
 #[inline]
 fn strongest_failure_ordering(order: Ordering) -> Ordering {
     match order {
@@ -342,7 +353,7 @@ fn strongest_failure_ordering(order: Ordering) -> Ordering {
 #[inline]
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
 unsafe fn atomic_load(src: *mut u128, order: Ordering) -> u128 {
-    #[cfg(target_arch = "x86_64")]
+    #[cfg(any(target_arch = "x86_64", portable_atomic_sanitize_thread))]
     // SAFETY: the caller must uphold the safety contract.
     unsafe {
         let fail_order = strongest_failure_ordering(order);
@@ -350,7 +361,7 @@ unsafe fn atomic_load(src: *mut u128, order: Ordering) -> u128 {
             Ok(v) | Err(v) => v,
         }
     }
-    #[cfg(not(target_arch = "x86_64"))]
+    #[cfg(not(any(target_arch = "x86_64", portable_atomic_sanitize_thread)))]
     // SAFETY: the caller must uphold the safety contract.
     unsafe {
         match order {
@@ -365,12 +376,12 @@ unsafe fn atomic_load(src: *mut u128, order: Ordering) -> u128 {
 #[inline]
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
 unsafe fn atomic_store(dst: *mut u128, val: u128, order: Ordering) {
-    #[cfg(target_arch = "x86_64")]
+    #[cfg(any(target_arch = "x86_64", portable_atomic_sanitize_thread))]
     // SAFETY: the caller must uphold the safety contract.
     unsafe {
         atomic_swap(dst, val, order);
     }
-    #[cfg(not(target_arch = "x86_64"))]
+    #[cfg(not(any(target_arch = "x86_64", portable_atomic_sanitize_thread)))]
     // SAFETY: the caller must uphold the safety contract.
     unsafe {
         match order {
