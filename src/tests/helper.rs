@@ -2960,14 +2960,8 @@ macro_rules! assert_float_op_eq {
         // - https://github.com/rust-lang/portable-simd/issues/39.
         let a = $a;
         let b = $b;
-        if a.is_nan() && b.is_nan() // don't check sign of NaN: https://github.com/rust-lang/rust/issues/55131
-            || a.is_infinite()
-                && b.is_infinite()
-                && a.is_sign_positive() == b.is_sign_positive()
-                && a.is_sign_negative() == b.is_sign_negative()
-        {
-            // ok
-        } else {
+        // Don't check sign of NaN: https://github.com/rust-lang/rust/issues/55131
+        if !(a.is_nan() && b.is_nan()) {
             assert_eq!(a, b);
         }
     }};
