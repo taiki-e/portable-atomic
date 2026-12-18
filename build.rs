@@ -165,9 +165,12 @@ fn main() {
     if version.nightly {
         // For Miri and ThreadSanitizer. (aarch64, arm64ec, s390x, powerpc64)
         // https://github.com/rust-lang/rust/pull/97423 merged in Rust 1.64 (nightly-2022-06-30).
-        if version.probe(64, 2022, 6, 29) && (target_arch != "powerpc64" || version.llvm >= 15) {
+        if version.probe(64, 2022, 6, 29)
+            && (target_arch != "powerpc64" || version.llvm >= 15)
+            && rustflags.is_allowed_feature("core_intrinsics")
+        {
             println!("cargo:rustc-cfg=portable_atomic_atomic_intrinsics");
-            // Loads and stores take a const ordering since
+            // Loads take a const ordering since
             // https://github.com/rust-lang/rust/pull/141507 merged in Rust 1.89 (nightly-2025-05-31).
             if version.probe(89, 2025, 5, 30) {
                 println!("cargo:rustc-cfg=portable_atomic_intrinsics_load_ordering");
