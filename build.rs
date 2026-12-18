@@ -613,15 +613,21 @@ fn main() {
             // target_feature "zacas" is available as unstable on rustc side
             // since nightly-2025-02-26 (https://github.com/rust-lang/rust/pull/137417),
             // and stabilized in Rust 1.94 (https://github.com/rust-lang/rust/pull/145948).
-            if !version.probe(87, 2025, 2, 25) || needs_target_feature_fallback(&version, Some(94))
-            {
+            let has_zacas = version.probe(87, 2025, 2, 25);
+            if !has_zacas || needs_target_feature_fallback(&version, Some(94)) {
                 // target_feature "zaamo"/"zabha" is available as unstable on rustc side
                 // since nightly-2024-10-02 (https://github.com/rust-lang/rust/pull/130877),
                 // and stabilized in Rust 1.94 (https://github.com/rust-lang/rust/pull/145948).
                 let has_za = version.probe(83, 2024, 10, 1);
                 let check_za = !has_za || needs_target_feature_fallback(&version, Some(94));
-                // On older rustc, A doesn't imply Zaamo (see https://github.com/rust-lang/rust/pull/130877).
-                let a_implies_zaamo = version.llvm >= 20 || (version.llvm == 19 && has_za);
+                // On LLVM 20+, GCC, and rustc (since the respective PRs above), A, Zabha, and Zacas
+                // imply Zaamo. On older rustc, infer Zaamo only from extensions that are still
+                // enabled at the end.
+                // https://github.com/llvm/llvm-project/commit/956361ca080a689a96b6552d28681aaf0ad2f494
+                // https://github.com/gcc-mirror/gcc/commit/7b2b2e3d660edc8ef3a8cfbdfc2b0fd499459601
+                // https://github.com/gcc-mirror/gcc/commit/11c2453a16b725b7fb67778e1ab4636a51a1217d
+                let a_zabha_imply_zaamo = version.llvm >= 20 || (version.llvm == 19 && has_za);
+                let zacas_implies_zaamo = version.llvm >= 20 || (version.llvm == 19 && has_zacas);
                 // available since LLVM 19 https://github.com/llvm/llvm-project/commit/89f87c387627150d342722b79c78cea2311cddf7 / https://github.com/llvm/llvm-project/commit/6b7444964a8d028989beee554a1f5c61d16a1cac
                 let check_zabha = check_za && version.llvm >= 19;
                 let mut zacas = false;
@@ -650,25 +656,24 @@ fn main() {
                     match name {
                         b"zacas" => {
                             zacas = enabled;
-                            // zabha and zacas imply zaamo in GCC, LLVM 20+, and Rust, but do not in LLVM 19.
-                            // However, enabling them without zaamo or a is not allowed in LLVM 19, so we can assume
-                            // zaamo is available when zabha is enabled).
-                            // https://github.com/llvm/llvm-project/commit/956361ca080a689a96b6552d28681aaf0ad2f494
-                            // https://github.com/gcc-mirror/gcc/commit/7b2b2e3d660edc8ef3a8cfbdfc2b0fd499459601
-                            // https://github.com/gcc-mirror/gcc/commit/11c2453a16b725b7fb67778e1ab4636a51a1217d
-                            // https://github.com/rust-lang/rust/pull/130877
-                            dep!(zaamo);
+                            if zacas_implies_zaamo {
+                                dep!(zaamo);
+                            }
                         }
                         b"zaamo" => {
                             zaamo = enabled;
                             rev_dep!(a, zacas, zabha);
                         }
                         _ if !check_za => {}
-                        b"a" if !a_implies_zaamo => a = enabled,
-                        b"a" | b"rva23u64" => dep!(zaamo),
+                        b"a" if !a_zabha_imply_zaamo => a = enabled,
+                        b"a" => dep!(zaamo),
+                        // RVA23U64 was experimental in LLVM 19 and added to rustc in 1.91.
+                        b"rva23u64" if version.llvm >= 20 || version.minor >= 91 => dep!(zaamo),
                         b"zabha" if check_zabha => {
                             zabha = enabled;
-                            dep!(zaamo);
+                            if a_zabha_imply_zaamo {
+                                dep!(zaamo);
+                            }
                         }
                         _ => {}
                     }
@@ -686,7 +691,7 @@ fn main() {
                         emit_target_feature_fallback("zabha", zabha);
                     }
                     // amo*.{w,d}
-                    emit_target_feature_fallback("zaamo", a || zaamo);
+                    emit_target_feature_fallback("zaamo", a || zaamo || zabha || zacas);
                 }
             }
         }
