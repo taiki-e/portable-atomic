@@ -326,6 +326,12 @@ mod atomic_64_macros {
         feature = "critical-section",
         portable_atomic_unsafe_assume_single_core,
         portable_atomic_xtensa_cas,
+        all(
+            target_arch = "riscv64",
+            not(any(miri, portable_atomic_sanitize_thread)),
+            any(not(portable_atomic_no_asm), portable_atomic_unstable_asm),
+            any(target_feature = "zacas", portable_atomic_target_feature = "zacas"),
+        ),
     ))
 )]
 #[cfg_attr(
@@ -337,6 +343,12 @@ mod atomic_64_macros {
         feature = "critical-section",
         portable_atomic_unsafe_assume_single_core,
         portable_atomic_xtensa_cas,
+        all(
+            target_arch = "riscv64",
+            not(any(miri, portable_atomic_sanitize_thread)),
+            any(not(portable_atomic_no_asm), portable_atomic_unstable_asm),
+            any(target_feature = "zacas", portable_atomic_target_feature = "zacas"),
+        ),
     ))
 )]
 #[macro_use]
@@ -417,6 +429,12 @@ mod atomic_128_macros {
         feature = "critical-section",
         portable_atomic_unsafe_assume_single_core,
         portable_atomic_xtensa_cas,
+        all(
+            target_arch = "riscv64",
+            not(any(miri, portable_atomic_sanitize_thread)),
+            any(not(portable_atomic_no_asm), portable_atomic_unstable_asm),
+            any(target_feature = "zacas", portable_atomic_target_feature = "zacas"),
+        ),
     )))
 )]
 #[cfg_attr(
@@ -428,6 +446,12 @@ mod atomic_128_macros {
         feature = "critical-section",
         portable_atomic_unsafe_assume_single_core,
         portable_atomic_xtensa_cas,
+        all(
+            target_arch = "riscv64",
+            not(any(miri, portable_atomic_sanitize_thread)),
+            any(not(portable_atomic_no_asm), portable_atomic_unstable_asm),
+            any(target_feature = "zacas", portable_atomic_target_feature = "zacas"),
+        ),
     )))
 )]
 #[macro_use]

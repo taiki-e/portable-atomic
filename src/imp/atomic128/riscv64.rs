@@ -24,6 +24,13 @@ Refs:
 See tests/asm-test/asm/portable-atomic for generated assembly.
 */
 
+// Without pointer-width CAS, the public API omits some RMWs even with Zacas (see also imp/riscv.rs).
+#![cfg_attr(portable_atomic_no_atomic_cas, allow(dead_code))]
+#![cfg_attr(
+    not(portable_atomic_no_cfg_target_has_atomic),
+    cfg_attr(not(target_has_atomic = "ptr"), allow(dead_code))
+)]
+
 include!("macros.rs");
 
 #[cfg(not(any(target_feature = "zacas", portable_atomic_target_feature = "zacas")))]
