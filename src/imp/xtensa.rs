@@ -38,6 +38,17 @@ See tests/asm-test/asm/portable-atomic for generated assembly.
 
 use core::{cell::UnsafeCell, marker::PhantomData, sync::atomic::Ordering};
 
+// Older ESP-IDF targets expose emulated 64-bit atomics through core. Keep
+// using the standard wrappers, which also report that these are not lock-free.
+#[cfg_attr(portable_atomic_no_cfg_target_has_atomic, cfg(not(portable_atomic_no_atomic_64)))]
+#[cfg_attr(not(portable_atomic_no_cfg_target_has_atomic), cfg(target_has_atomic = "64"))]
+items!({
+    #[allow(dead_code)] // We only use the 64-bit types.
+    #[path = "core_atomic.rs"]
+    mod atomic64;
+    pub(crate) use self::atomic64::{AtomicI64, AtomicU64};
+});
+
 // The external (PSRAM / data bus) address ranges that do not support
 // atomic RMW instructions on these CPUs.
 
