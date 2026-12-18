@@ -183,6 +183,10 @@ fn test_is_lock_free() {
         ),
         all(
             target_arch = "x86_64",
+            not(all(
+                any(miri, portable_atomic_sanitize_thread),
+                portable_atomic_no_cmpxchg16b_intrinsic,
+            )),
             any(target_feature = "cmpxchg16b", portable_atomic_target_feature = "cmpxchg16b"),
         ),
         all(
@@ -237,6 +241,7 @@ fn test_is_lock_free() {
         #[cfg(target_arch = "x86_64")]
         {
             let has_cmpxchg16b = cfg!(all(
+                not(all(portable_atomic_sanitize_thread, portable_atomic_no_cmpxchg16b_intrinsic)),
                 feature = "fallback",
                 not(portable_atomic_no_outline_atomics),
                 not(any(target_env = "sgx", miri)),
