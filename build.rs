@@ -63,7 +63,7 @@ fn main() {
         // Custom cfgs set by build script. Not public API.
         // grep -F 'cargo:rustc-cfg=' build.rs | grep -Ev '^ *//' | sed -E 's/^.*cargo:rustc-cfg=//; s/(=\\)?".*$//' | LC_ALL=C sort -u | tr '\n' ',' | sed -E 's/,$/\n/'
         println!(
-            "cargo:rustc-check-cfg=cfg(portable_atomic_atomic_intrinsics,portable_atomic_disable_fiq,portable_atomic_force_amo,portable_atomic_ll_sc_rmw,portable_atomic_llvm_16_or_later,portable_atomic_llvm_17_or_later,portable_atomic_no_asm,portable_atomic_no_asm_maybe_uninit,portable_atomic_no_asm_syscall,portable_atomic_no_atomic_64,portable_atomic_no_atomic_cas,portable_atomic_no_atomic_load_store,portable_atomic_no_atomic_min_max,portable_atomic_no_cfg_target_has_atomic,portable_atomic_no_cmpxchg16b_intrinsic,portable_atomic_no_cmpxchg16b_target_feature,portable_atomic_no_const_mut_refs,portable_atomic_no_const_raw_ptr_deref,portable_atomic_no_const_transmute,portable_atomic_no_core_unwind_safe,portable_atomic_no_diagnostic_namespace,portable_atomic_no_ffi_safe_i128,portable_atomic_no_outline_atomics,portable_atomic_no_reg_addr,portable_atomic_no_strict_provenance,portable_atomic_no_strict_provenance_atomic_ptr,portable_atomic_no_stronger_failure_ordering,portable_atomic_no_target_abi,portable_atomic_no_track_caller,portable_atomic_no_unsafe_op_in_unsafe_fn,portable_atomic_old_miri,portable_atomic_pre_llvm_16,portable_atomic_pre_llvm_18,portable_atomic_pre_llvm_20,portable_atomic_purecap,portable_atomic_s_mode,portable_atomic_sanitize_thread,portable_atomic_target_cpu,portable_atomic_target_feature,portable_atomic_unsafe_assume_privileged,portable_atomic_unsafe_assume_single_core,portable_atomic_unstable_asm,portable_atomic_unstable_asm_experimental_arch,portable_atomic_unstable_cfg_target_has_atomic,portable_atomic_unstable_isa_attribute,portable_atomic_xtensa_cas)"
+            "cargo:rustc-check-cfg=cfg(portable_atomic_atomic_intrinsics,portable_atomic_disable_fiq,portable_atomic_force_amo,portable_atomic_intrinsics_load_ordering,portable_atomic_intrinsics_ordering,portable_atomic_intrinsics_ptr,portable_atomic_intrinsics_volatile,portable_atomic_ll_sc_rmw,portable_atomic_llvm_16_or_later,portable_atomic_llvm_17_or_later,portable_atomic_no_asm,portable_atomic_no_asm_maybe_uninit,portable_atomic_no_asm_syscall,portable_atomic_no_atomic_64,portable_atomic_no_atomic_cas,portable_atomic_no_atomic_load_store,portable_atomic_no_atomic_min_max,portable_atomic_no_cfg_target_has_atomic,portable_atomic_no_cmpxchg16b_intrinsic,portable_atomic_no_cmpxchg16b_target_feature,portable_atomic_no_const_mut_refs,portable_atomic_no_const_raw_ptr_deref,portable_atomic_no_const_transmute,portable_atomic_no_core_unwind_safe,portable_atomic_no_diagnostic_namespace,portable_atomic_no_ffi_safe_i128,portable_atomic_no_outline_atomics,portable_atomic_no_reg_addr,portable_atomic_no_strict_provenance,portable_atomic_no_strict_provenance_atomic_ptr,portable_atomic_no_stronger_failure_ordering,portable_atomic_no_target_abi,portable_atomic_no_track_caller,portable_atomic_no_unsafe_op_in_unsafe_fn,portable_atomic_old_miri,portable_atomic_pre_llvm_16,portable_atomic_pre_llvm_18,portable_atomic_pre_llvm_20,portable_atomic_purecap,portable_atomic_s_mode,portable_atomic_sanitize_thread,portable_atomic_target_cpu,portable_atomic_target_feature,portable_atomic_unsafe_assume_privileged,portable_atomic_unsafe_assume_single_core,portable_atomic_unstable_asm,portable_atomic_unstable_asm_experimental_arch,portable_atomic_unstable_cfg_target_has_atomic,portable_atomic_unstable_isa_attribute,portable_atomic_xtensa_cas)"
         );
         // TODO: handle multi-line emit_target_feature_fallback
         // grep -F 'emit_target_feature_fallback("' build.rs | grep -Ev '^ *//' | sed -E 's/^.*emit_target_feature_fallback\(//; s/",.*$/"/' | LC_ALL=C sort -u | tr '\n' ',' | sed -E 's/,$/\n/'
@@ -165,12 +165,28 @@ fn main() {
     if version.nightly {
         // For Miri and ThreadSanitizer. (aarch64, arm64ec, s390x, powerpc64)
         // https://github.com/rust-lang/rust/pull/97423 merged in Rust 1.64 (nightly-2022-06-30).
-        // https://github.com/rust-lang/rust/pull/141507 merged in Rust 1.89 (nightly-2025-05-31).
-        if version.probe(64, 2022, 6, 29)
-            && !version.probe(89, 2025, 5, 30)
-            && (target_arch != "powerpc64" || version.llvm >= 15)
-        {
+        if version.probe(64, 2022, 6, 29) && (target_arch != "powerpc64" || version.llvm >= 15) {
             println!("cargo:rustc-cfg=portable_atomic_atomic_intrinsics");
+            // Loads and stores take a const ordering since
+            // https://github.com/rust-lang/rust/pull/141507 merged in Rust 1.89 (nightly-2025-05-31).
+            if version.probe(89, 2025, 5, 30) {
+                println!("cargo:rustc-cfg=portable_atomic_intrinsics_load_ordering");
+            }
+            // Other operations take a const ordering since
+            // https://github.com/rust-lang/rust/pull/141700 merged in Rust 1.89 (nightly-2025-06-09).
+            if version.probe(89, 2025, 6, 8) {
+                println!("cargo:rustc-cfg=portable_atomic_intrinsics_ordering");
+            }
+            // Pointer arithmetic and bitwise operations take a second type parameter since
+            // https://github.com/rust-lang/rust/pull/144192 merged in Rust 1.91 (nightly-2025-08-10).
+            if version.probe(91, 2025, 8, 9) {
+                println!("cargo:rustc-cfg=portable_atomic_intrinsics_ptr");
+            }
+            // Loads and stores take an additional VOLATILE const parameter since
+            // https://github.com/rust-lang/rust/pull/160058 merged in Rust 1.100 (nightly-2026-08-18).
+            if version.probe(100, 2026, 8, 17) {
+                println!("cargo:rustc-cfg=portable_atomic_intrinsics_volatile");
+            }
         }
         // https://github.com/rust-lang/rust/pull/128778 merged in Rust 1.83 (nightly-2024-09-29).
         if !version.probe(83, 2024, 9, 28) {

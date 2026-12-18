@@ -9,7 +9,7 @@ Note: This module is currently only enabled on Miri and ThreadSanitizer which
 do not support inline assembly.
 
 This uses `core::arch::x86_64::cmpxchg16b` on x86_64 and
-`core::intrinsics::atomic_*` on aarch64, powerpc64, and s390x.
+`core::intrinsics::atomic_*` on aarch64, arm64ec, powerpc64, and s390x.
 
 See README.md of this directory for performance comparison with the
 implementation with inline assembly.
@@ -47,6 +47,287 @@ mod detect;
 use core::intrinsics;
 use core::sync::atomic::Ordering::{self, AcqRel, Acquire, Relaxed, Release, SeqCst};
 
+#[cfg(not(target_arch = "x86_64"))]
+items!({
+    #[cfg(portable_atomic_intrinsics_load_ordering)]
+    use core::intrinsics::AtomicOrdering;
+
+    #[cfg(portable_atomic_intrinsics_load_ordering)]
+    macro_rules! atomic_load {
+        ($ptr:ident, $order:ident) => {{
+            #[cfg(portable_atomic_intrinsics_volatile)]
+            {
+                intrinsics::atomic_load::<_, { AtomicOrdering::$order }, /* VOLATILE */ false>($ptr)
+            }
+            #[cfg(not(portable_atomic_intrinsics_volatile))]
+            {
+                intrinsics::atomic_load::<_, { AtomicOrdering::$order }>($ptr)
+            }
+        }};
+    }
+    #[cfg(not(portable_atomic_intrinsics_load_ordering))]
+    macro_rules! atomic_load {
+        ($ptr:ident, Acquire) => {
+            intrinsics::atomic_load_acquire($ptr)
+        };
+        ($ptr:ident, Relaxed) => {
+            intrinsics::atomic_load_relaxed($ptr)
+        };
+        ($ptr:ident, SeqCst) => {
+            intrinsics::atomic_load_seqcst($ptr)
+        };
+    }
+
+    #[cfg(portable_atomic_intrinsics_ordering)]
+    macro_rules! atomic_store {
+        ($ptr:ident, $val:ident, $order:ident) => {{
+            #[cfg(portable_atomic_intrinsics_volatile)]
+            {
+                intrinsics::atomic_store::<_, { AtomicOrdering::$order }, /* VOLATILE */ false>(
+                    $ptr, $val,
+                )
+            }
+            #[cfg(not(portable_atomic_intrinsics_volatile))]
+            {
+                intrinsics::atomic_store::<_, { AtomicOrdering::$order }>($ptr, $val)
+            }
+        }};
+    }
+    #[cfg(not(portable_atomic_intrinsics_ordering))]
+    macro_rules! atomic_store {
+        ($ptr:ident, $val:ident, Release) => {
+            intrinsics::atomic_store_release($ptr, $val)
+        };
+        ($ptr:ident, $val:ident, Relaxed) => {
+            intrinsics::atomic_store_relaxed($ptr, $val)
+        };
+        ($ptr:ident, $val:ident, SeqCst) => {
+            intrinsics::atomic_store_seqcst($ptr, $val)
+        };
+    }
+
+    #[cfg(portable_atomic_intrinsics_ordering)]
+    macro_rules! atomic_cxchg {
+        ($op:ident, $ptr:ident, $old:ident, $new:ident, $success:ident, $failure:ident) => {{
+            macro_rules! cxchg {
+                ($s:ident, $f:ident) => {
+                    intrinsics::$op::<_, { AtomicOrdering::$s }, { AtomicOrdering::$f }>(
+                        $ptr, $old, $new,
+                    )
+                };
+                ($s:ident) => {
+                    match $failure {
+                        Relaxed => cxchg!($s, Relaxed),
+                        Acquire => cxchg!($s, Acquire),
+                        SeqCst => cxchg!($s, SeqCst),
+                        _ => unreachable!(),
+                    }
+                };
+            }
+            match $success {
+                Relaxed => cxchg!(Relaxed),
+                Acquire => cxchg!(Acquire),
+                Release => cxchg!(Release),
+                AcqRel => cxchg!(AcqRel),
+                SeqCst => cxchg!(SeqCst),
+                _ => unreachable!(),
+            }
+        }};
+    }
+    #[cfg(not(portable_atomic_intrinsics_ordering))]
+    macro_rules! atomic_cxchg {
+        (atomic_cxchg, $p:ident, $a:ident, $b:ident, $success:ident, $failure:ident) => {
+            match ($success, $failure) {
+                (Relaxed, Relaxed) => intrinsics::atomic_cxchg_relaxed_relaxed($p, $a, $b),
+                (Relaxed, Acquire) => intrinsics::atomic_cxchg_relaxed_acquire($p, $a, $b),
+                (Relaxed, SeqCst) => intrinsics::atomic_cxchg_relaxed_seqcst($p, $a, $b),
+                (Acquire, Relaxed) => intrinsics::atomic_cxchg_acquire_relaxed($p, $a, $b),
+                (Acquire, Acquire) => intrinsics::atomic_cxchg_acquire_acquire($p, $a, $b),
+                (Acquire, SeqCst) => intrinsics::atomic_cxchg_acquire_seqcst($p, $a, $b),
+                (Release, Relaxed) => intrinsics::atomic_cxchg_release_relaxed($p, $a, $b),
+                (Release, Acquire) => intrinsics::atomic_cxchg_release_acquire($p, $a, $b),
+                (Release, SeqCst) => intrinsics::atomic_cxchg_release_seqcst($p, $a, $b),
+                (AcqRel, Relaxed) => intrinsics::atomic_cxchg_acqrel_relaxed($p, $a, $b),
+                (AcqRel, Acquire) => intrinsics::atomic_cxchg_acqrel_acquire($p, $a, $b),
+                (AcqRel, SeqCst) => intrinsics::atomic_cxchg_acqrel_seqcst($p, $a, $b),
+                (SeqCst, Relaxed) => intrinsics::atomic_cxchg_seqcst_relaxed($p, $a, $b),
+                (SeqCst, Acquire) => intrinsics::atomic_cxchg_seqcst_acquire($p, $a, $b),
+                (SeqCst, SeqCst) => intrinsics::atomic_cxchg_seqcst_seqcst($p, $a, $b),
+                _ => unreachable!(),
+            }
+        };
+        (atomic_cxchgweak, $p:ident, $a:ident, $b:ident, $success:ident, $failure:ident) => {
+            match ($success, $failure) {
+                (Relaxed, Relaxed) => intrinsics::atomic_cxchgweak_relaxed_relaxed($p, $a, $b),
+                (Relaxed, Acquire) => intrinsics::atomic_cxchgweak_relaxed_acquire($p, $a, $b),
+                (Relaxed, SeqCst) => intrinsics::atomic_cxchgweak_relaxed_seqcst($p, $a, $b),
+                (Acquire, Relaxed) => intrinsics::atomic_cxchgweak_acquire_relaxed($p, $a, $b),
+                (Acquire, Acquire) => intrinsics::atomic_cxchgweak_acquire_acquire($p, $a, $b),
+                (Acquire, SeqCst) => intrinsics::atomic_cxchgweak_acquire_seqcst($p, $a, $b),
+                (Release, Relaxed) => intrinsics::atomic_cxchgweak_release_relaxed($p, $a, $b),
+                (Release, Acquire) => intrinsics::atomic_cxchgweak_release_acquire($p, $a, $b),
+                (Release, SeqCst) => intrinsics::atomic_cxchgweak_release_seqcst($p, $a, $b),
+                (AcqRel, Relaxed) => intrinsics::atomic_cxchgweak_acqrel_relaxed($p, $a, $b),
+                (AcqRel, Acquire) => intrinsics::atomic_cxchgweak_acqrel_acquire($p, $a, $b),
+                (AcqRel, SeqCst) => intrinsics::atomic_cxchgweak_acqrel_seqcst($p, $a, $b),
+                (SeqCst, Relaxed) => intrinsics::atomic_cxchgweak_seqcst_relaxed($p, $a, $b),
+                (SeqCst, Acquire) => intrinsics::atomic_cxchgweak_seqcst_acquire($p, $a, $b),
+                (SeqCst, SeqCst) => intrinsics::atomic_cxchgweak_seqcst_seqcst($p, $a, $b),
+                _ => unreachable!(),
+            }
+        };
+    }
+});
+
+#[cfg(not(any(target_arch = "x86_64", all(target_arch = "s390x", portable_atomic_pre_llvm_18))))]
+items!({
+    #[cfg(portable_atomic_intrinsics_ordering)]
+    macro_rules! atomic_rmw {
+        ($op:ident, $ptr:expr, $val:expr, $order:ident $(, $extra:ty)?) => {{
+            macro_rules! rmw {
+                ($ord:ident) => {
+                    intrinsics::$op::<_, $($extra,)? { AtomicOrdering::$ord }>($ptr, $val)
+                };
+            }
+            match $order {
+                Relaxed => rmw!(Relaxed),
+                Acquire => rmw!(Acquire),
+                Release => rmw!(Release),
+                AcqRel => rmw!(AcqRel),
+                SeqCst => rmw!(SeqCst),
+                _ => unreachable!(),
+            }
+        }};
+    }
+
+    #[cfg(not(portable_atomic_intrinsics_ordering))]
+    macro_rules! atomic_rmw {
+        (atomic_xchg, $ptr:expr, $val:expr, $order:ident) => {
+            match $order {
+                Acquire => intrinsics::atomic_xchg_acquire($ptr, $val),
+                Release => intrinsics::atomic_xchg_release($ptr, $val),
+                AcqRel => intrinsics::atomic_xchg_acqrel($ptr, $val),
+                Relaxed => intrinsics::atomic_xchg_relaxed($ptr, $val),
+                SeqCst => intrinsics::atomic_xchg_seqcst($ptr, $val),
+                _ => unreachable!(),
+            }
+        };
+        (atomic_xadd, $ptr:expr, $val:expr, $order:ident) => {
+            match $order {
+                Acquire => intrinsics::atomic_xadd_acquire($ptr, $val),
+                Release => intrinsics::atomic_xadd_release($ptr, $val),
+                AcqRel => intrinsics::atomic_xadd_acqrel($ptr, $val),
+                Relaxed => intrinsics::atomic_xadd_relaxed($ptr, $val),
+                SeqCst => intrinsics::atomic_xadd_seqcst($ptr, $val),
+                _ => unreachable!(),
+            }
+        };
+        (atomic_xsub, $ptr:expr, $val:expr, $order:ident) => {
+            match $order {
+                Acquire => intrinsics::atomic_xsub_acquire($ptr, $val),
+                Release => intrinsics::atomic_xsub_release($ptr, $val),
+                AcqRel => intrinsics::atomic_xsub_acqrel($ptr, $val),
+                Relaxed => intrinsics::atomic_xsub_relaxed($ptr, $val),
+                SeqCst => intrinsics::atomic_xsub_seqcst($ptr, $val),
+                _ => unreachable!(),
+            }
+        };
+        (atomic_and, $ptr:expr, $val:expr, $order:ident) => {
+            match $order {
+                Acquire => intrinsics::atomic_and_acquire($ptr, $val),
+                Release => intrinsics::atomic_and_release($ptr, $val),
+                AcqRel => intrinsics::atomic_and_acqrel($ptr, $val),
+                Relaxed => intrinsics::atomic_and_relaxed($ptr, $val),
+                SeqCst => intrinsics::atomic_and_seqcst($ptr, $val),
+                _ => unreachable!(),
+            }
+        };
+        (atomic_nand, $ptr:expr, $val:expr, $order:ident) => {
+            match $order {
+                Acquire => intrinsics::atomic_nand_acquire($ptr, $val),
+                Release => intrinsics::atomic_nand_release($ptr, $val),
+                AcqRel => intrinsics::atomic_nand_acqrel($ptr, $val),
+                Relaxed => intrinsics::atomic_nand_relaxed($ptr, $val),
+                SeqCst => intrinsics::atomic_nand_seqcst($ptr, $val),
+                _ => unreachable!(),
+            }
+        };
+        (atomic_or, $ptr:expr, $val:expr, $order:ident) => {
+            match $order {
+                Acquire => intrinsics::atomic_or_acquire($ptr, $val),
+                Release => intrinsics::atomic_or_release($ptr, $val),
+                AcqRel => intrinsics::atomic_or_acqrel($ptr, $val),
+                Relaxed => intrinsics::atomic_or_relaxed($ptr, $val),
+                SeqCst => intrinsics::atomic_or_seqcst($ptr, $val),
+                _ => unreachable!(),
+            }
+        };
+        (atomic_xor, $ptr:expr, $val:expr, $order:ident) => {
+            match $order {
+                Acquire => intrinsics::atomic_xor_acquire($ptr, $val),
+                Release => intrinsics::atomic_xor_release($ptr, $val),
+                AcqRel => intrinsics::atomic_xor_acqrel($ptr, $val),
+                Relaxed => intrinsics::atomic_xor_relaxed($ptr, $val),
+                SeqCst => intrinsics::atomic_xor_seqcst($ptr, $val),
+                _ => unreachable!(),
+            }
+        };
+        (atomic_max, $ptr:expr, $val:expr, $order:ident) => {
+            match $order {
+                Acquire => intrinsics::atomic_max_acquire($ptr, $val),
+                Release => intrinsics::atomic_max_release($ptr, $val),
+                AcqRel => intrinsics::atomic_max_acqrel($ptr, $val),
+                Relaxed => intrinsics::atomic_max_relaxed($ptr, $val),
+                SeqCst => intrinsics::atomic_max_seqcst($ptr, $val),
+                _ => unreachable!(),
+            }
+        };
+        (atomic_min, $ptr:expr, $val:expr, $order:ident) => {
+            match $order {
+                Acquire => intrinsics::atomic_min_acquire($ptr, $val),
+                Release => intrinsics::atomic_min_release($ptr, $val),
+                AcqRel => intrinsics::atomic_min_acqrel($ptr, $val),
+                Relaxed => intrinsics::atomic_min_relaxed($ptr, $val),
+                SeqCst => intrinsics::atomic_min_seqcst($ptr, $val),
+                _ => unreachable!(),
+            }
+        };
+        (atomic_umax, $ptr:expr, $val:expr, $order:ident) => {
+            match $order {
+                Acquire => intrinsics::atomic_umax_acquire($ptr, $val),
+                Release => intrinsics::atomic_umax_release($ptr, $val),
+                AcqRel => intrinsics::atomic_umax_acqrel($ptr, $val),
+                Relaxed => intrinsics::atomic_umax_relaxed($ptr, $val),
+                SeqCst => intrinsics::atomic_umax_seqcst($ptr, $val),
+                _ => unreachable!(),
+            }
+        };
+        (atomic_umin, $ptr:expr, $val:expr, $order:ident) => {
+            match $order {
+                Acquire => intrinsics::atomic_umin_acquire($ptr, $val),
+                Release => intrinsics::atomic_umin_release($ptr, $val),
+                AcqRel => intrinsics::atomic_umin_acqrel($ptr, $val),
+                Relaxed => intrinsics::atomic_umin_relaxed($ptr, $val),
+                SeqCst => intrinsics::atomic_umin_seqcst($ptr, $val),
+                _ => unreachable!(),
+            }
+        };
+    }
+
+    macro_rules! atomic_rmw_ptr {
+        ($op:ident, $ptr:ident, $val:ident, $order:ident) => {{
+            #[cfg(portable_atomic_intrinsics_ptr)]
+            {
+                atomic_rmw!($op, $ptr, $val, $order, _)
+            }
+            #[cfg(not(portable_atomic_intrinsics_ptr))]
+            {
+                atomic_rmw!($op, $ptr, $val, $order)
+            }
+        }};
+    }
+});
+
 #[cfg(target_arch = "x86_64")]
 #[inline]
 fn strongest_failure_ordering(order: Ordering) -> Ordering {
@@ -73,9 +354,9 @@ unsafe fn atomic_load(src: *mut u128, order: Ordering) -> u128 {
     // SAFETY: the caller must uphold the safety contract.
     unsafe {
         match order {
-            Acquire => intrinsics::atomic_load_acquire(src),
-            Relaxed => intrinsics::atomic_load_relaxed(src),
-            SeqCst => intrinsics::atomic_load_seqcst(src),
+            Acquire => atomic_load!(src, Acquire),
+            Relaxed => atomic_load!(src, Relaxed),
+            SeqCst => atomic_load!(src, SeqCst),
             _ => unreachable!(),
         }
     }
@@ -93,9 +374,9 @@ unsafe fn atomic_store(dst: *mut u128, val: u128, order: Ordering) {
     // SAFETY: the caller must uphold the safety contract.
     unsafe {
         match order {
-            Release => intrinsics::atomic_store_release(dst, val),
-            Relaxed => intrinsics::atomic_store_relaxed(dst, val),
-            SeqCst => intrinsics::atomic_store_seqcst(dst, val),
+            Release => atomic_store!(dst, val, Release),
+            Relaxed => atomic_store!(dst, val, Relaxed),
+            SeqCst => atomic_store!(dst, val, SeqCst),
             _ => unreachable!(),
         }
     }
@@ -159,26 +440,7 @@ unsafe fn atomic_compare_exchange(
     };
     #[cfg(not(target_arch = "x86_64"))]
     // SAFETY: the caller must uphold the safety contract.
-    let (val, ok) = unsafe {
-        match (success, failure) {
-            (Relaxed, Relaxed) => intrinsics::atomic_cxchg_relaxed_relaxed(dst, old, new),
-            (Relaxed, Acquire) => intrinsics::atomic_cxchg_relaxed_acquire(dst, old, new),
-            (Relaxed, SeqCst) => intrinsics::atomic_cxchg_relaxed_seqcst(dst, old, new),
-            (Acquire, Relaxed) => intrinsics::atomic_cxchg_acquire_relaxed(dst, old, new),
-            (Acquire, Acquire) => intrinsics::atomic_cxchg_acquire_acquire(dst, old, new),
-            (Acquire, SeqCst) => intrinsics::atomic_cxchg_acquire_seqcst(dst, old, new),
-            (Release, Relaxed) => intrinsics::atomic_cxchg_release_relaxed(dst, old, new),
-            (Release, Acquire) => intrinsics::atomic_cxchg_release_acquire(dst, old, new),
-            (Release, SeqCst) => intrinsics::atomic_cxchg_release_seqcst(dst, old, new),
-            (AcqRel, Relaxed) => intrinsics::atomic_cxchg_acqrel_relaxed(dst, old, new),
-            (AcqRel, Acquire) => intrinsics::atomic_cxchg_acqrel_acquire(dst, old, new),
-            (AcqRel, SeqCst) => intrinsics::atomic_cxchg_acqrel_seqcst(dst, old, new),
-            (SeqCst, Relaxed) => intrinsics::atomic_cxchg_seqcst_relaxed(dst, old, new),
-            (SeqCst, Acquire) => intrinsics::atomic_cxchg_seqcst_acquire(dst, old, new),
-            (SeqCst, SeqCst) => intrinsics::atomic_cxchg_seqcst_seqcst(dst, old, new),
-            _ => unreachable!(),
-        }
-    };
+    let (val, ok) = unsafe { atomic_cxchg!(atomic_cxchg, dst, old, new, success, failure) };
     if ok { Ok(val) } else { Err(val) }
 }
 
@@ -195,26 +457,7 @@ unsafe fn atomic_compare_exchange_weak(
     failure: Ordering,
 ) -> Result<u128, u128> {
     // SAFETY: the caller must uphold the safety contract.
-    let (val, ok) = unsafe {
-        match (success, failure) {
-            (Relaxed, Relaxed) => intrinsics::atomic_cxchgweak_relaxed_relaxed(dst, old, new),
-            (Relaxed, Acquire) => intrinsics::atomic_cxchgweak_relaxed_acquire(dst, old, new),
-            (Relaxed, SeqCst) => intrinsics::atomic_cxchgweak_relaxed_seqcst(dst, old, new),
-            (Acquire, Relaxed) => intrinsics::atomic_cxchgweak_acquire_relaxed(dst, old, new),
-            (Acquire, Acquire) => intrinsics::atomic_cxchgweak_acquire_acquire(dst, old, new),
-            (Acquire, SeqCst) => intrinsics::atomic_cxchgweak_acquire_seqcst(dst, old, new),
-            (Release, Relaxed) => intrinsics::atomic_cxchgweak_release_relaxed(dst, old, new),
-            (Release, Acquire) => intrinsics::atomic_cxchgweak_release_acquire(dst, old, new),
-            (Release, SeqCst) => intrinsics::atomic_cxchgweak_release_seqcst(dst, old, new),
-            (AcqRel, Relaxed) => intrinsics::atomic_cxchgweak_acqrel_relaxed(dst, old, new),
-            (AcqRel, Acquire) => intrinsics::atomic_cxchgweak_acqrel_acquire(dst, old, new),
-            (AcqRel, SeqCst) => intrinsics::atomic_cxchgweak_acqrel_seqcst(dst, old, new),
-            (SeqCst, Relaxed) => intrinsics::atomic_cxchgweak_seqcst_relaxed(dst, old, new),
-            (SeqCst, Acquire) => intrinsics::atomic_cxchgweak_seqcst_acquire(dst, old, new),
-            (SeqCst, SeqCst) => intrinsics::atomic_cxchgweak_seqcst_seqcst(dst, old, new),
-            _ => unreachable!(),
-        }
-    };
+    let (val, ok) = unsafe { atomic_cxchg!(atomic_cxchgweak, dst, old, new, success, failure) };
     if ok { Ok(val) } else { Err(val) }
 }
 
@@ -256,16 +499,7 @@ unsafe fn atomic_swap(dst: *mut u128, val: u128, order: Ordering) -> u128 {
     #[cfg(all(not(portable_atomic_llvm_17_or_later), not(miri)))]
     let order = crate::utils::upgrade_rmw_ordering_for_pre_17_llvm(order);
     // SAFETY: the caller must uphold the safety contract.
-    unsafe {
-        match order {
-            Acquire => intrinsics::atomic_xchg_acquire(dst, val),
-            Release => intrinsics::atomic_xchg_release(dst, val),
-            AcqRel => intrinsics::atomic_xchg_acqrel(dst, val),
-            Relaxed => intrinsics::atomic_xchg_relaxed(dst, val),
-            SeqCst => intrinsics::atomic_xchg_seqcst(dst, val),
-            _ => unreachable!(),
-        }
-    }
+    unsafe { atomic_rmw!(atomic_xchg, dst, val, order) }
 }
 
 #[cfg(not(any(target_arch = "x86_64", all(target_arch = "s390x", portable_atomic_pre_llvm_18))))]
@@ -273,16 +507,7 @@ unsafe fn atomic_swap(dst: *mut u128, val: u128, order: Ordering) -> u128 {
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
 unsafe fn atomic_add(dst: *mut u128, val: u128, order: Ordering) -> u128 {
     // SAFETY: the caller must uphold the safety contract.
-    unsafe {
-        match order {
-            Acquire => intrinsics::atomic_xadd_acquire(dst, val),
-            Release => intrinsics::atomic_xadd_release(dst, val),
-            AcqRel => intrinsics::atomic_xadd_acqrel(dst, val),
-            Relaxed => intrinsics::atomic_xadd_relaxed(dst, val),
-            SeqCst => intrinsics::atomic_xadd_seqcst(dst, val),
-            _ => unreachable!(),
-        }
-    }
+    unsafe { atomic_rmw_ptr!(atomic_xadd, dst, val, order) }
 }
 
 #[cfg(not(any(target_arch = "x86_64", all(target_arch = "s390x", portable_atomic_pre_llvm_18))))]
@@ -290,16 +515,7 @@ unsafe fn atomic_add(dst: *mut u128, val: u128, order: Ordering) -> u128 {
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
 unsafe fn atomic_sub(dst: *mut u128, val: u128, order: Ordering) -> u128 {
     // SAFETY: the caller must uphold the safety contract.
-    unsafe {
-        match order {
-            Acquire => intrinsics::atomic_xsub_acquire(dst, val),
-            Release => intrinsics::atomic_xsub_release(dst, val),
-            AcqRel => intrinsics::atomic_xsub_acqrel(dst, val),
-            Relaxed => intrinsics::atomic_xsub_relaxed(dst, val),
-            SeqCst => intrinsics::atomic_xsub_seqcst(dst, val),
-            _ => unreachable!(),
-        }
-    }
+    unsafe { atomic_rmw_ptr!(atomic_xsub, dst, val, order) }
 }
 
 #[cfg(not(any(target_arch = "x86_64", all(target_arch = "s390x", portable_atomic_pre_llvm_18))))]
@@ -311,16 +527,7 @@ unsafe fn atomic_and(dst: *mut u128, val: u128, order: Ordering) -> u128 {
     #[cfg(all(not(portable_atomic_llvm_17_or_later), not(miri)))]
     let order = crate::utils::upgrade_rmw_ordering_for_pre_17_llvm(order);
     // SAFETY: the caller must uphold the safety contract.
-    unsafe {
-        match order {
-            Acquire => intrinsics::atomic_and_acquire(dst, val),
-            Release => intrinsics::atomic_and_release(dst, val),
-            AcqRel => intrinsics::atomic_and_acqrel(dst, val),
-            Relaxed => intrinsics::atomic_and_relaxed(dst, val),
-            SeqCst => intrinsics::atomic_and_seqcst(dst, val),
-            _ => unreachable!(),
-        }
-    }
+    unsafe { atomic_rmw_ptr!(atomic_and, dst, val, order) }
 }
 
 #[cfg(not(any(target_arch = "x86_64", all(target_arch = "s390x", portable_atomic_pre_llvm_18))))]
@@ -328,16 +535,7 @@ unsafe fn atomic_and(dst: *mut u128, val: u128, order: Ordering) -> u128 {
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
 unsafe fn atomic_nand(dst: *mut u128, val: u128, order: Ordering) -> u128 {
     // SAFETY: the caller must uphold the safety contract.
-    unsafe {
-        match order {
-            Acquire => intrinsics::atomic_nand_acquire(dst, val),
-            Release => intrinsics::atomic_nand_release(dst, val),
-            AcqRel => intrinsics::atomic_nand_acqrel(dst, val),
-            Relaxed => intrinsics::atomic_nand_relaxed(dst, val),
-            SeqCst => intrinsics::atomic_nand_seqcst(dst, val),
-            _ => unreachable!(),
-        }
-    }
+    unsafe { atomic_rmw_ptr!(atomic_nand, dst, val, order) }
 }
 
 #[cfg(not(any(target_arch = "x86_64", all(target_arch = "s390x", portable_atomic_pre_llvm_18))))]
@@ -349,16 +547,7 @@ unsafe fn atomic_or(dst: *mut u128, val: u128, order: Ordering) -> u128 {
     #[cfg(all(not(portable_atomic_llvm_17_or_later), not(miri)))]
     let order = crate::utils::upgrade_rmw_ordering_for_pre_17_llvm(order);
     // SAFETY: the caller must uphold the safety contract.
-    unsafe {
-        match order {
-            Acquire => intrinsics::atomic_or_acquire(dst, val),
-            Release => intrinsics::atomic_or_release(dst, val),
-            AcqRel => intrinsics::atomic_or_acqrel(dst, val),
-            Relaxed => intrinsics::atomic_or_relaxed(dst, val),
-            SeqCst => intrinsics::atomic_or_seqcst(dst, val),
-            _ => unreachable!(),
-        }
-    }
+    unsafe { atomic_rmw_ptr!(atomic_or, dst, val, order) }
 }
 
 #[cfg(not(any(target_arch = "x86_64", all(target_arch = "s390x", portable_atomic_pre_llvm_18))))]
@@ -366,16 +555,7 @@ unsafe fn atomic_or(dst: *mut u128, val: u128, order: Ordering) -> u128 {
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
 unsafe fn atomic_xor(dst: *mut u128, val: u128, order: Ordering) -> u128 {
     // SAFETY: the caller must uphold the safety contract.
-    unsafe {
-        match order {
-            Acquire => intrinsics::atomic_xor_acquire(dst, val),
-            Release => intrinsics::atomic_xor_release(dst, val),
-            AcqRel => intrinsics::atomic_xor_acqrel(dst, val),
-            Relaxed => intrinsics::atomic_xor_relaxed(dst, val),
-            SeqCst => intrinsics::atomic_xor_seqcst(dst, val),
-            _ => unreachable!(),
-        }
-    }
+    unsafe { atomic_rmw_ptr!(atomic_xor, dst, val, order) }
 }
 
 #[cfg(not(any(
@@ -393,14 +573,7 @@ unsafe fn atomic_max(dst: *mut u128, val: u128, order: Ordering) -> i128 {
     #[allow(clippy::cast_possible_wrap, clippy::cast_sign_loss)]
     // SAFETY: the caller must uphold the safety contract.
     unsafe {
-        match order {
-            Acquire => intrinsics::atomic_max_acquire(dst.cast::<i128>(), val as i128),
-            Release => intrinsics::atomic_max_release(dst.cast::<i128>(), val as i128),
-            AcqRel => intrinsics::atomic_max_acqrel(dst.cast::<i128>(), val as i128),
-            Relaxed => intrinsics::atomic_max_relaxed(dst.cast::<i128>(), val as i128),
-            SeqCst => intrinsics::atomic_max_seqcst(dst.cast::<i128>(), val as i128),
-            _ => unreachable!(),
-        }
+        atomic_rmw!(atomic_max, dst.cast::<i128>(), val as i128, order)
     }
 }
 
@@ -419,14 +592,7 @@ unsafe fn atomic_min(dst: *mut u128, val: u128, order: Ordering) -> i128 {
     #[allow(clippy::cast_possible_wrap, clippy::cast_sign_loss)]
     // SAFETY: the caller must uphold the safety contract.
     unsafe {
-        match order {
-            Acquire => intrinsics::atomic_min_acquire(dst.cast::<i128>(), val as i128),
-            Release => intrinsics::atomic_min_release(dst.cast::<i128>(), val as i128),
-            AcqRel => intrinsics::atomic_min_acqrel(dst.cast::<i128>(), val as i128),
-            Relaxed => intrinsics::atomic_min_relaxed(dst.cast::<i128>(), val as i128),
-            SeqCst => intrinsics::atomic_min_seqcst(dst.cast::<i128>(), val as i128),
-            _ => unreachable!(),
-        }
+        atomic_rmw!(atomic_min, dst.cast::<i128>(), val as i128, order)
     }
 }
 
@@ -443,16 +609,7 @@ unsafe fn atomic_umax(dst: *mut u128, val: u128, order: Ordering) -> u128 {
     #[cfg(all(not(portable_atomic_llvm_17_or_later), not(miri)))]
     let order = crate::utils::upgrade_rmw_ordering_for_pre_17_llvm(order);
     // SAFETY: the caller must uphold the safety contract.
-    unsafe {
-        match order {
-            Acquire => intrinsics::atomic_umax_acquire(dst, val),
-            Release => intrinsics::atomic_umax_release(dst, val),
-            AcqRel => intrinsics::atomic_umax_acqrel(dst, val),
-            Relaxed => intrinsics::atomic_umax_relaxed(dst, val),
-            SeqCst => intrinsics::atomic_umax_seqcst(dst, val),
-            _ => unreachable!(),
-        }
-    }
+    unsafe { atomic_rmw!(atomic_umax, dst, val, order) }
 }
 
 #[cfg(not(any(
@@ -468,16 +625,7 @@ unsafe fn atomic_umin(dst: *mut u128, val: u128, order: Ordering) -> u128 {
     #[cfg(all(not(portable_atomic_llvm_17_or_later), not(miri)))]
     let order = crate::utils::upgrade_rmw_ordering_for_pre_17_llvm(order);
     // SAFETY: the caller must uphold the safety contract.
-    unsafe {
-        match order {
-            Acquire => intrinsics::atomic_umin_acquire(dst, val),
-            Release => intrinsics::atomic_umin_release(dst, val),
-            AcqRel => intrinsics::atomic_umin_acqrel(dst, val),
-            Relaxed => intrinsics::atomic_umin_relaxed(dst, val),
-            SeqCst => intrinsics::atomic_umin_seqcst(dst, val),
-            _ => unreachable!(),
-        }
-    }
+    unsafe { atomic_rmw!(atomic_umin, dst, val, order) }
 }
 
 #[cfg(not(any(target_arch = "x86_64", all(target_arch = "s390x", portable_atomic_pre_llvm_18))))]
