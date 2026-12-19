@@ -59,6 +59,7 @@ Ctarget
 CTLFLAG
 cxchg
 cxchgweak
+definedness
 devkitc
 devkitm
 dlsym
@@ -136,6 +137,7 @@ mgba
 microbit
 midr
 minu
+mipsle
 miscompiles
 mmfr
 movlps

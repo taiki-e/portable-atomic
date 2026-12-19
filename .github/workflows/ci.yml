@@ -1200,17 +1200,39 @@ jobs:
           - target: i686-unknown-linux-gnu
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-24.04-arm
+          # TODO: https://github.com/llvm/llvm-project/issues/61880
+          # - target: armv4t-unknown-linux-gnueabi
+          #   arch: arm
+          #   # The Valgrind image uses Debian 12 (glibc 2.36). Ubuntu 24.04 uses glibc 2.39.
+          #   os: ubuntu-22.04
+          # TODO: https://github.com/llvm/llvm-project/issues/61880
+          # - target: armv5te-unknown-linux-gnueabi
+          #   arch: arm
+          #   # The Valgrind image uses Debian 12 (glibc 2.36). Ubuntu 24.04 uses glibc 2.39.
+          #   os: ubuntu-22.04
+          - target: arm-unknown-linux-gnueabi
+            arch: arm
+            # The Valgrind image uses Debian 12 (glibc 2.36). Ubuntu 24.04 uses glibc 2.39.
+            os: ubuntu-22.04
           - target: armv7-unknown-linux-gnueabihf
-            os: ubuntu-24.04-arm
+            arch: armhf
           - target: thumbv7neon-unknown-linux-gnueabihf
-            os: ubuntu-24.04-arm
+            arch: armhf
           - target: loongarch64-unknown-linux-gnu
             arch: loong64
             valgrind: valgrind@3.27.0.GIT
+          - target: mipsel-unknown-linux-gnu
+            arch: mipsle
+            # The Valgrind image uses Debian 12 (glibc 2.36). Ubuntu 24.04 uses glibc 2.39.
+            os: ubuntu-22.04
           - target: mips64el-unknown-linux-gnuabi64
             arch: mips64le
             # The Valgrind image uses Debian 12 (glibc 2.36). Ubuntu 24.04 uses glibc 2.39.
             os: ubuntu-22.04
+          - target: powerpc-unknown-linux-gnu
+            arch: ppc
+          - target: powerpc64-unknown-linux-gnu
+            arch: ppc64
           - target: powerpc64le-unknown-linux-gnu
             arch: ppc64le
           - target: riscv64gc-unknown-linux-gnu
@@ -1274,6 +1296,18 @@ jobs:
           RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }} -C target-feature=+lse
           RUSTFLAGS: ${{ env.RUSTFLAGS }} -C target-feature=+lse
         if: (startsWith(matrix.target, 'aarch64') || startsWith(matrix.target, 'arm64'))
+      # powerpc64 pwr7
+      - run: tools/test.sh "${VALGRIND}" -vv ${TARGET:-}
+        env:
+          RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }} -C target-cpu=pwr7
+          RUSTFLAGS: ${{ env.RUSTFLAGS }} -C target-cpu=pwr7
+        if: startsWith(matrix.target, 'powerpc64le-')
+      # powerpc64 pwr8
+      - run: tools/test.sh "${VALGRIND}" -vv ${TARGET:-}
+        env:
+          RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }} -C target-cpu=pwr8
+          RUSTFLAGS: ${{ env.RUSTFLAGS }} -C target-cpu=pwr8
+        if: startsWith(matrix.target, 'powerpc64-')
       # s390x z196 (arch9)
       - run: tools/test.sh "${VALGRIND}" -vv ${TARGET:-}
         env:

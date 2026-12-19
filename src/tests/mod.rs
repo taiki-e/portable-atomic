@@ -28,15 +28,8 @@ test_atomic_int_pub!(i32);
 test_atomic_int_pub!(u32);
 test_atomic_int_pub!(i64);
 test_atomic_int_pub!(u64);
-// TODO(powerpc64): Hang (as of Valgrind 3.28.1)
-#[cfg(not(all(valgrind, target_arch = "powerpc64")))]
 test_atomic_int_pub!(i128);
-#[cfg(not(all(valgrind, target_arch = "powerpc64")))]
 test_atomic_int_pub!(u128);
-#[cfg(all(valgrind, target_arch = "powerpc64"))]
-test_atomic_int_load_store!(i128);
-#[cfg(all(valgrind, target_arch = "powerpc64"))]
-test_atomic_int_load_store!(u128);
 
 #[cfg(all(feature = "float", portable_atomic_unstable_f16))]
 test_atomic_float_pub!(f16);

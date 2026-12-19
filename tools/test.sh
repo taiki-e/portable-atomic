@@ -285,7 +285,8 @@ case "${cmd}" in
     # https://github.com/taiki-e/setup-cross-toolchain-action#valgrind-runner
     valgrind_version='3.28.1'
     case "${target}" in
-      arm* | thumb*) arch=armhf ;;
+      arm*hf | thumb*hf) arch=armhf ;;
+      arm* | thumb*) arch=arm ;;
       loongarch64*)
         arch=loong64
         valgrind_version=3.27.0.GIT
@@ -295,13 +296,35 @@ case "${cmd}" in
           build_std=(-Z build-std)
         fi
         ;;
+      mipsel-*) arch=mipsle ;;
       mips64el-*) arch=mips64le ;;
+      powerpc-*) arch=ppc ;;
+      powerpc64-*) arch=ppc64 ;;
       powerpc64le-*) arch=ppc64le ;;
       riscv64*) arch=riscv64 ;;
       s390x*) arch=s390x ;;
       *) bail "unrecognized target for valgrind-cross: ${target}" ;;
     esac
     mkdir -p -- tmp
+    # Workaround for false positive with sub-word arithmetic on pre-v8 PowerPC and s390x.
+    case "${arch}" in
+      ppc) valgrind+=" --expensive-definedness-checks=yes" ;;
+      ppc64)
+        if [[ ! "${RUSTFLAGS:-}" =~ target-cpu=pwr([8-9]|[1-9][0-9]) ]]; then
+          valgrind+=" --expensive-definedness-checks=yes"
+        fi
+        ;;
+      ppc64le)
+        if [[ "${RUSTFLAGS:-}" == *'target-cpu='* ]] && [[ ! "${RUSTFLAGS:-}" =~ target-cpu=pwr([8-9]|[1-9][0-9]) ]]; then
+          valgrind+=" --expensive-definedness-checks=yes"
+        fi
+        ;;
+      s390x)
+        if [[ "${RUSTFLAGS:-}" =~ target-cpu=(z15|arch13) ]]; then
+          valgrind+=" --expensive-definedness-checks=yes"
+        fi
+        ;;
+    esac
     # --privileged is for better performance.
     cat >|tmp/valgrind-cross <<EOF
 #!/usr/bin/env bash
