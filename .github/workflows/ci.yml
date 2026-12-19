@@ -1014,19 +1014,13 @@ jobs:
           sudo cp -r -- qemu/. /usr/local/
           rm -rf -- ./qemu ./qemu-system.tar.zst
           if [[ "${RUST}" == "nightly"* ]]; then
-            mkdir -p -- "${HOME}"/msp430-gcc "${HOME}"/aarch64-l4re-gcc
+            mkdir -p -- "${HOME}"/msp430-gcc
             # https://www.ti.com/tool/MSP430-GCC-OPENSOURCE
             retry curl --proto '=https' --tlsv1.2 -fsSL --retry 10 -o msp430-gcc.tar.bz2 https://dr-download.ti.com/software-development/ide-configuration-compiler-or-debugger/MD-LlCjWuAbzH/9.3.1.2/msp430-gcc-9.3.1.11_linux64.tar.bz2
             sha256sum -c - >/dev/null <<<'b60851b61565e3ddd2193298a3fac5120c2402597174106cc5f8482b9e9986e6 *msp430-gcc.tar.bz2'
             tar xf msp430-gcc.tar.bz2 --strip-components 1 -C "${HOME}"/msp430-gcc
             rm -- msp430-gcc.tar.bz2
             printf '%s\n' "${HOME}"/msp430-gcc/bin >>"${GITHUB_PATH}"
-            # https://l4re.org/download/snapshots
-            retry curl --proto '=https' --tlsv1.2 -fsSL --retry 10 https://l4re.org/download/snapshots/toolchain/toolchain-l4re-arm64-gcc-15.tar.xz \
-              | tar xJf - -C "${HOME}"/aarch64-l4re-gcc
-            retry curl --proto '=https' --tlsv1.2 -fsSL --retry 10 -o "${HOME}"/aarch64-l4re-gcc/bin/l4image https://l4re.org/download/snapshots/pre-built-images/l4image
-            chmod +x "${HOME}"/aarch64-l4re-gcc/bin/l4image
-            printf '%s\n' "${HOME}"/aarch64-l4re-gcc/bin >>"${GITHUB_PATH}"
           elif [[ "${RUST}" == "stable" ]]; then
             retry espup install --targets esp32,esp32s2,esp32s3
           fi

@@ -75,7 +75,7 @@ Other platforms that have getauxval but don't use this module:
 - On Trusty which uses musl, getauxval is available but getauxval(AT_HWCAP*) support is very limited
   and only HWCAP2_MTE is exposed (as of 2026-11-25): https://android.googlesource.com/trusty/lk/trusty/%2B/refs/heads/main/lib/trusty/trusty_app.c
 - On L4Re which uses uClibc-ng, getauxval is available since 2020 (https://github.com/kernkonzept/l4re-core/commit/e88fa67198074d3e6b4983c5c8af1538e2089ff3),
-  but getauxval(AT_HWCAP*) always returns 0 (as of 2025-12-25). (see tests/l4re test)
+  but getauxval(AT_HWCAP*) always returns 0 (as of 2026-12-18): https://github.com/kernkonzept/l4re-core/blob/r-2026-W50/libloader/include/loader
 - On Redox, getauxval is available since 0.5.0 (https://github.com/redox-os/relibc/commit/f9f752d74c4f1f56a89c0fcdd5cab63d2380fe09),
   but the implementation always return 0 (as of 2026-11-25): https://github.com/redox-os/relibc/blob/c222551930b0cc1aacf8d04b0b449e078de63ece/src/header/sys_auxv/mod.rs
 - On Picolibc, getauxval is available since 1.4.6 (https://github.com/picolibc/picolibc/commit/19bfe51d62ad7e32533c7f664b5bca8e26286e31),
