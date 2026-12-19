@@ -260,7 +260,7 @@ if [[ "${rustc_version}" =~ nightly|dev ]]; then
     strict_provenance_lints=' -Z crate-attr=feature(strict_provenance_lints) -W implicit_provenance_casts'
   fi
 fi
-if { sed --help 2>&1 || true; } | grep -Eq -e '-i extension'; then
+if grep -Eq -e '-i extension' < <(sed --help 2>&1 || true); then
   in_place=(-i '')
 else
   in_place=(-i)
@@ -299,7 +299,7 @@ build() {
       info "custom target ('${target}') is not work well with old rustc (${rustc_version}) (skipped all checks)"
       return 0
     fi
-    if { cargo ${pre_args[@]+"${pre_args[@]}"} -Z help || true; } | grep -Fq json-target-spec; then
+    if grep -Fq json-target-spec < <(cargo ${pre_args[@]+"${pre_args[@]}"} -Z help || true); then
       args+=(-Z json-target-spec)
       rustc_target_flags+=(-Z unstable-options)
     fi

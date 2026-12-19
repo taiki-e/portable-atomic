@@ -164,7 +164,7 @@ run() {
       info "target '${target}' not available on ${rustc_version} (skipped)"
       return 0
     fi
-    if { cargo ${pre_args[@]+"${pre_args[@]}"} -Z help || true; } | grep -Fq json-target-spec; then
+    if grep -Fq json-target-spec < <(cargo ${pre_args[@]+"${pre_args[@]}"} -Z help || true); then
       target_flags+=(-Z json-target-spec)
     fi
     if [[ "${rustc_minor_version}" -lt 91 ]] || [[ "${commit_date}" == '2025-08-05' ]]; then
