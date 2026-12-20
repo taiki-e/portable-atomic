@@ -160,6 +160,7 @@ numl
 NZCV
 ooce
 osxsave
+partword
 phdr
 picolibc
 popsection

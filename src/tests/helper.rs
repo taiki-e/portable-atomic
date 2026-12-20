@@ -9,6 +9,77 @@ use std::{
 
 use crossbeam_utils::thread;
 
+macro_rules! __test_atomic_array {
+    ($atomic_type:ty, $value_type:ty, $bits:ty, $bases:expr) => {
+        struct Array {
+            arr: std::boxed::Box<helper::Align16<[$atomic_type; 10]>>,
+            base: $value_type,
+            idx: usize,
+        }
+        impl Array {
+            fn cases() -> impl Iterator<Item = Self> {
+                IntoIterator::into_iter($bases).flat_map(|base| {
+                    let indices =
+                        if core::mem::size_of::<$value_type>() == 1 { 3..7 } else { 3..5 };
+                    indices.map(move |idx| {
+                        let new = || <$atomic_type>::new(base);
+                        Self {
+                            arr: std::boxed::Box::new(helper::Align16([
+                                new(),
+                                new(),
+                                new(),
+                                new(),
+                                new(),
+                                new(),
+                                new(),
+                                new(),
+                                new(),
+                                new(),
+                            ])),
+                            base,
+                            idx,
+                        }
+                    })
+                })
+            }
+
+            fn set(&mut self, value: $value_type) {
+                self.arr.0[self.idx] = <$atomic_type>::new(value);
+            }
+
+            fn get(&self) -> &$atomic_type {
+                let a = &self.arr.0[self.idx];
+                #[cfg(valgrind)]
+                helper::mark_array(&self.arr.0, a);
+                a
+            }
+
+            #[track_caller]
+            fn assert(&self) {
+                #[cfg(valgrind)]
+                test_helper::valgrind::make_mem_defined(&self.arr.0);
+                // Read via raw pointer so that a broken atomic load cannot hide a bad write.
+                // Use u8 for bool and compare floats by their bit patterns.
+                // SAFETY: Only this thread accesses the array.
+                let bits = |p: *const $value_type| unsafe { *p.cast::<$bits>() };
+                let base = bits(&self.base);
+                let idx = self.idx;
+                for (i, a) in self.arr.0.iter().enumerate() {
+                    if i != idx {
+                        assert_eq!(
+                            bits(a.as_ptr()),
+                            base,
+                            "value at index {} changed when accessing index {}",
+                            i,
+                            idx
+                        );
+                    }
+                }
+            }
+        }
+    };
+}
+
 macro_rules! __test_atomic_common {
     ($atomic_type:ty, $value_type:ty) => {
         use std::mem;
@@ -54,6 +125,7 @@ macro_rules! __test_atomic_int_load_store {
     ($atomic_type:ty, $int_type:ident, single_thread) => {
         __test_atomic_common!($atomic_type, $int_type);
         use crate::tests::helper::{self, *};
+        __test_atomic_array!($atomic_type, $int_type, $int_type, [0, !0]);
         #[test]
         fn accessor() {
             let a = <$atomic_type>::new(10);
@@ -92,6 +164,27 @@ macro_rules! __test_atomic_int_load_store {
                 assert_eq!(a.load(load_order), $int_type::MIN);
                 a.store($int_type::MAX, store_order);
                 assert_eq!(a.load(load_order), $int_type::MAX);
+            }
+        }
+        ::quickcheck::quickcheck! {
+            fn quickcheck_load_store(x: $int_type, y: $int_type) -> bool {
+                for mut arr in Array::cases() {
+                    for (&load_order, &store_order) in
+                        helper::LOAD_ORDERINGS.iter().zip(&helper::STORE_ORDERINGS)
+                    {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.load(load_order), x);
+                        a.store(y, store_order);
+                        assert_eq!(a.load(load_order), y);
+                        arr.assert();
+                        let a = arr.get();
+                        a.store(x, store_order);
+                        assert_eq!(a.load(load_order), x);
+                        arr.assert();
+                    }
+                }
+                true
             }
         }
     };
@@ -142,6 +235,12 @@ macro_rules! __test_atomic_float_load_store {
     ($atomic_type:ty, $float_type:ident, single_thread) => {
         __test_atomic_common!($atomic_type, $float_type);
         use crate::tests::helper::{self, *};
+        __test_atomic_array!(
+            $atomic_type,
+            $float_type,
+            [u8; core::mem::size_of::<$float_type>()],
+            [0., <$float_type>::from_bits(!0)]
+        );
         #[test]
         fn accessor() {
             let a = <$atomic_type>::new(10.);
@@ -180,6 +279,27 @@ macro_rules! __test_atomic_float_load_store {
                 assert_eq!(a.load(load_order), 2.);
             }
         }
+        ::quickcheck::quickcheck! {
+            fn quickcheck_load_store(x: $float_type, y: $float_type) -> bool {
+                for mut arr in Array::cases() {
+                    for (&load_order, &store_order) in
+                        helper::LOAD_ORDERINGS.iter().zip(&helper::STORE_ORDERINGS)
+                    {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.load(load_order), x);
+                        a.store(y, store_order);
+                        assert_float_op_eq!(a.load(load_order), y);
+                        arr.assert();
+                        let a = arr.get();
+                        a.store(x, store_order);
+                        assert_float_op_eq!(a.load(load_order), x);
+                        arr.assert();
+                    }
+                }
+                true
+            }
+        }
     };
     ($atomic_type:ty, $float_type:ident) => {
         __test_atomic_float_load_store!($atomic_type, $float_type, single_thread);
@@ -190,6 +310,7 @@ macro_rules! __test_atomic_bool_load_store {
     ($atomic_type:ty, single_thread) => {
         __test_atomic_common!($atomic_type, bool);
         use crate::tests::helper::{self, *};
+        __test_atomic_array!($atomic_type, bool, u8, [false, true]);
         #[test]
         fn accessor() {
             let a = <$atomic_type>::new(false);
@@ -228,6 +349,27 @@ macro_rules! __test_atomic_bool_load_store {
                 assert_eq!(a.load(load_order), false);
             }
         }
+        ::quickcheck::quickcheck! {
+            fn quickcheck_load_store(x: bool, y: bool) -> bool {
+                for mut arr in Array::cases() {
+                    for (&load_order, &store_order) in
+                        helper::LOAD_ORDERINGS.iter().zip(&helper::STORE_ORDERINGS)
+                    {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.load(load_order), x);
+                        a.store(y, store_order);
+                        assert_eq!(a.load(load_order), y);
+                        arr.assert();
+                        let a = arr.get();
+                        a.store(x, store_order);
+                        assert_eq!(a.load(load_order), x);
+                        arr.assert();
+                    }
+                }
+                true
+            }
+        }
     };
     ($atomic_type:ty) => {
         __test_atomic_bool_load_store!($atomic_type, single_thread);
@@ -242,6 +384,10 @@ macro_rules! __test_atomic_ptr_load_store {
 
         use crate::tests::helper::{self, *};
 
+        __test_atomic_array!($atomic_type, *mut u8, *mut u8, [
+            sptr::invalid_mut(0),
+            sptr::invalid_mut(!0)
+        ]);
         #[test]
         fn accessor() {
             let mut v = 1;
@@ -283,10 +429,340 @@ macro_rules! __test_atomic_ptr_load_store {
                 assert_eq!(a.load(load_order), ptr::null_mut());
             }
         }
+        ::quickcheck::quickcheck! {
+            fn quickcheck_load_store(x: usize, y: usize) -> bool {
+                let x = sptr::invalid_mut(x);
+                let y = sptr::invalid_mut(y);
+                for mut arr in Array::cases() {
+                    for (&load_order, &store_order) in
+                        helper::LOAD_ORDERINGS.iter().zip(&helper::STORE_ORDERINGS)
+                    {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.load(load_order), x);
+                        a.store(y, store_order);
+                        assert_eq!(a.load(load_order), y);
+                        arr.assert();
+                        let a = arr.get();
+                        a.store(x, store_order);
+                        assert_eq!(a.load(load_order), x);
+                        arr.assert();
+                    }
+                }
+                true
+            }
+        }
     };
     ($atomic_type:ty) => {
         __test_atomic_ptr_load_store!($atomic_type, single_thread);
         // TODO: multi thread
+    };
+}
+
+macro_rules! __test_atomic_fetch_bitwise {
+    ($int_type:ident) => {
+        ::quickcheck::quickcheck! {
+            fn quickcheck_fetch_and(x: $int_type, y: $int_type) -> bool {
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_and(y, order), x);
+                        assert_eq!(a.load(Ordering::Relaxed), x & y);
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_and(x, order), y);
+                        assert_eq!(a.load(Ordering::Relaxed), y & x);
+                        arr.assert();
+                    }
+                }
+                true
+            }
+            fn quickcheck_fetch_or(x: $int_type, y: $int_type) -> bool {
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_or(y, order), x);
+                        assert_eq!(a.load(Ordering::Relaxed), x | y);
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_or(x, order), y);
+                        assert_eq!(a.load(Ordering::Relaxed), y | x);
+                        arr.assert();
+                    }
+                }
+                true
+            }
+            fn quickcheck_fetch_xor(x: $int_type, y: $int_type) -> bool {
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_xor(y, order), x);
+                        assert_eq!(a.load(Ordering::Relaxed), x ^ y);
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_xor(x, order), y);
+                        assert_eq!(a.load(Ordering::Relaxed), y ^ x);
+                        arr.assert();
+                    }
+                }
+                true
+            }
+            fn quickcheck_fetch_not(x: $int_type) -> bool {
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_not(order), x);
+                        assert_eq!(a.load(Ordering::Relaxed), !x);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_eq!(a.fetch_not(order), !x);
+                        assert_eq!(a.load(Ordering::Relaxed), x);
+                        arr.assert();
+                    }
+                }
+                true
+            }
+        }
+    };
+}
+
+macro_rules! __test_atomic_int_amo {
+    ($int_type:ident) => {
+        ::quickcheck::quickcheck! {
+            fn quickcheck_swap(x: $int_type, y: $int_type) -> bool {
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.swap(y, order), x);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_eq!(a.swap(x, order), y);
+                        arr.assert();
+                    }
+                }
+                true
+            }
+            fn quickcheck_fetch_add(x: $int_type, y: $int_type) -> bool {
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_add(y, order), x);
+                        assert_eq!(a.load(Ordering::Relaxed), x.wrapping_add(y));
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_add(x, order), y);
+                        assert_eq!(a.load(Ordering::Relaxed), y.wrapping_add(x));
+                        arr.assert();
+                    }
+                }
+                true
+            }
+            fn quickcheck_fetch_sub(x: $int_type, y: $int_type) -> bool {
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_sub(y, order), x);
+                        assert_eq!(a.load(Ordering::Relaxed), x.wrapping_sub(y));
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_sub(x, order), y);
+                        assert_eq!(a.load(Ordering::Relaxed), y.wrapping_sub(x));
+                        arr.assert();
+                    }
+                }
+                true
+            }
+            fn quickcheck_fetch_max(x: $int_type, y: $int_type) -> bool {
+                // TODO(gcc): failure: https://github.com/rust-lang/rustc_codegen_gcc/issues/821#issuecomment-3793567607
+                if option_env!("RUSTC_CODEGEN_GCC").unwrap_or_default() == "1"
+                    && $int_type::MIN == 0
+                    && mem::size_of::<$int_type>() <= 8
+                {
+                    return true;
+                }
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_max(y, order), x);
+                        assert_eq!(a.load(Ordering::Relaxed), core::cmp::max(x, y));
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_max(x, order), y);
+                        assert_eq!(a.load(Ordering::Relaxed), core::cmp::max(y, x));
+                        arr.assert();
+                    }
+                }
+                true
+            }
+            fn quickcheck_fetch_min(x: $int_type, y: $int_type) -> bool {
+                // TODO(gcc): failure: https://github.com/rust-lang/rustc_codegen_gcc/issues/821#issuecomment-3793567607
+                if option_env!("RUSTC_CODEGEN_GCC").unwrap_or_default() == "1"
+                    && $int_type::MIN == 0
+                    && mem::size_of::<$int_type>() <= 8
+                {
+                    return true;
+                }
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_min(y, order), x);
+                        assert_eq!(a.load(Ordering::Relaxed), core::cmp::min(x, y));
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_min(x, order), y);
+                        assert_eq!(a.load(Ordering::Relaxed), core::cmp::min(y, x));
+                        arr.assert();
+                    }
+                }
+                true
+            }
+        }
+    };
+}
+
+macro_rules! __test_atomic_ptr_amo {
+    () => {
+        ::quickcheck::quickcheck! {
+            fn quickcheck_swap(x: usize, y: usize) -> bool {
+                let x = sptr::invalid_mut(x);
+                let y = sptr::invalid_mut(y);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.swap(y, order), x);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_eq!(a.swap(x, order), y);
+                        arr.assert();
+                    }
+                }
+                true
+            }
+            fn quickcheck_fetch_byte_add(x: usize, y: usize) -> bool {
+                let x = sptr::invalid_mut(x);
+                let y = sptr::invalid_mut::<u8>(y);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_byte_add(y.addr(), order), x);
+                        assert_eq!(
+                            a.load(Ordering::Relaxed).addr(),
+                            x.addr().wrapping_add(y.addr())
+                        );
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_byte_add(x.addr(), order), y);
+                        assert_eq!(
+                            a.load(Ordering::Relaxed).addr(),
+                            y.addr().wrapping_add(x.addr())
+                        );
+                        arr.assert();
+                    }
+                }
+                true
+            }
+            fn quickcheck_fetch_byte_sub(x: usize, y: usize) -> bool {
+                let x = sptr::invalid_mut(x);
+                let y = sptr::invalid_mut::<u8>(y);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_byte_sub(y.addr(), order), x);
+                        assert_eq!(
+                            a.load(Ordering::Relaxed).addr(),
+                            x.addr().wrapping_sub(y.addr())
+                        );
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_byte_sub(x.addr(), order), y);
+                        assert_eq!(
+                            a.load(Ordering::Relaxed).addr(),
+                            y.addr().wrapping_sub(x.addr())
+                        );
+                        arr.assert();
+                    }
+                }
+                true
+            }
+            fn quickcheck_fetch_and(x: usize, y: usize) -> bool {
+                let x = sptr::invalid_mut(x);
+                let y = sptr::invalid_mut::<u8>(y);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_and(y.addr(), order), x);
+                        assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr() & y.addr());
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_and(x.addr(), order), y);
+                        assert_eq!(a.load(Ordering::Relaxed).addr(), y.addr() & x.addr());
+                        arr.assert();
+                    }
+                }
+                true
+            }
+            fn quickcheck_fetch_or(x: usize, y: usize) -> bool {
+                let x = sptr::invalid_mut(x);
+                let y = sptr::invalid_mut::<u8>(y);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_or(y.addr(), order), x);
+                        assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr() | y.addr());
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_or(x.addr(), order), y);
+                        assert_eq!(a.load(Ordering::Relaxed).addr(), y.addr() | x.addr());
+                        arr.assert();
+                    }
+                }
+                true
+            }
+            fn quickcheck_fetch_xor(x: usize, y: usize) -> bool {
+                let x = sptr::invalid_mut(x);
+                let y = sptr::invalid_mut::<u8>(y);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_xor(y.addr(), order), x);
+                        assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr() ^ y.addr());
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_xor(x.addr(), order), y);
+                        assert_eq!(a.load(Ordering::Relaxed).addr(), y.addr() ^ x.addr());
+                        arr.assert();
+                    }
+                }
+                true
+            }
+        }
     };
 }
 
@@ -759,19 +1235,9 @@ macro_rules! __test_atomic_int {
                 assert_eq!(a.load(Ordering::Relaxed), 0b0000);
             }
         }
+        __test_atomic_fetch_bitwise!($int_type);
+        __test_atomic_int_amo!($int_type);
         ::quickcheck::quickcheck! {
-            fn quickcheck_swap(x: $int_type, y: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
-                    }
-                    assert_eq!(a.swap(y, order), x);
-                    assert_eq!(a.swap(x, order), y);
-                }
-                true
-            }
             fn quickcheck_compare_exchange(x: $int_type, y: $int_type) -> bool {
                 #[cfg(all(
                     target_arch = "arm",
@@ -792,249 +1258,136 @@ macro_rules! __test_atomic_int {
                         break z;
                     }
                 };
-                for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
+                for mut arr in Array::cases() {
+                    for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.compare_exchange(x, y, success, failure).unwrap(), x);
+                        assert_eq!(a.load(Ordering::Relaxed), y);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_eq!(a.compare_exchange(z, x, success, failure).unwrap_err(), y);
+                        assert_eq!(a.load(Ordering::Relaxed), y);
+                        arr.assert();
                     }
-                    assert_eq!(a.compare_exchange(x, y, success, failure).unwrap(), x);
-                    assert_eq!(a.load(Ordering::Relaxed), y);
-                    assert_eq!(a.compare_exchange(z, x, success, failure).unwrap_err(), y);
-                    assert_eq!(a.load(Ordering::Relaxed), y);
-                }
-                true
-            }
-            fn quickcheck_fetch_add(x: $int_type, y: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
-                    }
-                    assert_eq!(a.fetch_add(y, order), x);
-                    assert_eq!(a.load(Ordering::Relaxed), x.wrapping_add(y));
-                    let a = <$atomic_type>::new(y);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
-                    }
-                    assert_eq!(a.fetch_add(x, order), y);
-                    assert_eq!(a.load(Ordering::Relaxed), y.wrapping_add(x));
                 }
                 true
             }
             fn quickcheck_add(x: $int_type, y: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        a.add(y, order);
+                        assert_eq!(a.load(Ordering::Relaxed), x.wrapping_add(y));
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        a.add(x, order);
+                        assert_eq!(a.load(Ordering::Relaxed), y.wrapping_add(x));
+                        arr.assert();
                     }
-                    a.add(y, order);
-                    assert_eq!(a.load(Ordering::Relaxed), x.wrapping_add(y));
-                    let a = <$atomic_type>::new(y);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
-                    }
-                    a.add(x, order);
-                    assert_eq!(a.load(Ordering::Relaxed), y.wrapping_add(x));
-                }
-                true
-            }
-            fn quickcheck_fetch_sub(x: $int_type, y: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
-                    }
-                    assert_eq!(a.fetch_sub(y, order), x);
-                    assert_eq!(a.load(Ordering::Relaxed), x.wrapping_sub(y));
-                    let a = <$atomic_type>::new(y);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
-                    }
-                    assert_eq!(a.fetch_sub(x, order), y);
-                    assert_eq!(a.load(Ordering::Relaxed), y.wrapping_sub(x));
                 }
                 true
             }
             fn quickcheck_sub(x: $int_type, y: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        a.sub(y, order);
+                        assert_eq!(a.load(Ordering::Relaxed), x.wrapping_sub(y));
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        a.sub(x, order);
+                        assert_eq!(a.load(Ordering::Relaxed), y.wrapping_sub(x));
+                        arr.assert();
                     }
-                    a.sub(y, order);
-                    assert_eq!(a.load(Ordering::Relaxed), x.wrapping_sub(y));
-                    let a = <$atomic_type>::new(y);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
-                    }
-                    a.sub(x, order);
-                    assert_eq!(a.load(Ordering::Relaxed), y.wrapping_sub(x));
-                }
-                true
-            }
-            fn quickcheck_fetch_and(x: $int_type, y: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_eq!(a.fetch_and(y, order), x);
-                    assert_eq!(a.load(Ordering::Relaxed), x & y);
-                    let a = <$atomic_type>::new(y);
-                    assert_eq!(a.fetch_and(x, order), y);
-                    assert_eq!(a.load(Ordering::Relaxed), y & x);
                 }
                 true
             }
             fn quickcheck_and(x: $int_type, y: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    a.and(y, order);
-                    assert_eq!(a.load(Ordering::Relaxed), x & y);
-                    let a = <$atomic_type>::new(y);
-                    a.and(x, order);
-                    assert_eq!(a.load(Ordering::Relaxed), y & x);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        a.and(y, order);
+                        assert_eq!(a.load(Ordering::Relaxed), x & y);
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        a.and(x, order);
+                        assert_eq!(a.load(Ordering::Relaxed), y & x);
+                        arr.assert();
+                    }
                 }
                 true
             }
             fn quickcheck_fetch_nand(x: $int_type, y: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_nand(y, order), x);
+                        assert_eq!(a.load(Ordering::Relaxed), !(x & y));
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_nand(x, order), y);
+                        assert_eq!(a.load(Ordering::Relaxed), !(y & x));
+                        arr.assert();
                     }
-                    assert_eq!(a.fetch_nand(y, order), x);
-                    assert_eq!(a.load(Ordering::Relaxed), !(x & y));
-                    let a = <$atomic_type>::new(y);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
-                    }
-                    assert_eq!(a.fetch_nand(x, order), y);
-                    assert_eq!(a.load(Ordering::Relaxed), !(y & x));
-                }
-                true
-            }
-            fn quickcheck_fetch_or(x: $int_type, y: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_eq!(a.fetch_or(y, order), x);
-                    assert_eq!(a.load(Ordering::Relaxed), x | y);
-                    let a = <$atomic_type>::new(y);
-                    assert_eq!(a.fetch_or(x, order), y);
-                    assert_eq!(a.load(Ordering::Relaxed), y | x);
                 }
                 true
             }
             fn quickcheck_or(x: $int_type, y: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    a.or(y, order);
-                    assert_eq!(a.load(Ordering::Relaxed), x | y);
-                    let a = <$atomic_type>::new(y);
-                    a.or(x, order);
-                    assert_eq!(a.load(Ordering::Relaxed), y | x);
-                }
-                true
-            }
-            fn quickcheck_fetch_xor(x: $int_type, y: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_eq!(a.fetch_xor(y, order), x);
-                    assert_eq!(a.load(Ordering::Relaxed), x ^ y);
-                    let a = <$atomic_type>::new(y);
-                    assert_eq!(a.fetch_xor(x, order), y);
-                    assert_eq!(a.load(Ordering::Relaxed), y ^ x);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        a.or(y, order);
+                        assert_eq!(a.load(Ordering::Relaxed), x | y);
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        a.or(x, order);
+                        assert_eq!(a.load(Ordering::Relaxed), y | x);
+                        arr.assert();
+                    }
                 }
                 true
             }
             fn quickcheck_xor(x: $int_type, y: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    a.xor(y, order);
-                    assert_eq!(a.load(Ordering::Relaxed), x ^ y);
-                    let a = <$atomic_type>::new(y);
-                    a.xor(x, order);
-                    assert_eq!(a.load(Ordering::Relaxed), y ^ x);
-                }
-                true
-            }
-            fn quickcheck_fetch_max(x: $int_type, y: $int_type) -> bool {
-                // TODO(gcc): failure: https://github.com/rust-lang/rustc_codegen_gcc/issues/821#issuecomment-3793567607
-                if option_env!("RUSTC_CODEGEN_GCC").unwrap_or_default() == "1"
-                    && $int_type::MIN == 0
-                    && mem::size_of::<$int_type>() <= 8
-                {
-                    return true;
-                }
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        a.xor(y, order);
+                        assert_eq!(a.load(Ordering::Relaxed), x ^ y);
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        a.xor(x, order);
+                        assert_eq!(a.load(Ordering::Relaxed), y ^ x);
+                        arr.assert();
                     }
-                    assert_eq!(a.fetch_max(y, order), x);
-                    assert_eq!(a.load(Ordering::Relaxed), core::cmp::max(x, y));
-                    let a = <$atomic_type>::new(y);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
-                    }
-                    assert_eq!(a.fetch_max(x, order), y);
-                    assert_eq!(a.load(Ordering::Relaxed), core::cmp::max(y, x));
-                }
-                true
-            }
-            fn quickcheck_fetch_min(x: $int_type, y: $int_type) -> bool {
-                // TODO(gcc): failure: https://github.com/rust-lang/rustc_codegen_gcc/issues/821#issuecomment-3793567607
-                if option_env!("RUSTC_CODEGEN_GCC").unwrap_or_default() == "1"
-                    && $int_type::MIN == 0
-                    && mem::size_of::<$int_type>() <= 8
-                {
-                    return true;
-                }
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
-                    }
-                    assert_eq!(a.fetch_min(y, order), x);
-                    assert_eq!(a.load(Ordering::Relaxed), core::cmp::min(x, y));
-                    let a = <$atomic_type>::new(y);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
-                    }
-                    assert_eq!(a.fetch_min(x, order), y);
-                    assert_eq!(a.load(Ordering::Relaxed), core::cmp::min(y, x));
-                }
-                true
-            }
-            fn quickcheck_fetch_not(x: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_eq!(a.fetch_not(order), x);
-                    assert_eq!(a.load(Ordering::Relaxed), !x);
-                    assert_eq!(a.fetch_not(order), !x);
-                    assert_eq!(a.load(Ordering::Relaxed), x);
                 }
                 true
             }
             fn quickcheck_not(x: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    a.not(order);
-                    assert_eq!(a.load(Ordering::Relaxed), !x);
-                    a.not(order);
-                    assert_eq!(a.load(Ordering::Relaxed), x);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        a.not(order);
+                        assert_eq!(a.load(Ordering::Relaxed), !x);
+                        arr.assert();
+                        let a = arr.get();
+                        a.not(order);
+                        assert_eq!(a.load(Ordering::Relaxed), x);
+                        arr.assert();
+                    }
                 }
                 true
             }
@@ -1051,60 +1404,76 @@ macro_rules! __test_atomic_int {
                         return true;
                     }
                 }
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_neg(order), x);
+                        assert_eq!(a.load(Ordering::Relaxed), x.wrapping_neg());
+                        arr.assert();
+                        let a = arr.get();
+                        assert_eq!(a.fetch_neg(order), x.wrapping_neg());
+                        assert_eq!(a.load(Ordering::Relaxed), x);
+                        arr.assert();
                     }
-                    assert_eq!(a.fetch_neg(order), x);
-                    assert_eq!(a.load(Ordering::Relaxed), x.wrapping_neg());
-                    assert_eq!(a.fetch_neg(order), x.wrapping_neg());
-                    assert_eq!(a.load(Ordering::Relaxed), x);
                 }
                 true
             }
             fn quickcheck_neg(x: $int_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        a.neg(order);
+                        assert_eq!(a.load(Ordering::Relaxed), x.wrapping_neg());
+                        arr.assert();
+                        let a = arr.get();
+                        a.neg(order);
+                        assert_eq!(a.load(Ordering::Relaxed), x);
+                        arr.assert();
                     }
-                    a.neg(order);
-                    assert_eq!(a.load(Ordering::Relaxed), x.wrapping_neg());
-                    a.neg(order);
-                    assert_eq!(a.load(Ordering::Relaxed), x);
                 }
                 true
             }
             fn quickcheck_bit_set(x: $int_type, bit: u32) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    let b = a.bit_set(bit, order);
-                    let mask = <$int_type>::wrapping_shl(1, bit);
-                    assert_eq!(a.load(Ordering::Relaxed), x | mask);
-                    assert_eq!(b, x & mask != 0);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        let b = a.bit_set(bit, order);
+                        let mask = <$int_type>::wrapping_shl(1, bit);
+                        assert_eq!(a.load(Ordering::Relaxed), x | mask);
+                        assert_eq!(b, x & mask != 0);
+                        arr.assert();
+                    }
                 }
                 true
             }
             fn quickcheck_bit_clear(x: $int_type, bit: u32) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    let b = a.bit_clear(bit, order);
-                    let mask = <$int_type>::wrapping_shl(1, bit);
-                    assert_eq!(a.load(Ordering::Relaxed), x & !mask);
-                    assert_eq!(b, x & mask != 0);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        let b = a.bit_clear(bit, order);
+                        let mask = <$int_type>::wrapping_shl(1, bit);
+                        assert_eq!(a.load(Ordering::Relaxed), x & !mask);
+                        assert_eq!(b, x & mask != 0);
+                        arr.assert();
+                    }
                 }
                 true
             }
             fn quickcheck_bit_toggle(x: $int_type, bit: u32) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    let b = a.bit_toggle(bit, order);
-                    let mask = <$int_type>::wrapping_shl(1, bit);
-                    assert_eq!(a.load(Ordering::Relaxed), x ^ mask);
-                    assert_eq!(b, x & mask != 0);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        let b = a.bit_toggle(bit, order);
+                        let mask = <$int_type>::wrapping_shl(1, bit);
+                        assert_eq!(a.load(Ordering::Relaxed), x ^ mask);
+                        assert_eq!(b, x & mask != 0);
+                        arr.assert();
+                    }
                 }
                 true
             }
@@ -1434,10 +1803,16 @@ macro_rules! __test_atomic_float {
         }
         ::quickcheck::quickcheck! {
             fn quickcheck_swap(x: $float_type, y: $float_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_float_op_eq!(a.swap(y, order), x);
-                    assert_float_op_eq!(a.swap(x, order), y);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.swap(y, order), x);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_float_op_eq!(a.swap(x, order), y);
+                        arr.assert();
+                    }
                 }
                 true
             }
@@ -1461,15 +1836,21 @@ macro_rules! __test_atomic_float {
                         break z;
                     }
                 };
-                for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_float_op_eq!(a.compare_exchange(x, y, success, failure).unwrap(), x);
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), y);
-                    assert_float_op_eq!(
-                        a.compare_exchange(z, x, success, failure).unwrap_err(),
-                        y,
-                    );
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), y);
+                for mut arr in Array::cases() {
+                    for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.compare_exchange(x, y, success, failure).unwrap(), x);
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), y);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_float_op_eq!(
+                            a.compare_exchange(z, x, success, failure).unwrap_err(),
+                            y,
+                        );
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), y);
+                        arr.assert();
+                    }
                 }
                 true
             }
@@ -1478,13 +1859,19 @@ macro_rules! __test_atomic_float {
                     // TODO: rustc bug: https://github.com/rust-lang/rust/issues/114479
                     return true;
                 }
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_float_op_eq!(a.fetch_add(y, order), x);
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), x + y);
-                    let a = <$atomic_type>::new(y);
-                    assert_float_op_eq!(a.fetch_add(x, order), y);
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), y + x);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.fetch_add(y, order), x);
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), x + y);
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.fetch_add(x, order), y);
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), y + x);
+                        arr.assert();
+                    }
                 }
                 true
             }
@@ -1493,13 +1880,19 @@ macro_rules! __test_atomic_float {
                     // TODO: rustc bug: https://github.com/rust-lang/rust/issues/114479
                     return true;
                 }
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_float_op_eq!(a.fetch_sub(y, order), x);
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), x - y);
-                    let a = <$atomic_type>::new(y);
-                    assert_float_op_eq!(a.fetch_sub(x, order), y);
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), y - x);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.fetch_sub(y, order), x);
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), x - y);
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.fetch_sub(x, order), y);
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), y - x);
+                        arr.assert();
+                    }
                 }
                 true
             }
@@ -1518,13 +1911,19 @@ macro_rules! __test_atomic_float {
                     // TODO(f128):
                     return true;
                 }
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_float_op_eq!(a.fetch_max(y, order), x);
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), x.max(y));
-                    let a = <$atomic_type>::new(y);
-                    assert_float_op_eq!(a.fetch_max(x, order), y);
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), y.max(x));
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.fetch_max(y, order), x);
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), x.max(y));
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.fetch_max(x, order), y);
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), y.max(x));
+                        arr.assert();
+                    }
                 }
                 true
             }
@@ -1543,32 +1942,50 @@ macro_rules! __test_atomic_float {
                     // TODO(f128):
                     return true;
                 }
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_float_op_eq!(a.fetch_min(y, order), x);
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), x.min(y));
-                    let a = <$atomic_type>::new(y);
-                    assert_float_op_eq!(a.fetch_min(x, order), y);
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), y.min(x));
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.fetch_min(y, order), x);
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), x.min(y));
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.fetch_min(x, order), y);
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), y.min(x));
+                        arr.assert();
+                    }
                 }
                 true
             }
             fn quickcheck_fetch_neg(x: $float_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_float_op_eq!(a.fetch_neg(order), x);
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), -x);
-                    assert_float_op_eq!(a.fetch_neg(order), -x);
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), x);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.fetch_neg(order), x);
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), -x);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_float_op_eq!(a.fetch_neg(order), -x);
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), x);
+                        arr.assert();
+                    }
                 }
                 true
             }
             fn quickcheck_fetch_abs(x: $float_type) -> bool {
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_float_op_eq!(a.fetch_abs(order), x);
-                    assert_float_op_eq!(a.fetch_abs(order), x.abs());
-                    assert_float_op_eq!(a.load(Ordering::Relaxed), x.abs());
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_float_op_eq!(a.fetch_abs(order), x);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_float_op_eq!(a.fetch_abs(order), x.abs());
+                        assert_float_op_eq!(a.load(Ordering::Relaxed), x.abs());
+                        arr.assert();
+                    }
                 }
                 true
             }
@@ -1750,264 +2167,86 @@ macro_rules! __test_atomic_bool {
                 assert_eq!(a.load(Ordering::Relaxed), true);
             }
         }
+        __test_atomic_fetch_bitwise!(bool);
         ::quickcheck::quickcheck! {
-            fn quickcheck_compare_exchange(x: bool, y: bool) -> bool {
-                let z = !y;
-                for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS {
-                        mark_aligned_defined(&a);
+            fn quickcheck_swap(x: bool, y: bool) -> bool {
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.swap(y, order), x);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_eq!(a.swap(x, order), y);
+                        arr.assert();
                     }
-                    assert_eq!(a.compare_exchange(x, y, success, failure).unwrap(), x);
-                    assert_eq!(a.load(Ordering::Relaxed), y);
-                    assert_eq!(a.compare_exchange(z, x, success, failure).unwrap_err(), y);
-                    assert_eq!(a.load(Ordering::Relaxed), y);
                 }
                 true
             }
-            fn quickcheck_fetch_and(x: bool, y: bool) -> bool {
-                let mut rng = fastrand::Rng::new();
-                for &order in &helper::SWAP_ORDERINGS {
-                    for &base in &[false, true] {
-                        let mut arr = Align16([
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                        ]);
-                        let a_idx = rng.usize(3..=6);
-                        arr.0[a_idx] = <$atomic_type>::new(x);
-                        let a = &arr.0[a_idx];
-                        assert_eq!(a.fetch_and(y, order), x);
-                        assert_eq!(a.load(Ordering::Relaxed), x & y);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        arr.0[a_idx] = <$atomic_type>::new(y);
-                        let a = &arr.0[a_idx];
-                        assert_eq!(a.fetch_and(x, order), y);
-                        assert_eq!(a.load(Ordering::Relaxed), y & x);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
+            fn quickcheck_compare_exchange(x: bool, y: bool) -> bool {
+                let z = !y;
+                for mut arr in Array::cases() {
+                    for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.compare_exchange(x, y, success, failure).unwrap(), x);
+                        assert_eq!(a.load(Ordering::Relaxed), y);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_eq!(a.compare_exchange(z, x, success, failure).unwrap_err(), y);
+                        assert_eq!(a.load(Ordering::Relaxed), y);
+                        arr.assert();
                     }
                 }
                 true
             }
             fn quickcheck_and(x: bool, y: bool) -> bool {
-                let mut rng = fastrand::Rng::new();
-                for &order in &helper::SWAP_ORDERINGS {
-                    for &base in &[false, true] {
-                        let mut arr = Align16([
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                        ]);
-                        let a_idx = rng.usize(3..=6);
-                        arr.0[a_idx] = <$atomic_type>::new(x);
-                        let a = &arr.0[a_idx];
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
                         a.and(y, order);
                         assert_eq!(a.load(Ordering::Relaxed), x & y);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        arr.0[a_idx] = <$atomic_type>::new(y);
-                        let a = &arr.0[a_idx];
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
                         a.and(x, order);
                         assert_eq!(a.load(Ordering::Relaxed), y & x);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                    }
-                }
-                true
-            }
-            fn quickcheck_fetch_or(x: bool, y: bool) -> bool {
-                let mut rng = fastrand::Rng::new();
-                for &order in &helper::SWAP_ORDERINGS {
-                    for &base in &[false, true] {
-                        let mut arr = Align16([
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                        ]);
-                        let a_idx = rng.usize(3..=6);
-                        arr.0[a_idx] = <$atomic_type>::new(x);
-                        let a = &arr.0[a_idx];
-                        assert_eq!(a.fetch_or(y, order), x);
-                        assert_eq!(a.load(Ordering::Relaxed), x | y);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        arr.0[a_idx] = <$atomic_type>::new(y);
-                        let a = &arr.0[a_idx];
-                        assert_eq!(a.fetch_or(x, order), y);
-                        assert_eq!(a.load(Ordering::Relaxed), y | x);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
+                        arr.assert();
                     }
                 }
                 true
             }
             fn quickcheck_or(x: bool, y: bool) -> bool {
-                let mut rng = fastrand::Rng::new();
-                for &order in &helper::SWAP_ORDERINGS {
-                    for &base in &[false, true] {
-                        let mut arr = Align16([
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                        ]);
-                        let a_idx = rng.usize(3..=6);
-                        arr.0[a_idx] = <$atomic_type>::new(x);
-                        let a = &arr.0[a_idx];
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
                         a.or(y, order);
                         assert_eq!(a.load(Ordering::Relaxed), x | y);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        arr.0[a_idx] = <$atomic_type>::new(y);
-                        let a = &arr.0[a_idx];
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
                         a.or(x, order);
                         assert_eq!(a.load(Ordering::Relaxed), y | x);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                    }
-                }
-                true
-            }
-            fn quickcheck_fetch_xor(x: bool, y: bool) -> bool {
-                let mut rng = fastrand::Rng::new();
-                for &order in &helper::SWAP_ORDERINGS {
-                    for &base in &[false, true] {
-                        let mut arr = Align16([
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                        ]);
-                        let a_idx = rng.usize(3..=6);
-                        arr.0[a_idx] = <$atomic_type>::new(x);
-                        let a = &arr.0[a_idx];
-                        assert_eq!(a.fetch_xor(y, order), x);
-                        assert_eq!(a.load(Ordering::Relaxed), x ^ y);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        arr.0[a_idx] = <$atomic_type>::new(y);
-                        let a = &arr.0[a_idx];
-                        assert_eq!(a.fetch_xor(x, order), y);
-                        assert_eq!(a.load(Ordering::Relaxed), y ^ x);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
+                        arr.assert();
                     }
                 }
                 true
             }
             fn quickcheck_xor(x: bool, y: bool) -> bool {
-                let mut rng = fastrand::Rng::new();
-                for &order in &helper::SWAP_ORDERINGS {
-                    for &base in &[false, true] {
-                        let mut arr = Align16([
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                        ]);
-                        let a_idx = rng.usize(3..=6);
-                        arr.0[a_idx] = <$atomic_type>::new(x);
-                        let a = &arr.0[a_idx];
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
                         a.xor(y, order);
                         assert_eq!(a.load(Ordering::Relaxed), x ^ y);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        arr.0[a_idx] = <$atomic_type>::new(y);
-                        let a = &arr.0[a_idx];
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
                         a.xor(x, order);
                         assert_eq!(a.load(Ordering::Relaxed), y ^ x);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
+                        arr.assert();
                     }
                 }
                 true
@@ -2200,17 +2439,8 @@ macro_rules! __test_atomic_ptr {
                 assert_eq!(atom.load(Ordering::Relaxed).addr() & 1, 1);
             }
         }
+        __test_atomic_ptr_amo!();
         ::quickcheck::quickcheck! {
-            fn quickcheck_swap(x: usize, y: usize) -> bool {
-                let x = sptr::invalid_mut(x);
-                let y = sptr::invalid_mut(y);
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_eq!(a.swap(y, order), x);
-                    assert_eq!(a.swap(x, order), y);
-                }
-                true
-            }
             fn quickcheck_compare_exchange(x: usize, y: usize) -> bool {
                 let mut rng = fastrand::Rng::new();
                 let z = loop {
@@ -2222,110 +2452,63 @@ macro_rules! __test_atomic_ptr {
                 let x = sptr::invalid_mut(x);
                 let y = sptr::invalid_mut(y);
                 let z = sptr::invalid_mut(z);
-                for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_eq!(a.compare_exchange(x, y, success, failure).unwrap(), x);
-                    assert_eq!(a.load(Ordering::Relaxed), y);
-                    assert_eq!(a.compare_exchange(z, x, success, failure).unwrap_err(), y);
-                    assert_eq!(a.load(Ordering::Relaxed), y);
-                }
-                true
-            }
-            fn quickcheck_fetch_byte_add(x: usize, y: usize) -> bool {
-                let x = sptr::invalid_mut(x);
-                let y = sptr::invalid_mut::<u8>(y);
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_eq!(a.fetch_byte_add(y.addr(), order), x);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr().wrapping_add(y.addr()));
-                    let a = <$atomic_type>::new(y);
-                    assert_eq!(a.fetch_byte_add(x.addr(), order), y);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), y.addr().wrapping_add(x.addr()));
-                }
-                true
-            }
-            fn quickcheck_fetch_byte_sub(x: usize, y: usize) -> bool {
-                let x = sptr::invalid_mut(x);
-                let y = sptr::invalid_mut::<u8>(y);
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_eq!(a.fetch_byte_sub(y.addr(), order), x);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr().wrapping_sub(y.addr()));
-                    let a = <$atomic_type>::new(y);
-                    assert_eq!(a.fetch_byte_sub(x.addr(), order), y);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), y.addr().wrapping_sub(x.addr()));
-                }
-                true
-            }
-            fn quickcheck_fetch_and(x: usize, y: usize) -> bool {
-                let x = sptr::invalid_mut(x);
-                let y = sptr::invalid_mut::<u8>(y);
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_eq!(a.fetch_and(y.addr(), order), x);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr() & y.addr());
-                    let a = <$atomic_type>::new(y);
-                    assert_eq!(a.fetch_and(x.addr(), order), y);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), y.addr() & x.addr());
-                }
-                true
-            }
-            fn quickcheck_fetch_or(x: usize, y: usize) -> bool {
-                let x = sptr::invalid_mut(x);
-                let y = sptr::invalid_mut::<u8>(y);
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_eq!(a.fetch_or(y.addr(), order), x);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr() | y.addr());
-                    let a = <$atomic_type>::new(y);
-                    assert_eq!(a.fetch_or(x.addr(), order), y);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), y.addr() | x.addr());
-                }
-                true
-            }
-            fn quickcheck_fetch_xor(x: usize, y: usize) -> bool {
-                let x = sptr::invalid_mut(x);
-                let y = sptr::invalid_mut::<u8>(y);
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    assert_eq!(a.fetch_xor(y.addr(), order), x);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr() ^ y.addr());
-                    let a = <$atomic_type>::new(y);
-                    assert_eq!(a.fetch_xor(x.addr(), order), y);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), y.addr() ^ x.addr());
+                for mut arr in Array::cases() {
+                    for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.compare_exchange(x, y, success, failure).unwrap(), x);
+                        assert_eq!(a.load(Ordering::Relaxed), y);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_eq!(a.compare_exchange(z, x, success, failure).unwrap_err(), y);
+                        assert_eq!(a.load(Ordering::Relaxed), y);
+                        arr.assert();
+                    }
                 }
                 true
             }
             fn quickcheck_bit_set(x: usize, bit: u32) -> bool {
                 let x = sptr::invalid_mut(x);
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    let b = a.bit_set(bit, order);
-                    let mask = <usize>::wrapping_shl(1, bit);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr() | mask);
-                    assert_eq!(b, x.addr() & mask != 0);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        let b = a.bit_set(bit, order);
+                        let mask = <usize>::wrapping_shl(1, bit);
+                        assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr() | mask);
+                        assert_eq!(b, x.addr() & mask != 0);
+                        arr.assert();
+                    }
                 }
                 true
             }
             fn quickcheck_bit_clear(x: usize, bit: u32) -> bool {
                 let x = sptr::invalid_mut(x);
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    let b = a.bit_clear(bit, order);
-                    let mask = <usize>::wrapping_shl(1, bit);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr() & !mask);
-                    assert_eq!(b, x.addr() & mask != 0);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        let b = a.bit_clear(bit, order);
+                        let mask = <usize>::wrapping_shl(1, bit);
+                        assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr() & !mask);
+                        assert_eq!(b, x.addr() & mask != 0);
+                        arr.assert();
+                    }
                 }
                 true
             }
             fn quickcheck_bit_toggle(x: usize, bit: u32) -> bool {
                 let x = sptr::invalid_mut(x);
-                for &order in &helper::SWAP_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    let b = a.bit_toggle(bit, order);
-                    let mask = <usize>::wrapping_shl(1, bit);
-                    assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr() ^ mask);
-                    assert_eq!(b, x.addr() & mask != 0);
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        let b = a.bit_toggle(bit, order);
+                        let mask = <usize>::wrapping_shl(1, bit);
+                        assert_eq!(a.load(Ordering::Relaxed).addr(), x.addr() ^ mask);
+                        assert_eq!(b, x.addr() & mask != 0);
+                        arr.assert();
+                    }
                 }
                 true
             }
@@ -2421,29 +2604,27 @@ macro_rules! __test_atomic_int_pub {
                         break z;
                     }
                 };
-                for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
-                    let a = <$atomic_type>::new(x);
-                    #[cfg(valgrind)]
-                    if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
-                        mark_aligned_defined(&a);
+                for mut arr in Array::cases() {
+                    for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_update(success, failure, |_| Some(y)).unwrap(), x);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_eq!(a.fetch_update(success, failure, |_| Some(z)).unwrap(), y);
+                        assert_eq!(a.load(Ordering::Relaxed), z);
+                        arr.assert();
+                        let a = arr.get();
+                        assert_eq!(
+                            a.fetch_update(success, failure, |z| {
+                                if z == y { Some(z) } else { None }
+                            })
+                            .unwrap_err(),
+                            z
+                        );
+                        assert_eq!(a.load(Ordering::Relaxed), z);
+                        arr.assert();
                     }
-                    assert_eq!(
-                        a.fetch_update(success, failure, |_| Some(y))
-                        .unwrap(),
-                        x
-                    );
-                    assert_eq!(
-                        a.fetch_update(success, failure, |_| Some(z))
-                        .unwrap(),
-                        y
-                    );
-                    assert_eq!(a.load(Ordering::Relaxed), z);
-                    assert_eq!(
-                        a.fetch_update(success, failure, |z| if z == y { Some(z) } else { None })
-                        .unwrap_err(),
-                        z
-                    );
-                    assert_eq!(a.load(Ordering::Relaxed), z);
                 }
                 true
             }
@@ -2650,68 +2831,35 @@ macro_rules! __test_atomic_bool_pub {
             }
         }
         ::quickcheck::quickcheck! {
-            fn quickcheck_fetch_not(x: bool) -> bool {
-                let mut rng = fastrand::Rng::new();
-                for &order in &helper::SWAP_ORDERINGS {
-                    for &base in &[false, true] {
-                        let mut arr = Align16([
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                        ]);
-                        let a_idx = rng.usize(3..=6);
-                        arr.0[a_idx] = <$atomic_type>::new(x);
-                        let a = &arr.0[a_idx];
-                        assert_eq!(a.fetch_not(order), x);
-                        assert_eq!(a.load(Ordering::Relaxed), !x);
-                        assert_eq!(a.fetch_not(order), !x);
-                        assert_eq!(a.load(Ordering::Relaxed), x);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
+            fn quickcheck_fetch_nand(x: bool, y: bool) -> bool {
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_nand(y, order), x);
+                        assert_eq!(a.load(Ordering::Relaxed), !(x & y));
+                        arr.assert();
+                        arr.set(y);
+                        let a = arr.get();
+                        assert_eq!(a.fetch_nand(x, order), y);
+                        assert_eq!(a.load(Ordering::Relaxed), !(y & x));
+                        arr.assert();
                     }
                 }
                 true
             }
             fn quickcheck_not(x: bool) -> bool {
-                let mut rng = fastrand::Rng::new();
-                for &order in &helper::SWAP_ORDERINGS {
-                    for &base in &[false, true] {
-                        let mut arr = Align16([
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                            <$atomic_type>::new(base),
-                        ]);
-                        let a_idx = rng.usize(3..=6);
-                        arr.0[a_idx] = <$atomic_type>::new(x);
-                        let a = &arr.0[a_idx];
+                for mut arr in Array::cases() {
+                    for &order in &helper::SWAP_ORDERINGS {
+                        arr.set(x);
+                        let a = arr.get();
                         a.not(order);
                         assert_eq!(a.load(Ordering::Relaxed), !x);
+                        arr.assert();
+                        let a = arr.get();
                         a.not(order);
                         assert_eq!(a.load(Ordering::Relaxed), x);
-                        for i in 0..a_idx {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
-                        for i in a_idx + 1..arr.0.len() {
-                            assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                        }
+                        arr.assert();
                     }
                 }
                 true
@@ -3111,6 +3259,43 @@ pub(crate) const IMP_EMU_SUB_WORD_CAS: bool =
 #[inline(always)]
 pub(crate) fn mark_aligned_defined<T: ?Sized>(a: &T) {
     test_helper::valgrind::make_aligned_mem_defined::<T, 4>(a);
+}
+
+#[cfg(valgrind)]
+pub(crate) fn mark_array<A>(arr: &[A; 10], a: &A) {
+    use test_helper::valgrind::{make_aligned_mem_undefined, make_mem_defined, make_mem_no_access};
+
+    make_mem_no_access(arr);
+    if core::mem::size_of::<A>() <= 2 {
+        if IMP_EMU_SUB_WORD_CAS
+            || cfg!(any(
+                target_arch = "riscv32",
+                all(
+                    target_arch = "arm",
+                    not(any(target_feature = "v6", portable_atomic_target_feature = "v6")),
+                ),
+            ))
+        {
+            mark_aligned_defined(a);
+        } else if cfg!(any(
+            target_arch = "mips",
+            target_arch = "mips32r6",
+            target_arch = "mips64",
+            target_arch = "mips64r6",
+            target_arch = "powerpc",
+            all(
+                target_arch = "powerpc64",
+                not(any(
+                    // This is actually partword-atomics, but both enabled/disabled on the same CPUs.
+                    target_feature = "quadword-atomics",
+                    portable_atomic_target_feature = "quadword-atomics",
+                )),
+            ),
+        )) {
+            make_aligned_mem_undefined::<A, 4>(a);
+        }
+    }
+    make_mem_defined(a);
 }
 
 fn skip_should_panic_test() -> bool {

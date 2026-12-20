@@ -301,7 +301,6 @@ cfg_core_atomic!({
 mod tests {
     use super::*;
 
-    // TODO: move to tests/helper.rs
     macro_rules! test_atomic_sub_word {
         ($int_type:ident) => {
             paste::paste! {
@@ -318,165 +317,10 @@ mod tests {
             }
         };
         ($atomic_type:ty, $int_type:ident) => {
-            use crate::tests::helper::{self, *};
-            ::quickcheck::quickcheck! {
-                fn quickcheck_fetch_and(x: $int_type, y: $int_type) -> bool {
-                    let mut rng = fastrand::Rng::new();
-                    for &order in &helper::SWAP_ORDERINGS {
-                        for base in [0, !0] {
-                            let mut arr = Align16([
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                            ]);
-                            let a_idx = rng.usize(3..=6);
-                            arr.0[a_idx] = <$atomic_type>::new(x);
-                            let a = &arr.0[a_idx];
-                            assert_eq!(a.fetch_and(y, order), x);
-                            assert_eq!(a.load(Ordering::Relaxed), x & y);
-                            for i in 0..a_idx {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                            for i in a_idx + 1..arr.0.len() {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                            arr.0[a_idx] = <$atomic_type>::new(y);
-                            let a = &arr.0[a_idx];
-                            assert_eq!(a.fetch_and(x, order), y);
-                            assert_eq!(a.load(Ordering::Relaxed), y & x);
-                            for i in 0..a_idx {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                            for i in a_idx + 1..arr.0.len() {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                        }
-                    }
-                    true
-                }
-                fn quickcheck_fetch_or(x: $int_type, y: $int_type) -> bool {
-                    let mut rng = fastrand::Rng::new();
-                    for &order in &helper::SWAP_ORDERINGS {
-                        for base in [0, !0] {
-                            let mut arr = Align16([
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                            ]);
-                            let a_idx = rng.usize(3..=6);
-                            arr.0[a_idx] = <$atomic_type>::new(x);
-                            let a = &arr.0[a_idx];
-                            assert_eq!(a.fetch_or(y, order), x);
-                            assert_eq!(a.load(Ordering::Relaxed), x | y);
-                            for i in 0..a_idx {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                            for i in a_idx + 1..arr.0.len() {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                            arr.0[a_idx] = <$atomic_type>::new(y);
-                            let a = &arr.0[a_idx];
-                            assert_eq!(a.fetch_or(x, order), y);
-                            assert_eq!(a.load(Ordering::Relaxed), y | x);
-                            for i in 0..a_idx {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                            for i in a_idx + 1..arr.0.len() {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                        }
-                    }
-                    true
-                }
-                fn quickcheck_fetch_xor(x: $int_type, y: $int_type) -> bool {
-                    let mut rng = fastrand::Rng::new();
-                    for &order in &helper::SWAP_ORDERINGS {
-                        for base in [0, !0] {
-                            let mut arr = Align16([
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                            ]);
-                            let a_idx = rng.usize(3..=6);
-                            arr.0[a_idx] = <$atomic_type>::new(x);
-                            let a = &arr.0[a_idx];
-                            assert_eq!(a.fetch_xor(y, order), x);
-                            assert_eq!(a.load(Ordering::Relaxed), x ^ y);
-                            for i in 0..a_idx {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                            for i in a_idx + 1..arr.0.len() {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                            arr.0[a_idx] = <$atomic_type>::new(y);
-                            let a = &arr.0[a_idx];
-                            assert_eq!(a.fetch_xor(x, order), y);
-                            assert_eq!(a.load(Ordering::Relaxed), y ^ x);
-                            for i in 0..a_idx {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                            for i in a_idx + 1..arr.0.len() {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                        }
-                    }
-                    true
-                }
-                fn quickcheck_fetch_not(x: $int_type) -> bool {
-                    let mut rng = fastrand::Rng::new();
-                    for &order in &helper::SWAP_ORDERINGS {
-                        for base in [0, !0] {
-                            let mut arr = Align16([
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                                <$atomic_type>::new(base),
-                            ]);
-                            let a_idx = rng.usize(3..=6);
-                            arr.0[a_idx] = <$atomic_type>::new(x);
-                            let a = &arr.0[a_idx];
-                            assert_eq!(a.fetch_not(order), x);
-                            assert_eq!(a.load(Ordering::Relaxed), !x);
-                            assert_eq!(a.fetch_not(order), !x);
-                            assert_eq!(a.load(Ordering::Relaxed), x);
-                            for i in 0..a_idx {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                            for i in a_idx + 1..arr.0.len() {
-                                assert_eq!(arr.0[i].load(Ordering::Relaxed), base, "invalid value written");
-                            }
-                        }
-                    }
-                    true
-                }
-            }
+            use crate::tests::helper;
+
+            __test_atomic_array!($atomic_type, $int_type, $int_type, [0, !0]);
+            __test_atomic_fetch_bitwise!($int_type);
         };
     }
     test_atomic_sub_word!(i8);
