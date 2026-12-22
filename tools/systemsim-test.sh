@@ -4,7 +4,7 @@ set -CeEuo pipefail
 IFS=$'\n\t'
 trap -- 's=$?; printf >&2 "%s\n" "${0##*/}:${LINENO}: \`${BASH_COMMAND}\` exit with ${s}"; exit ${s}' ERR
 trap -- 'printf >&2 "%s\n" "${0##*/}: trapped SIGINT"; exit 1' SIGINT
-cd -- "$(dirname -- "$0")"/..
+CDPATH='' cd -P -- "$(dirname -- "$0")"/..
 
 # See https://github.com/taiki-e/portable-atomic/blob/HEAD/DEVELOPMENT.md#testing-powerpc64le-using-power-functional-simulator
 # for usage.
@@ -67,7 +67,7 @@ case "${cmd}" in
   emu)
     base_boot_tcl="boot-linux-ubuntu-p${power_version}"
     set -x
-    cd -- "/opt/ibm/systemsim-p${power_version}-${systemsim_version}/run/p${power_version}/linux"
+    CDPATH='' cd -P -- "/opt/ibm/systemsim-p${power_version}-${systemsim_version}/run/p${power_version}/linux"
     cp -- "${base_boot_tcl}.tcl" "${base_boot_tcl}-test.tcl"
     # For multi-threaded tests.
     sed -Ei 's/ config cpus 1/ config cpus 2/' "${base_boot_tcl}-test.tcl"
