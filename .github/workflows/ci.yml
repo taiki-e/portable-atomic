@@ -505,11 +505,11 @@ jobs:
                     lib="${src_lib##*/}"
                     sudo mv -- "${src_lib}" /opt/cross/aarch64/sysroot/lib/"${lib}"
                     (
-                      cd -- /opt/cross/aarch64/sysroot/lib
+                      CDPATH='' cd -P -- /opt/cross/aarch64/sysroot/lib
                       sudo ln -s -- "${lib}" "${lib%.*}"
                     )
                     (
-                      cd -- /opt/cross/aarch64/sysroot/usr/lib
+                      CDPATH='' cd -P -- /opt/cross/aarch64/sysroot/usr/lib
                       sudo ln -s -- ../../lib/"${lib}" "${lib}"
                       sudo ln -s -- ../../lib/"${lib}" "${lib%.*}"
                     )
@@ -1042,7 +1042,7 @@ jobs:
       # quote 1.0.42 & proc-macro2 1.0.104 requires Rust 1.68.
       # unicode-ident 1.0.23 requires Rust 1.71.
       - run: |
-          cd -- tests/avr
+          CDPATH='' cd -P -- tests/avr
           cargo generate-lockfile
           cargo update -p proc-macro2 --precise 1.0.103
           cargo update -p quote --precise 1.0.41
@@ -1072,7 +1072,7 @@ jobs:
           patch="${PWD}/tests/msp430-old-nightly/old_compiler_builtins.diff"
           (
             mkdir -p -- "${RUNNER_TEMP}"/fetch/src
-            cd -- "${RUNNER_TEMP}"/fetch
+            CDPATH='' cd -P -- "${RUNNER_TEMP}"/fetch
             printf '' >src/lib.rs
             cat >Cargo.toml <<EOF
           [package]
@@ -1090,7 +1090,7 @@ jobs:
             compiler_builtins_manifest_path="$(
               jq -er '.packages[] | select(.name == "compiler_builtins" and .version == "0.1.55") | .manifest_path' <<<"${metadata}"
             )"
-            cd -- "$(dirname -- "${compiler_builtins_manifest_path}")"
+            CDPATH='' cd -P -- "$(dirname -- "${compiler_builtins_manifest_path}")"
             patch -p1 <"${patch}"
           )
           rm -rf -- "${RUNNER_TEMP}"/fetch
