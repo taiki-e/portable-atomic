@@ -11,13 +11,13 @@ Supported platforms:
   https://github.com/gregkh/linux/commit/ffb4aa1c05645cdd50657dd605c0ad5188126533
   prctl returns EINVAL if operation is not supported, so we can safely use this on older versions.
 - glibc 2.16+ (through getauxval)
-  https://gitlab.com/gnutools/glibc/-/blob/glibc-2.16/NEWS#L83
+  https://github.com/gnutools/glibc/blob/glibc-2.16/NEWS#L83
   Always available on:
-  - aarch64 (glibc 2.17+ https://gitlab.com/gnutools/glibc/-/blob/glibc-2.17/NEWS#L36)
-  - powerpc64 (le) (glibc 2.19+ or RHEL/CentOS's patched glibc 2.17+ https://gitlab.com/gnutools/glibc/-/blob/glibc-2.19/NEWS#L108)
+  - aarch64 (glibc 2.17+ https://github.com/gnutools/glibc/blob/glibc-2.17/NEWS#L36)
+  - powerpc64 (le) (glibc 2.19+ or RHEL/CentOS's patched glibc 2.17+ https://github.com/gnutools/glibc/blob/glibc-2.19/NEWS#L108)
   Not always available on:
-  - arm (glibc 2.1+ https://gitlab.com/gnutools/glibc/-/blob/glibc-2.1/NEWS#L97)
-  - powerpc64 (be) (glibc 2.3+ https://gitlab.com/gnutools/glibc/-/blob/glibc-2.3/NEWS#L56)
+  - arm (glibc 2.1+ https://github.com/gnutools/glibc/blob/glibc-2.1/NEWS#L97)
+  - powerpc64 (be) (glibc 2.3+ https://github.com/gnutools/glibc/blob/glibc-2.3/NEWS#L56)
   Since Rust 1.64, std requires glibc 2.17+ https://blog.rust-lang.org/2022/08/01/Increasing-glibc-kernel-requirements
 - musl 1.1.0+ (through getauxval)
   https://git.musl-libc.org/cgit/musl/tree/WHATSNEW?h=v1.1.0#n1197
@@ -188,7 +188,7 @@ mod os {
             extern "C" {
                 // Defined in sys/auxv.h.
                 // https://man7.org/linux/man-pages/man3/getauxval.3.html
-                // https://gitlab.com/gnutools/glibc/-/blob/glibc-2.44/misc/sys/auxv.h
+                // https://github.com/gnutools/glibc/blob/glibc-2.44/misc/sys/auxv.h
                 // https://git.musl-libc.org/cgit/musl/tree/include/sys/auxv.h?h=v1.2.5
                 // https://github.com/wbx-github/uclibc-ng/blob/v1.0.47/include/sys/auxv.h
                 // https://android.googlesource.com/platform/bionic.git/+/refs/tags/android-16.0.0_r1/libc/include/sys/auxv.h

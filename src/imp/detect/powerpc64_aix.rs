@@ -22,7 +22,7 @@ mod ffi {
     sys_const!({
         // https://github.com/rust-lang/libc/blob/0.2.158/src/unix/aix/mod.rs#L2058
         // https://github.com/golang/go/blob/go1.26.0/src/internal/cpu/cpu_ppc64x_aix.go
-        // https://github.com/gcc-mirror/gcc/blob/releases/gcc-16.2.0/gcc/config/rs6000/driver-rs6000.cc#L376
+        // https://github.com/gnutools/gcc/blob/releases/gcc-16.2.0/gcc/config/rs6000/driver-rs6000.cc#L376
         pub(crate) const SC_IMPL: c_int = 2;
         pub(crate) const POWER_8: c_ulong = 0x10000;
         pub(crate) const POWER_9: c_ulong = 0x20000;
