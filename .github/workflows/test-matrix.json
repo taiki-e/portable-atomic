@@ -1,12 +1,13 @@
 {
   "include": [
     {
-      "rust": "1.59",
-      "target": "aarch64-unknown-freebsd"
+      "rust": "nightly",
+      "target": "x86_64-unknown-linux-gnux32",
+      "flags": "-C panic=abort -Z panic_abort_tests"
     },
     {
-      "rust": "nightly-2021-08-21",
-      "target": "aarch64-unknown-freebsd"
+      "rust": "nightly",
+      "target": "x86_64-unknown-openbsd"
     },
     {
       "rust": "stable",
@@ -15,6 +16,10 @@
     {
       "rust": "nightly",
       "target": "aarch64-unknown-freebsd"
+    },
+    {
+      "rust": "nightly",
+      "target": "aarch64-unknown-netbsd"
     }
   ]
 }

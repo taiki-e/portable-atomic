@@ -23,10 +23,11 @@ bail() {
 targets=(
   # # x86_64
   # x86_64-unknown-linux-gnu
-  # x86_64-unknown-linux-gnux32
+  x86_64-unknown-linux-gnux32
   # x86_64-apple-darwin
   # x86_64-pc-windows-msvc
   # x86_64-pc-windows-gnu
+  x86_64-unknown-openbsd
 
   # # x86
   # i586-unknown-linux-gnu
@@ -42,6 +43,7 @@ targets=(
   # aarch64-unknown-linux-musl   # Linux (musl)
   # aarch64-linux-android        # Android
   aarch64-unknown-freebsd      # FreeBSD
+  aarch64-unknown-netbsd       # NetBSD
   # aarch64_be-unknown-linux-gnu # Linux (glibc) big
 
   # # arm64ec
@@ -314,10 +316,12 @@ for target in "${targets[@]}"; do
     x86_64-apple-darwin | x86_64-pc-windows-gnu | i586-unknown-linux-gnu | i686-pc-windows-msvc | aarch64-apple-ios-macabi | aarch64-pc-windows-msvc | aarch64-pc-windows-gnullvm) test_only_on_nightly=1 ;;
     # We test only one version because we have no architecture-specific code for these.
     arm-unknown-linux-gnueabi | armv7-unknown-linux-gnueabi) test_only_on_nightly=1 ;;
+    # tier 3
+    aarch64-unknown-netbsd | *-openbsd*) test_only_on_nightly=1 ;;
   esac
   test_only_on_stable_and_nightly=''
   case "${target}" in
-    *-android* | *-linux-musl* | x86_64-pc-windows-msvc) test_only_on_stable_and_nightly=1 ;;
+    *-android* | *-freebsd* | *-linux-musl* | x86_64-pc-windows-msvc) test_only_on_stable_and_nightly=1 ;;
   esac
 
   if [[ -z "${test_only_on_nightly}" ]] && [[ -z "${test_only_on_stable_and_nightly}" ]]; then
