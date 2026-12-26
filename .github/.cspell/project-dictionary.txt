@@ -63,6 +63,7 @@ definedness
 devkitc
 devkitm
 dlsym
+DYLD
 ecall
 Espressif
 espup

@@ -73,6 +73,7 @@ case "${1:-}" in
     ;;
 esac
 target=''
+target_flags=()
 build_std=()
 release=()
 tests=()
@@ -367,41 +368,48 @@ run() {
     CARGO_PROFILE_RELEASE_LTO=fat \
     x_cargo test ${build_std[@]+"${build_std[@]}"} --release --tests "$@"
 
-  # cargo-careful only supports nightly. rustc-build-sysroot doesn't work on old nightly (at least on nightly-2022-08-12 - 1.65.0-nightly).
-  if [[ "${rustc_minor_version}" -ge 66 ]] && [[ -n "${nightly}" ]] && type -P cargo-careful >/dev/null && [[ "${cargo}" == "cargo" ]]; then
-    # Since nightly-2022-12-23, -Z build-std + -Z randomize-layout + release mode on Windows
-    # sometimes causes segfault in build script or proc-macro.
-    if [[ "${target}" == *"-windows"* ]]; then
-      randomize_layout=''
-    fi
-    flags="${randomize_layout}"
-    case "${target}" in
-      *-linux-musl*) flags+=" -C target-feature=-crt-static" ;;
-    esac
-    skip=''
-    case "${target}" in
-      arm64ec-pc-windows-msvc)
-        if [[ "${rustc_minor_version}" -lt 84 ]]; then
-          # LINK : fatal error LNK1000: unknown error at 00007FF6ABEA2DE8; consult documentation for technical support options
-          skip=1
-        fi
-        ;;
-    esac
-    if [[ -z "${skip}" ]]; then
-      if [[ ${#build_std[@]} -gt 0 ]]; then
-        CARGO_TARGET_DIR="${target_dir}/careful" \
-          RUSTFLAGS="${RUSTFLAGS:-}${flags}" \
-          RUSTDOCFLAGS="${RUSTDOCFLAGS:-}${flags}" \
-          x_cargo careful test -Z doctest-xcompile ${release[@]+"${release[@]}"} ${tests[@]+"${tests[@]}"} "$@"
-      else
-        # -Z doctest-xcompile is already passed
-        CARGO_TARGET_DIR="${target_dir}/careful" \
-          RUSTFLAGS="${RUSTFLAGS:-}${flags}" \
-          RUSTDOCFLAGS="${RUSTDOCFLAGS:-}${flags}" \
-          x_cargo careful test ${release[@]+"${release[@]}"} ${tests[@]+"${tests[@]}"} "$@"
+  if [[ "${cmd}" != 'test' || -z "${nightly}" || "${cargo}" != 'cargo' ]] \
+    || [[ ${rustc_minor_version} -lt 66 ]]; then
+    return
+  fi
+  case "${target}" in
+    # The sanitizer targets have their own standard library configuration.
+    *-linux-gnuasan | *-linux-gnumsan | *-linux-gnutsan) return ;;
+    arm64ec-pc-windows-msvc)
+      if [[ ${rustc_minor_version} -lt 84 ]]; then
+        # LINK : fatal error LNK1000: unknown error at 00007FF6ABEA2DE8; consult documentation for technical support options
+        return
       fi
+      ;;
+  esac
+
+  local extra_args=(-Z build-std)
+  if [[ ${#build_std[@]} -gt 0 ]]; then
+    extra_args=("${build_std[@]}")
+  fi
+  if [[ ${#target_flags[@]} -eq 0 ]]; then
+    extra_args+=(--target "${host}")
+  fi
+  # https://github.com/RalfJung/cargo-careful/blob/v0.4.10/src/main.rs#L15
+  local checks='-C debug-assertions=on -Z extra-const-ub-checks -Z strict-init-checks --cfg careful'
+  local developer_dir
+  if [[ "${host}" == *-darwin* && "${target}" == *-darwin* ]] && developer_dir=$(xcode-select --print-path); then
+    local checker="${developer_dir}/usr/lib/libMainThreadChecker.dylib"
+    if [[ -f "${checker}" ]]; then
+      extra_args+=(--config "env.DYLD_INSERT_LIBRARIES='${checker}'")
     fi
   fi
+  local flags="${randomize_layout}"
+  case "${target}" in
+    # Since nightly-2022-12-23, -Z build-std + -Z randomize-layout + release mode on Windows
+    # sometimes causes segfault in build script or proc-macro.
+    *-windows-*) flags='' ;;
+    *-linux-musl*) flags+=" -C target-feature=-crt-static" ;;
+  esac
+  CARGO_TARGET_DIR="${target_dir}/careful" \
+    RUSTFLAGS="${checks} ${RUSTFLAGS:-}${flags}" \
+    RUSTDOCFLAGS="${checks} ${RUSTDOCFLAGS:-}${flags}" \
+    x_cargo test "${extra_args[@]}" ${release[@]+"${release[@]}"} ${tests[@]+"${tests[@]}"} "$@"
 }
 
 run ${cargo_options[@]+"${cargo_options[@]}"} "${args[@]}" ${rest_cargo_options[@]+"${rest_cargo_options[@]}"}
