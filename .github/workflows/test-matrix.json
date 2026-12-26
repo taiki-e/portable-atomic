@@ -7,7 +7,19 @@
     },
     {
       "rust": "nightly",
+      "target": "x86_64-unknown-freebsd"
+    },
+    {
+      "rust": "nightly",
+      "target": "x86_64-unknown-netbsd"
+    },
+    {
+      "rust": "nightly",
       "target": "x86_64-unknown-openbsd"
+    },
+    {
+      "rust": "nightly",
+      "target": "x86_64-unknown-dragonfly"
     },
     {
       "rust": "stable",
@@ -20,6 +32,22 @@
     {
       "rust": "nightly",
       "target": "aarch64-unknown-netbsd"
+    },
+    {
+      "rust": "nightly",
+      "target": "aarch64-unknown-openbsd"
+    },
+    {
+      "rust": "nightly",
+      "target": "powerpc64-unknown-freebsd"
+    },
+    {
+      "rust": "nightly",
+      "target": "powerpc64le-unknown-freebsd"
+    },
+    {
+      "rust": "nightly",
+      "target": "powerpc64-unknown-openbsd"
     }
   ]
 }

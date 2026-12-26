@@ -382,13 +382,7 @@ jobs:
   #     matrix:
   #       include:
   #         # We don't test x86_64 here because there is no OS-specific code on x86_64.
-  #         # FreeBSD/NetBSD is covered by test job.
-  #         - target: aarch64-unknown-openbsd
-  #           os: openbsd
-  #           version: '8.0'
-  #         - target: aarch64-unknown-openbsd
-  #           os: openbsd
-  #           version: '7.5' # no elf_aux_info
+  #         # FreeBSD/NetBSD/OpenBSD is covered by test job.
   #         - target: aarch64-unknown-illumos
   #           os: omnios
   #           version: 'r151060'
@@ -543,56 +537,6 @@ jobs:
   #         sshpass -p "" ssh -p 10022 root@localhost /debug -- aarch64
   #         kill -- "${qemu_pid}"
   #       if: matrix.os == 'omnios'
-
-  # # test arch unsupported by cross-platform-actions
-  # test-vm-powerpc64-freebsd:
-  #   name: test (powerpc64-unknown-freebsd${{ matrix.version }})
-  #   # needs: tidy
-  #   strategy:
-  #     fail-fast: false
-  #     matrix:
-  #       include:
-  #         - { version: '13.5', toolchain: '13' }
-  #         - { version: '14.5', toolchain: '14' }
-  #         - { version: '15.1', toolchain: '15' }
-  #   runs-on: ubuntu-24.04
-  #   timeout-minutes: 30
-  #   steps:
-  #     - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
-  #     - uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519 # v2.90.5
-  #       with:
-  #         tool: rust@nightly+rust-src
-  #         fallback: none
-  #     - uses: taiki-e/setup-cross-toolchain-action@bb4ab374fb6e4e4089d3805d64a8798b6f02e3ff
-  #       with:
-  #         target: powerpc64-unknown-freebsd@${{ matrix.toolchain }}
-  #         runner: none
-  #     - run: |
-  #         export RUSTFLAGS="${RUSTFLAGS} --cfg qemu"
-  #         binary_path=$(
-  #           ./tools/test.sh build --features std ${BUILD_STD:-} --target powerpc64-unknown-freebsd -r
-  #         )
-  #         mv -- "${binary_path}" ./release
-  #         binary_path=$(
-  #           RUSTFLAGS="${RUSTFLAGS} -C target-feature=+crt-static" \
-  #             ./tools/test.sh build --features std ${BUILD_STD:-} --target powerpc64-unknown-freebsd -r
-  #         )
-  #         mv -- "${binary_path}" ./release-static
-  #         cargo clean
-  #     - uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
-  #       with:
-  #         envs: CARGO_INCREMENTAL CARGO_NET_RETRY CARGO_TERM_COLOR RUST_BACKTRACE RUST_TEST_THREADS RUSTDOCFLAGS RUSTFLAGS RUSTUP_MAX_RETRIES PORTABLE_ATOMIC_DENY_WARNINGS TEST_FEATURES
-  #         arch: powerpc64
-  #         release: ${{ matrix.version }}
-  #         usesh: true
-  #         copyback: false
-  #         run: |
-  #           # shellcheck disable=SC3040,SC3041
-  #           set -CeEuxo pipefail
-  #           export CI=true
-  #           # VM is very slow, so only test OS-specific code and code using them.
-  #           ./release powerpc64
-  #           ./release-static powerpc64
 
   # test-vm-fuchsia:
   #   name: test (${{ matrix.target }})

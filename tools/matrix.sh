@@ -27,7 +27,10 @@ targets=(
   # x86_64-apple-darwin
   # x86_64-pc-windows-msvc
   # x86_64-pc-windows-gnu
+  x86_64-unknown-freebsd
+  x86_64-unknown-netbsd
   x86_64-unknown-openbsd
+  x86_64-unknown-dragonfly
 
   # # x86
   # i586-unknown-linux-gnu
@@ -44,6 +47,7 @@ targets=(
   # aarch64-linux-android        # Android
   aarch64-unknown-freebsd      # FreeBSD
   aarch64-unknown-netbsd       # NetBSD
+  aarch64-unknown-openbsd
   # aarch64_be-unknown-linux-gnu # Linux (glibc) big
 
   # # arm64ec
@@ -87,6 +91,9 @@ targets=(
   # powerpc-unknown-linux-gnu
   # powerpc64-unknown-linux-gnu
   # powerpc64le-unknown-linux-gnu
+  powerpc64-unknown-freebsd
+  powerpc64le-unknown-freebsd
+  powerpc64-unknown-openbsd
 
   # # riscv
   # riscv32gc-unknown-linux-gnu
@@ -313,11 +320,11 @@ for target in "${targets[@]}"; do
     x86_64-unknown-linux-gnux32) test_only_on_nightly=1 ;;
     # We have architecture-specific code for these, but OS-specific code are
     # also tested by other targets or have no OS-specific code.
-    x86_64-apple-darwin | x86_64-pc-windows-gnu | i586-unknown-linux-gnu | i686-pc-windows-msvc | aarch64-apple-ios-macabi | aarch64-pc-windows-msvc | aarch64-pc-windows-gnullvm) test_only_on_nightly=1 ;;
+    x86_64-apple-darwin | x86_64-pc-windows-gnu | x86_64-unknown-freebsd | x86_64-unknown-netbsd | i586-unknown-linux-gnu | i686-pc-windows-msvc | aarch64-apple-ios-macabi | aarch64-pc-windows-msvc | aarch64-pc-windows-gnullvm) test_only_on_nightly=1 ;;
     # We test only one version because we have no architecture-specific code for these.
     arm-unknown-linux-gnueabi | armv7-unknown-linux-gnueabi) test_only_on_nightly=1 ;;
     # tier 3
-    aarch64-unknown-netbsd | *-openbsd*) test_only_on_nightly=1 ;;
+    powerpc*-freebsd | aarch64-unknown-netbsd | *-openbsd* | *-dragonfly*) test_only_on_nightly=1 ;;
   esac
   test_only_on_stable_and_nightly=''
   case "${target}" in
