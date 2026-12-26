@@ -31,6 +31,8 @@ targets=(
   x86_64-unknown-netbsd
   x86_64-unknown-openbsd
   x86_64-unknown-dragonfly
+  x86_64-unknown-illumos
+  x86_64-unknown-fuchsia
 
   # # x86
   # i586-unknown-linux-gnu
@@ -48,6 +50,7 @@ targets=(
   aarch64-unknown-freebsd      # FreeBSD
   aarch64-unknown-netbsd       # NetBSD
   aarch64-unknown-openbsd
+  aarch64-unknown-fuchsia
   # aarch64_be-unknown-linux-gnu # Linux (glibc) big
 
   # # arm64ec
@@ -328,7 +331,7 @@ for target in "${targets[@]}"; do
   esac
   test_only_on_stable_and_nightly=''
   case "${target}" in
-    *-android* | *-freebsd* | *-linux-musl* | x86_64-pc-windows-msvc) test_only_on_stable_and_nightly=1 ;;
+    *-linux-musl* | *-android* | *-freebsd* | *-illumos* | *-fuchsia* | x86_64-pc-windows-msvc) test_only_on_stable_and_nightly=1 ;;
   esac
 
   if [[ -z "${test_only_on_nightly}" ]] && [[ -z "${test_only_on_stable_and_nightly}" ]]; then

@@ -124,10 +124,10 @@ jobs:
           printf 'cfgs=%s\n' ",${cfgs//$'\n'/,}," >>"${GITHUB_OUTPUT}"
         env:
           TARGET: ${{ matrix.target }}
-      - uses: taiki-e/setup-cross-toolchain-action@bb4ab374fb6e4e4089d3805d64a8798b6f02e3ff
+      - uses: taiki-e/setup-cross-toolchain-action@24a96f35108cb61f25ac23e83860069614aa6d33
         with:
           target: ${{ matrix.target }}
-          runner: ${{ contains(matrix.target, 'bsd') && 'qemu-system' || '' }}
+          runner: ${{ (contains(matrix.target, 'bsd') || contains(matrix.target, '-dragonfly') || contains(matrix.target, '-illumos') || contains(matrix.target, '-fuchsia')) && 'qemu-system' || '' }}
         if: steps.prepare.outputs.target-not-host == 'true'
       - run: |
           target_lower="${TARGET//-/_}"
@@ -173,8 +173,8 @@ jobs:
             case "${TARGET}" in
               # TODO(f128):
               # linux: undefined reference to `f{maximum,minimum}_numl' (symbols added in glibc 2.35)
-              # windows: unresolved external symbol exp2f128 referenced in function
-              armeb-unknown-linux-gnueabi | riscv32gc-unknown-linux-gnu | *-windows*) ;;
+              # QuickCheck needs exp2f128, which is missing on powerpc64le FreeBSD and Windows.
+              armeb-unknown-linux-gnueabi | powerpc64le-unknown-freebsd | riscv32gc-unknown-linux-gnu | *-windows*) ;;
               *) rustflags+=' --cfg portable_atomic_unstable_f128 --cfg quickcheck_unstable_f128 --cfg rand_unstable_f128' ;;
             esac
           fi
@@ -220,18 +220,19 @@ jobs:
           RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }} --cfg portable_atomic_no_outline_atomics
           RUSTFLAGS: ${{ env.RUSTFLAGS }} --cfg portable_atomic_no_outline_atomics
         if: startsWith(matrix.target, 'x86_64') || ((startsWith(matrix.target, 'aarch64') || startsWith(matrix.target, 'arm64')) || startsWith(matrix.target, 'powerpc64-')) || startsWith(matrix.target, 'armv4t') || startsWith(matrix.target, 'armv5te') || matrix.target == 'arm-linux-androideabi' || startsWith(matrix.target, 'riscv')
-      # powerpc64 and RISC-V are skipped because tested below.
+      # The BSD VMs use a fixed POWER9 CPU and ignore QEMU_CPU.
+      # Exercise the fallback with feature detection disabled instead.
       - run: tools/test.sh -vv --tests ${TARGET:-} ${BUILD_STD:-}
         env:
           # Note: detect_false cfg is intended to make it easy for developers to test
           # cases where features usually available is not available, and is not a public API.
           RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }} --cfg portable_atomic_test_detect_false
           RUSTFLAGS: ${{ env.RUSTFLAGS }} --cfg portable_atomic_test_detect_false
-        if: startsWith(matrix.target, 'x86_64') || (startsWith(matrix.target, 'aarch64') || startsWith(matrix.target, 'arm64')) && !(contains(matrix.target, '-musl') && matrix.flags == '') || startsWith(matrix.target, 'armv4t') || startsWith(matrix.target, 'armv5te') || matrix.target == 'arm-linux-androideabi'
+        if: startsWith(matrix.target, 'x86_64') || (startsWith(matrix.target, 'powerpc64-') && endsWith(matrix.target, 'bsd')) || (startsWith(matrix.target, 'aarch64') || startsWith(matrix.target, 'arm64')) && !(contains(matrix.target, '-musl') && matrix.flags == '') || startsWith(matrix.target, 'armv4t') || startsWith(matrix.target, 'armv5te') || matrix.target == 'arm-linux-androideabi'
       - run: tools/test.sh -vv --tests ${TARGET:-} ${BUILD_STD:-}
         env:
           QEMU_CPU: power7 # no quadword-atomics
-        if: startsWith(matrix.target, 'powerpc64-')
+        if: startsWith(matrix.target, 'powerpc64-') && !endsWith(matrix.target, 'bsd')
       - run: tools/test.sh -vv --tests ${TARGET:-} ${BUILD_STD:-}
         env:
           RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }}
@@ -246,13 +247,14 @@ jobs:
           QEMU_CPU: ${{ contains(matrix.flags, 'codegen-backend=cranelift') && 'rv64,zacas=false' || 'sifive-u54' }} # no zacas
         if: startsWith(matrix.target, 'riscv64')
       # portable_atomic_outline_atomics only affects AArch64 non-glibc-Linux, powerpc64, and RISC-V Linux.
+      # BSD already enables outline atomics by default on powerpc64.
       # powerpc64le- (little-endian) is skipped because it is pwr8 by default
       # RISC-V Linux is skipped because outline-atomics is enabled by default.
       - run: tools/test.sh -vv --tests ${TARGET:-} ${BUILD_STD:-}
         env:
           RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }} --cfg portable_atomic_outline_atomics
           RUSTFLAGS: ${{ env.RUSTFLAGS }} --cfg portable_atomic_outline_atomics
-        if: (startsWith(matrix.target, 'aarch64') || startsWith(matrix.target, 'arm64')) && contains(matrix.target, '-musl') && matrix.flags == '' || startsWith(matrix.target, 'powerpc64-')
+        if: (startsWith(matrix.target, 'aarch64') || startsWith(matrix.target, 'arm64')) && contains(matrix.target, '-musl') && matrix.flags == '' || (startsWith(matrix.target, 'powerpc64-') && !endsWith(matrix.target, 'bsd'))
       # powerpc64 is skipped because tested below.
       - run: tools/test.sh -vv --tests ${TARGET:-} ${BUILD_STD:-}
         env:
@@ -266,7 +268,7 @@ jobs:
           RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }} --cfg portable_atomic_outline_atomics
           RUSTFLAGS: ${{ env.RUSTFLAGS }} --cfg portable_atomic_outline_atomics
           QEMU_CPU: power7 # no quadword-atomics
-        if: startsWith(matrix.target, 'powerpc64-')
+        if: startsWith(matrix.target, 'powerpc64-') && !endsWith(matrix.target, 'bsd')
 
       # x86_64 +cmpxchg16b
       - run: tools/test.sh -vv --tests ${TARGET:-} ${BUILD_STD:-}
@@ -288,26 +290,27 @@ jobs:
           RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }} -C target-feature=+avx
           RUSTFLAGS: ${{ env.RUSTFLAGS }} -C target-feature=+avx
         if: startsWith(matrix.target, 'x86_64') && !contains(matrix.target, '-darwin')
+      # The OpenBSD VM uses a Cortex-A72, which has no LSE.
       # aarch64 +lse
       - run: tools/test.sh -vv --tests ${TARGET:-} ${BUILD_STD:-}
         env:
           RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }} -C target-feature=+lse
           RUSTFLAGS: ${{ env.RUSTFLAGS }} -C target-feature=+lse
-        if: (startsWith(matrix.target, 'aarch64') || startsWith(matrix.target, 'arm64')) && !contains(steps.prepare.outputs.cfgs, ',target_feature="lse",')
+        if: matrix.target != 'aarch64-unknown-openbsd' && (startsWith(matrix.target, 'aarch64') || startsWith(matrix.target, 'arm64')) && !contains(steps.prepare.outputs.cfgs, ',target_feature="lse",')
       # aarch64 +lse,+lse2
       # macOS is skipped because it is +lse,+lse2 by default
       - run: tools/test.sh -vv --tests ${TARGET:-} ${BUILD_STD:-}
         env:
           RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }} -C target-feature=+lse,+lse2
           RUSTFLAGS: ${{ env.RUSTFLAGS }} -C target-feature=+lse,+lse2
-        if: (startsWith(matrix.target, 'aarch64') || startsWith(matrix.target, 'arm64')) && !contains(matrix.target, '-darwin')
+        if: matrix.target != 'aarch64-unknown-openbsd' && (startsWith(matrix.target, 'aarch64') || startsWith(matrix.target, 'arm64')) && !contains(matrix.target, '-darwin')
       # aarch64 +lse2,+lse128
       - run: tools/test.sh -vv --tests ${TARGET:-} ${BUILD_STD:-}
         env:
           RUSTDOCFLAGS: ${{ env.RUSTDOCFLAGS }} -C target-feature=+lse2,+lse128
           RUSTFLAGS: ${{ env.RUSTFLAGS }} -C target-feature=+lse2,+lse128
         # Only QEMU supports this, so skip other runners.
-        if: (startsWith(matrix.target, 'aarch64') || startsWith(matrix.target, 'arm64')) && runner.arch != 'ARM64'
+        if: matrix.target != 'aarch64-unknown-openbsd' && (startsWith(matrix.target, 'aarch64') || startsWith(matrix.target, 'arm64')) && runner.arch != 'ARM64'
       # powerpc64 pwr7
       # powerpc64- (big-endian) is skipped because it is pre-pwr8 by default
       - run: tools/test.sh -vv --tests ${TARGET:-} ${BUILD_STD:-}
@@ -374,7 +377,7 @@ jobs:
         # -Z direct-minimal-versions requires Cargo 1.70.
         if: (!(startsWith(matrix.rust, '1.5') || startsWith(matrix.rust, '1.6') || startsWith(matrix.rust, 'nightly-2021') || startsWith(matrix.rust, 'nightly-2022') || startsWith(matrix.rust, 'nightly-2023')))
 
-  # test-vm:
+  # test-aarch64-illumos:
   #   name: test (${{ matrix.target }}${{ matrix.os != 'omnios' && matrix.version || '' }})
   #   needs: tidy
   #   strategy:
@@ -536,216 +539,6 @@ jobs:
   #         sshpass -p "" ssh -p 10022 root@localhost chmod +x /debug
   #         sshpass -p "" ssh -p 10022 root@localhost /debug -- aarch64
   #         kill -- "${qemu_pid}"
-  #       if: matrix.os == 'omnios'
-
-  # test-vm-fuchsia:
-  #   name: test (${{ matrix.target }})
-  #   needs: tidy
-  #   strategy:
-  #     fail-fast: false
-  #     matrix:
-  #       target:
-  #         # We don't test x86_64 here because there is no OS-specific code on x86_64.
-  #         - aarch64-unknown-fuchsia
-  #   runs-on: ubuntu-24.04
-  #   timeout-minutes: 30
-  #   steps:
-  #     - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
-  #     - uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519 # v2.90.5
-  #       with:
-  #         tool: rust@nightly+${{ matrix.target }}
-  #         fallback: none
-  #     # Refs:
-  #     # - https://github.com/rust-lang/rust/blob/1.100.0/src/doc/rustc/src/platform-support/fuchsia.md
-  #     # - https://github.com/rust-lang/rust/blob/1.100.0/src/ci/docker/scripts/fuchsia-test-runner.py
-  #     - run: |
-  #         retry() {
-  #           for i in {1..10}; do
-  #             if "$@"; then
-  #               return 0
-  #             else
-  #               sleep "${i}"
-  #             fi
-  #           done
-  #           "$@"
-  #         }
-  #         bail() {
-  #           printf >&2 'error: %s\n' "$*"
-  #           exit 1
-  #         }
-
-  #         # https://github.com/rust-lang/rust/blob/1.100.0/src/ci/docker/scripts/build-fuchsia-toolchain.sh#L7
-  #         sdk_id='version:33.20260909.5.1'
-  #         sdk_sha='5d82a1ba625e91e0e93cf4f718dfde7e5c0fb833f83e95b8d8c00e3a3fe4f02e'
-  #         sdk_path="${RUNNER_TEMP}/fuchsia-sdk"
-  #         tmp_dir="${RUNNER_TEMP}/fuchsia-test"
-  #         mkdir -p -- "${tmp_dir}"/{home,ffx-isolate,output}
-  #         tool_dir="${sdk_path}/tools/x64"
-  #         rest_cargo_options=(--test-threads=1)
-  #         case "${TARGET}" in
-  #           aarch64*)
-  #             target_arch=arm64
-  #             product_name=terminal.qemu-"${target_arch}"
-  #             emulator_dev_config_path="${tmp_dir}/emulator-dev-config.json"
-  #             printf '{"args":["-cpu","cortex-a76"]}\n' >"${emulator_dev_config_path}"
-  #             emulator_options=(
-  #               --engine qemu --accel none
-  #               --dev-config "${emulator_dev_config_path}"
-  #             )
-  #             # VM is very slow, so only test OS-specific code and code using them.
-  #             rest_cargo_options+=(aarch64)
-  #             ;;
-  #           *) bail "unrecognized target '${TARGET}'" ;;
-  #         esac
-  #         retry curl --proto '=https' --tlsv1.2 -fsSL --retry 10 -o "${sdk_path}.zip" "https://chrome-infra-packages.appspot.com/dl/fuchsia/sdk/core/linux-amd64/+/${sdk_id}"
-  #         sha256sum -c - <<<"${sdk_sha}  ${sdk_path}.zip"
-  #         sdk_exclude=('.build-id/*' 'docs/*' 'obj/*' 'packages/*' 'tools/arm64/*')
-  #         for arch in arm64 riscv64 x64; do
-  #           [[ "${arch}" == "${target_arch}" ]] || sdk_exclude+=("arch/${arch}/*")
-  #         done
-  #         unzip -q "${sdk_path}.zip" -x "${sdk_exclude[@]}" -d "${sdk_path}"
-  #         rm -f -- "${sdk_path}.zip"
-
-  #         sdk_version=$(jq -er '.id' "${sdk_path}/meta/manifest.json")
-  #         package_dir="${tmp_dir}/package"
-  #         test_output_dir="${tmp_dir}/output"
-  #         emulator_log_path="${tmp_dir}/emulator.log"
-  #         ffx_daemon_log_path="${tmp_dir}/ffx-daemon.log"
-  #         test_repo_name=fuchsia-test
-  #         repo_dir="${tmp_dir}/${test_repo_name}"
-  #         local_pb_path="${tmp_dir}/product-bundle"
-  #         ffx() {
-  #           env \
-  #             HOME="${tmp_dir}/home" \
-  #             FFX_ISOLATE_DIR="${tmp_dir}/ffx-isolate" \
-  #             TMP="${tmp_dir}" \
-  #             TEMP="${tmp_dir}" \
-  #             TMPDIR="${tmp_dir}" \
-  #             TEMPDIR="${tmp_dir}" \
-  #             "${tool_dir}/ffx" "$@"
-  #         }
-
-  #         cleanup() {
-  #           local status=$?
-  #           if [[ "${status}" != '0' ]]; then
-  #             if [[ -f "${emulator_log_path}" ]]; then
-  #               printf '============== emulator logs ==============\n'
-  #               cat -- "${emulator_log_path}"
-  #             fi
-  #             if [[ -f "${ffx_daemon_log_path}" ]]; then
-  #               printf '============== ffx daemon log =============\n'
-  #               cat -- "${ffx_daemon_log_path}"
-  #             fi
-  #           fi
-  #           ffx emu stop || true
-  #           ffx repository server stop "${test_repo_name}" || true
-  #           ffx daemon stop || true
-  #           exit "${status}"
-  #         }
-  #         trap -- cleanup EXIT
-
-  #         ffx daemon start &>"${ffx_daemon_log_path}" &
-  #         ffx config analytics disable
-  #         ffx config set log.enabled true
-  #         ffx config set log.dir "${tmp_dir}"
-  #         ffx config set test.is_isolated true
-  #         ffx config set test.experimental_structured_output true
-  #         transfer_manifest_url=$(
-  #           ffx --machine json product lookup \
-  #             "${product_name}" \
-  #             "${sdk_version}" \
-  #             --base-url "gs://fuchsia/development/${sdk_version}" \
-  #             | jq -er '.transfer_manifest_url'
-  #         )
-  #         ffx product download "${transfer_manifest_url}" "${local_pb_path}"
-
-  #         ffx emu start \
-  #           "${local_pb_path}" \
-  #           --headless \
-  #           --log "${emulator_log_path}" \
-  #           --net auto \
-  #           --startup-timeout 600 \
-  #           "${emulator_options[@]}"
-
-  #         ffx repository create "${repo_dir}"
-  #         ffx repository server start \
-  #           --background \
-  #           --address '[::]:0' \
-  #           --repo-path "${repo_dir}" \
-  #           --repository "${test_repo_name}"
-  #         ffx target repository register --repository "${test_repo_name}"
-
-  #         target_libdir=$(rustc --print target-libdir --target "${TARGET}")
-  #         libstd_name=$(basename -- "$(ls -- "${target_libdir}"/libstd-*.so)")
-  #         export RUSTFLAGS="${RUSTFLAGS:-} --cfg qemu -L native=${sdk_path}/arch/${target_arch}/lib -L native=${sdk_path}/arch/${target_arch}/sysroot/lib"
-  #         binary_path=$(./tools/test.sh build --target "${TARGET}" --release)
-
-  #         package_name=t
-  #         mkdir -p -- "${package_dir}/meta" "${test_output_dir}"
-  #         cml_path="${package_dir}/meta/${package_name}.cml"
-  #         cm_path="${package_dir}/meta/${package_name}.cm"
-  #         manifest_path="${package_dir}/${package_name}.manifest"
-
-  #         cat >"${package_dir}/meta/package" <<EOF
-  #         {
-  #           "name": "${package_name}",
-  #           "version": "0"
-  #         }
-  #         EOF
-  #         cat >"${manifest_path}" <<EOF
-  #         meta/package=${package_dir}/meta/package
-  #         meta/${package_name}.cm=${cm_path}
-  #         bin/${package_name}=${binary_path}
-  #         lib/${libstd_name}=${target_libdir}/${libstd_name}
-  #         lib/ld.so.1=${sdk_path}/arch/${target_arch}/sysroot/dist/lib/ld.so.1
-  #         lib/libfdio.so=${sdk_path}/arch/${target_arch}/dist/libfdio.so
-  #         EOF
-  #         cat >"${cml_path}" <<EOF
-  #         {
-  #             program: {
-  #                 runner: "elf_test_runner",
-  #                 binary: "bin/${package_name}",
-  #                 forward_stderr_to: "log",
-  #                 forward_stdout_to: "log",
-  #                 environ: [
-  #                     "RUST_BACKTRACE=${RUST_BACKTRACE:-0}",
-  #                     "RUST_TEST_THREADS=${RUST_TEST_THREADS:-1}",
-  #                     "RUST_TEST_TMPDIR=/tmp",
-  #                 ],
-  #             },
-  #             capabilities: [
-  #                 { protocol: "fuchsia.test.Suite" },
-  #             ],
-  #             expose: [
-  #                 { protocol: "fuchsia.test.Suite", from: "self" },
-  #             ],
-  #         }
-  #         EOF
-
-  #         "${tool_dir}/cmc" compile "${cml_path}" --output "${cm_path}"
-  #         api_level=$(ffx --machine json version | jq -er '.tool_version.api_level')
-  #         ffx package build "${manifest_path}" -o "${package_dir}" --api-level "${api_level}"
-  #         ffx repository publish --package "${package_dir}/package_manifest.json" "${repo_dir}"
-
-  #         ffx_status=0
-  #         ffx test run \
-  #           "fuchsia-pkg://${test_repo_name}/${package_name}#meta/${package_name}.cm" \
-  #           --min-severity-logs TRACE \
-  #           --output-directory "${test_output_dir}" \
-  #           -- \
-  #           "${rest_cargo_options[@]}" \
-  #           || ffx_status=$?
-
-  #         run_summary_path="${test_output_dir}/run_summary.json"
-  #         if [[ ! -f "${run_summary_path}" ]]; then
-  #           bail "failed to open test run summary (${run_summary_path}) (ffx exit with ${ffx_status})"
-  #         fi
-  #         outcome=$(jq -er '.data.suites[0].cases[0].outcome' "${run_summary_path}")
-  #         if [[ "${outcome}" != 'PASSED' ]]; then
-  #           bail "test failed: ${outcome} (ffx exit with ${ffx_status})"
-  #         fi
-  #       env:
-  #         TARGET: ${{ matrix.target }}
 
   # build:
   #   name: build (${{ matrix.name || matrix.rust }})

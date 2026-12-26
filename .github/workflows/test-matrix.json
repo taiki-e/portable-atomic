@@ -23,6 +23,22 @@
     },
     {
       "rust": "stable",
+      "target": "x86_64-unknown-illumos"
+    },
+    {
+      "rust": "nightly",
+      "target": "x86_64-unknown-illumos"
+    },
+    {
+      "rust": "stable",
+      "target": "x86_64-unknown-fuchsia"
+    },
+    {
+      "rust": "nightly",
+      "target": "x86_64-unknown-fuchsia"
+    },
+    {
+      "rust": "stable",
       "target": "aarch64-unknown-freebsd"
     },
     {
@@ -36,6 +52,14 @@
     {
       "rust": "nightly",
       "target": "aarch64-unknown-openbsd"
+    },
+    {
+      "rust": "stable",
+      "target": "aarch64-unknown-fuchsia"
+    },
+    {
+      "rust": "nightly",
+      "target": "aarch64-unknown-fuchsia"
     },
     {
       "rust": "nightly",
