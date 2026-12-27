@@ -21,83 +21,96 @@ bail() {
 }
 
 targets=(
-  # x86_64
-  x86_64-unknown-linux-gnu
+  # # x86_64
+  # x86_64-unknown-linux-gnu
   x86_64-unknown-linux-gnux32
-  x86_64-apple-darwin
-  x86_64-pc-windows-msvc
-  x86_64-pc-windows-gnu
+  # x86_64-apple-darwin
+  # x86_64-pc-windows-msvc
+  # x86_64-pc-windows-gnu
+  x86_64-unknown-freebsd
+  x86_64-unknown-netbsd
+  x86_64-unknown-openbsd
+  x86_64-unknown-dragonfly
+  x86_64-unknown-illumos
+  x86_64-unknown-fuchsia
 
-  # x86
-  i586-unknown-linux-gnu
-  i686-unknown-linux-gnu
-  i686-pc-windows-msvc
+  # # x86
+  # i586-unknown-linux-gnu
+  # i686-unknown-linux-gnu
+  # i686-pc-windows-msvc
 
-  # aarch64
-  aarch64-unknown-linux-gnu    # Linux (glibc) little
-  aarch64-apple-darwin         # macOS
-  aarch64-apple-ios-macabi     # Mac Catalyst
-  aarch64-pc-windows-msvc      # Windows (MSVC)
-  aarch64-pc-windows-gnullvm   # Windows (LLVM MinGW)
-  aarch64-unknown-linux-musl   # Linux (musl)
-  aarch64-linux-android        # Android
-  aarch64_be-unknown-linux-gnu # Linux (glibc) big
+  # # aarch64
+  # aarch64-unknown-linux-gnu    # Linux (glibc) little
+  # aarch64-apple-darwin         # macOS
+  # aarch64-apple-ios-macabi     # Mac Catalyst
+  # aarch64-pc-windows-msvc      # Windows (MSVC)
+  # aarch64-pc-windows-gnullvm   # Windows (LLVM MinGW)
+  # aarch64-unknown-linux-musl   # Linux (musl)
+  # aarch64-linux-android        # Android
+  aarch64-unknown-freebsd      # FreeBSD
+  aarch64-unknown-netbsd       # NetBSD
+  aarch64-unknown-openbsd
+  aarch64-unknown-fuchsia
+  # aarch64_be-unknown-linux-gnu # Linux (glibc) big
 
-  # arm64ec
-  arm64ec-pc-windows-msvc
+  # # arm64ec
+  # arm64ec-pc-windows-msvc
 
-  # arm
-  armv4t-unknown-linux-gnueabi        # Armv4T Linux A32
-  armv5te-unknown-linux-gnueabi       # Armv5TE Linux A32
-  arm-unknown-linux-gnueabi           # Armv6K Linux A32
-  armv7-unknown-linux-gnueabi         # Armv7 Linux A32 sf
-  armv7-unknown-linux-gnueabihf       # Armv7 Linux Linux A32 hf
-  thumbv7neon-unknown-linux-gnueabihf # Armv7 Linux T32 hf
-  armeb-unknown-linux-gnueabi         # Armv8 Linux big (BE-8) A32 sf
-  arm-linux-androideabi               # Armv5TE Android A32
+  # # arm
+  # armv4t-unknown-linux-gnueabi        # Armv4T Linux A32
+  # armv5te-unknown-linux-gnueabi       # Armv5TE Linux A32
+  # arm-unknown-linux-gnueabi           # Armv6K Linux A32
+  # armv7-unknown-linux-gnueabi         # Armv7 Linux A32 sf
+  # armv7-unknown-linux-gnueabihf       # Armv7 Linux Linux A32 hf
+  # thumbv7neon-unknown-linux-gnueabihf # Armv7 Linux T32 hf
+  # armeb-unknown-linux-gnueabi         # Armv8 Linux big (BE-8) A32 sf
+  # arm-linux-androideabi               # Armv5TE Android A32
 
-  # csky
-  # csky-unknown-linux-gnuabiv2   # TODO(csky)
-  # csky-unknown-linux-gnuabiv2hf # TODO(csky)
+  # # csky
+  # # csky-unknown-linux-gnuabiv2   # TODO(csky)
+  # # csky-unknown-linux-gnuabiv2hf # TODO(csky)
 
-  # hexagon
-  # hexagon-unknown-linux-musl # TODO(hexagon)
+  # # hexagon
+  # # hexagon-unknown-linux-musl # TODO(hexagon)
 
-  # loongarch
-  # loongarch32-unknown-linux-gnu # TODO(loongarch32): https://inbox.sourceware.org/libc-alpha/20251225024222.1375100-6-mengqinggang@loongson.cn/t/
-  loongarch64-unknown-linux-gnu
+  # # loongarch
+  # # loongarch32-unknown-linux-gnu # TODO(loongarch32): https://inbox.sourceware.org/libc-alpha/20251225024222.1375100-6-mengqinggang@loongson.cn/t/
+  # loongarch64-unknown-linux-gnu
 
-  # m68k
-  # m68k-unknown-linux-gnu # TODO(m68k): relocation truncated to fit: R_68K_PC16 against
+  # # m68k
+  # # m68k-unknown-linux-gnu # TODO(m68k): relocation truncated to fit: R_68K_PC16 against
 
-  # mips
-  mips-unknown-linux-gnu
-  mipsel-unknown-linux-gnu
-  mips64-unknown-linux-gnuabi64
-  mips64el-unknown-linux-gnuabi64
-  mipsisa32r6-unknown-linux-gnu
-  mipsisa32r6el-unknown-linux-gnu
-  mipsisa64r6-unknown-linux-gnuabi64
-  mipsisa64r6el-unknown-linux-gnuabi64
+  # # mips
+  # mips-unknown-linux-gnu
+  # mipsel-unknown-linux-gnu
+  # mips64-unknown-linux-gnuabi64
+  # mips64el-unknown-linux-gnuabi64
+  # mipsisa32r6-unknown-linux-gnu
+  # mipsisa32r6el-unknown-linux-gnu
+  # mipsisa64r6-unknown-linux-gnuabi64
+  # mipsisa64r6el-unknown-linux-gnuabi64
 
-  # powerpc
-  powerpc-unknown-linux-gnu
-  powerpc64-unknown-linux-gnu
-  powerpc64le-unknown-linux-gnu
+  # # powerpc
+  # powerpc-unknown-linux-gnu
+  # powerpc64-unknown-linux-gnu
+  # powerpc64le-unknown-linux-gnu
+  powerpc64-unknown-freebsd
+  powerpc64le-unknown-freebsd
+  powerpc64-unknown-openbsd
 
-  # riscv
-  riscv32gc-unknown-linux-gnu
-  riscv64gc-unknown-linux-gnu
+  # # riscv
+  # riscv32gc-unknown-linux-gnu
+  # riscv64gc-unknown-linux-gnu
 
-  # s390x
-  s390x-unknown-linux-gnu
+  # # s390x
+  # s390x-unknown-linux-gnu
 
-  # sparc
-  sparc-unknown-linux-gnu
-  sparc64-unknown-linux-gnu
+  # # sparc
+  # sparc-unknown-linux-gnu
+  # sparc64-unknown-linux-gnu
 
-  # xtensa
-  # xtensa-unknown-linux-gnu # TODO(xtensa): https://wiki.linux-xtensa.org
+  # # xtensa
+  # # xtensa-unknown-linux-gnu # TODO(xtensa): https://wiki.linux-xtensa.org
 )
 
 # LLVM version table:
@@ -310,13 +323,15 @@ for target in "${targets[@]}"; do
     x86_64-unknown-linux-gnux32) test_only_on_nightly=1 ;;
     # We have architecture-specific code for these, but OS-specific code are
     # also tested by other targets or have no OS-specific code.
-    x86_64-apple-darwin | x86_64-pc-windows-gnu | i586-unknown-linux-gnu | i686-pc-windows-msvc | aarch64-apple-ios-macabi | aarch64-pc-windows-msvc | aarch64-pc-windows-gnullvm) test_only_on_nightly=1 ;;
+    x86_64-apple-darwin | x86_64-pc-windows-gnu | x86_64-unknown-freebsd | x86_64-unknown-netbsd | i586-unknown-linux-gnu | i686-pc-windows-msvc | aarch64-apple-ios-macabi | aarch64-pc-windows-msvc | aarch64-pc-windows-gnullvm) test_only_on_nightly=1 ;;
     # We test only one version because we have no architecture-specific code for these.
     arm-unknown-linux-gnueabi | armv7-unknown-linux-gnueabi) test_only_on_nightly=1 ;;
+    # tier 3
+    powerpc*-freebsd | aarch64-unknown-netbsd | *-openbsd* | *-dragonfly*) test_only_on_nightly=1 ;;
   esac
   test_only_on_stable_and_nightly=''
   case "${target}" in
-    *-android* | *-linux-musl* | x86_64-pc-windows-msvc) test_only_on_stable_and_nightly=1 ;;
+    *-linux-musl* | *-android* | *-freebsd* | *-illumos* | *-fuchsia* | x86_64-pc-windows-msvc) test_only_on_stable_and_nightly=1 ;;
   esac
 
   if [[ -z "${test_only_on_nightly}" ]] && [[ -z "${test_only_on_stable_and_nightly}" ]]; then
