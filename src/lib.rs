@@ -1067,7 +1067,6 @@ impl AtomicBool {
         Self { v: core::cell::UnsafeCell::new(v as u8) }
     }
 
-    // TODO: update docs based on https://github.com/rust-lang/rust/pull/116762
     const_fn! {
         const_if: #[cfg(not(portable_atomic_no_const_raw_ptr_deref))];
         /// Creates a new `AtomicBool` from a pointer.
@@ -1076,27 +1075,21 @@ impl AtomicBool {
         ///
         /// # Safety
         ///
-        /// * `ptr` must be aligned to `align_of::<AtomicBool>()` (note that on some platforms this can
-        ///   be bigger than `align_of::<bool>()`).
+        /// * `ptr` must be aligned to `align_of::<AtomicBool>()` (note that this is always true, since
+        ///   `align_of::<AtomicBool>() == 1`).
         /// * `ptr` must be [valid] for both reads and writes for the whole lifetime `'a`.
-        /// * If this atomic type is [lock-free](Self::is_lock_free), non-atomic accesses to the value
-        ///   behind `ptr` must have a happens-before relationship with atomic accesses via the returned
-        ///   value (or vice-versa).
-        ///   * In other words, time periods where the value is accessed atomically may not overlap
-        ///     with periods where the value is accessed non-atomically.
-        ///   * This requirement is trivially satisfied if `ptr` is never used non-atomically for the
-        ///     duration of lifetime `'a`. Most use cases should be able to follow this guideline.
-        ///   * This requirement is also trivially satisfied if all accesses (atomic or not) are done
-        ///     from the same thread.
+        /// * If this atomic type is [lock-free](Self::is_lock_free), you must adhere to the
+        ///   [Memory model for atomic accesses]. In particular, it is not allowed to mix conflicting
+        ///   atomic and non-atomic accesses, or atomic accesses of different sizes, without
+        ///   synchronization.
         /// * If this atomic type is *not* lock-free:
         ///   * Any accesses to the value behind `ptr` must have a happens-before relationship
         ///     with accesses via the returned value (or vice-versa).
         ///   * Any concurrent accesses to the value behind `ptr` for the duration of lifetime `'a` must
         ///     be compatible with operations performed by this atomic type.
-        /// * This method must not be used to create overlapping or mixed-size atomic accesses, as
-        ///   these are not supported by the memory model.
         ///
         /// [valid]: core::ptr#safety
+        /// [Memory model for atomic accesses]: core::sync::atomic#memory-model-for-atomic-accesses
         #[inline]
         #[must_use]
         pub const unsafe fn from_ptr<'a>(ptr: *mut bool) -> &'a Self {
@@ -2316,7 +2309,6 @@ impl<T> AtomicPtr<T> {
         Self { inner: imp::AtomicPtr::new(p) }
     }
 
-    // TODO: update docs based on https://github.com/rust-lang/rust/pull/116762
     const_fn! {
         const_if: #[cfg(not(portable_atomic_no_const_raw_ptr_deref))];
         /// Creates a new `AtomicPtr` from a pointer.
@@ -2328,24 +2320,18 @@ impl<T> AtomicPtr<T> {
         /// * `ptr` must be aligned to `align_of::<AtomicPtr<T>>()` (note that on some platforms this
         ///   can be bigger than `align_of::<*mut T>()`).
         /// * `ptr` must be [valid] for both reads and writes for the whole lifetime `'a`.
-        /// * If this atomic type is [lock-free](Self::is_lock_free), non-atomic accesses to the value
-        ///   behind `ptr` must have a happens-before relationship with atomic accesses via the returned
-        ///   value (or vice-versa).
-        ///   * In other words, time periods where the value is accessed atomically may not overlap
-        ///     with periods where the value is accessed non-atomically.
-        ///   * This requirement is trivially satisfied if `ptr` is never used non-atomically for the
-        ///     duration of lifetime `'a`. Most use cases should be able to follow this guideline.
-        ///   * This requirement is also trivially satisfied if all accesses (atomic or not) are done
-        ///     from the same thread.
+        /// * If this atomic type is [lock-free](Self::is_lock_free), you must adhere to the
+        ///   [Memory model for atomic accesses]. In particular, it is not allowed to mix conflicting
+        ///   atomic and non-atomic accesses, or atomic accesses of different sizes, without
+        ///   synchronization.
         /// * If this atomic type is *not* lock-free:
         ///   * Any accesses to the value behind `ptr` must have a happens-before relationship
         ///     with accesses via the returned value (or vice-versa).
         ///   * Any concurrent accesses to the value behind `ptr` for the duration of lifetime `'a` must
         ///     be compatible with operations performed by this atomic type.
-        /// * This method must not be used to create overlapping or mixed-size atomic accesses, as
-        ///   these are not supported by the memory model.
         ///
         /// [valid]: core::ptr#safety
+        /// [Memory model for atomic accesses]: core::sync::atomic#memory-model-for-atomic-accesses
         #[inline]
         #[must_use]
         pub const unsafe fn from_ptr<'a>(ptr: *mut *mut T) -> &'a Self {
@@ -3236,6 +3222,89 @@ impl<'a, T: 'a> AtomicPtr<T> {
 } // cfg_has_atomic_ptr!
 
 // Atomic{I,U}* impls
+macro_rules! atomic_int_from_ptr {
+    ($atomic_type:ident, i8) => {
+        atomic_int_from_ptr!(
+            @impl $atomic_type, i8,
+            "(note that this is always true, since `align_of::<", stringify!($atomic_type), ">() == 1`)."
+        );
+    };
+    ($atomic_type:ident, u8) => {
+        atomic_int_from_ptr!(
+            @impl $atomic_type, u8,
+            "(note that this is always true, since `align_of::<", stringify!($atomic_type), ">() == 1`)."
+        );
+    };
+    ($atomic_type:ident, $int_type:ident) => {
+        atomic_int_from_ptr!(
+            @impl $atomic_type, $int_type,
+            "(note that on some platforms this\n  can be bigger than `align_of::<", stringify!($int_type), ">()`)."
+        );
+    };
+    (@impl $atomic_type:ident, $int_type:ident, $($align_note:tt)*) => {
+        #[cfg(not(portable_atomic_no_const_raw_ptr_deref))]
+        doc_comment! {
+            concat!("Creates a new reference to an atomic integer from a pointer.
+
+This is `const fn` on Rust 1.58+.
+
+# Safety
+
+* `ptr` must be aligned to `align_of::<", stringify!($atomic_type), ">()` ", $($align_note)*, "
+* `ptr` must be [valid] for both reads and writes for the whole lifetime `'a`.
+* If this atomic type is [lock-free](Self::is_lock_free), you must adhere to the
+  [Memory model for atomic accesses]. In particular, it is not allowed to mix conflicting
+  atomic and non-atomic accesses, or atomic accesses of different sizes, without
+  synchronization.
+* If this atomic type is *not* lock-free:
+  * Any accesses to the value behind `ptr` must have a happens-before relationship
+    with accesses via the returned value (or vice-versa).
+  * Any concurrent accesses to the value behind `ptr` for the duration of lifetime `'a` must
+    be compatible with operations performed by this atomic type.
+
+[valid]: core::ptr#safety
+[Memory model for atomic accesses]: core::sync::atomic#memory-model-for-atomic-accesses"),
+            #[inline]
+            #[must_use]
+            pub const unsafe fn from_ptr<'a>(ptr: *mut $int_type) -> &'a Self {
+                #[allow(clippy::cast_ptr_alignment)]
+                // SAFETY: guaranteed by the caller
+                unsafe { &*(ptr as *mut Self as *const Self) }
+            }
+        }
+        #[cfg(portable_atomic_no_const_raw_ptr_deref)]
+        doc_comment! {
+            concat!("Creates a new reference to an atomic integer from a pointer.
+
+This is `const fn` on Rust 1.58+.
+
+# Safety
+
+* `ptr` must be aligned to `align_of::<", stringify!($atomic_type), ">()` ", $($align_note)*, "
+* `ptr` must be [valid] for both reads and writes for the whole lifetime `'a`.
+* If this atomic type is [lock-free](Self::is_lock_free), you must adhere to the
+  [Memory model for atomic accesses]. In particular, it is not allowed to mix conflicting
+  atomic and non-atomic accesses, or atomic accesses of different sizes, without
+  synchronization.
+* If this atomic type is *not* lock-free:
+  * Any accesses to the value behind `ptr` must have a happens-before relationship
+    with accesses via the returned value (or vice-versa).
+  * Any concurrent accesses to the value behind `ptr` for the duration of lifetime `'a` must
+    be compatible with operations performed by this atomic type.
+
+[valid]: core::ptr#safety
+[Memory model for atomic accesses]: core::sync::atomic#memory-model-for-atomic-accesses"),
+            #[inline]
+            #[must_use]
+            pub unsafe fn from_ptr<'a>(ptr: *mut $int_type) -> &'a Self {
+                #[allow(clippy::cast_ptr_alignment)]
+                // SAFETY: guaranteed by the caller
+                unsafe { &*(ptr as *mut Self as *const Self) }
+            }
+        }
+    };
+}
+
 macro_rules! atomic_int {
     ($atomic_type:ident, $int_type:ident, $align:literal,
         $cfg_has_atomic_cas_or_amo32_or_8:ident, $cfg_no_atomic_cas_or_amo32_or_8:ident
@@ -3306,83 +3375,7 @@ let atomic_forty_two = ", stringify!($atomic_type), "::new(42);
                 }
             }
 
-            // TODO: update docs based on https://github.com/rust-lang/rust/pull/116762
-            #[cfg(not(portable_atomic_no_const_raw_ptr_deref))]
-            doc_comment! {
-                concat!("Creates a new reference to an atomic integer from a pointer.
-
-This is `const fn` on Rust 1.58+.
-
-# Safety
-
-* `ptr` must be aligned to `align_of::<", stringify!($atomic_type), ">()` (note that on some platforms this
-  can be bigger than `align_of::<", stringify!($int_type), ">()`).
-* `ptr` must be [valid] for both reads and writes for the whole lifetime `'a`.
-* If this atomic type is [lock-free](Self::is_lock_free), non-atomic accesses to the value
-  behind `ptr` must have a happens-before relationship with atomic accesses via
-  the returned value (or vice-versa).
-  * In other words, time periods where the value is accessed atomically may not
-    overlap with periods where the value is accessed non-atomically.
-  * This requirement is trivially satisfied if `ptr` is never used non-atomically
-    for the duration of lifetime `'a`. Most use cases should be able to follow
-    this guideline.
-  * This requirement is also trivially satisfied if all accesses (atomic or not) are
-    done from the same thread.
-* If this atomic type is *not* lock-free:
-  * Any accesses to the value behind `ptr` must have a happens-before relationship
-    with accesses via the returned value (or vice-versa).
-  * Any concurrent accesses to the value behind `ptr` for the duration of lifetime `'a` must
-    be compatible with operations performed by this atomic type.
-* This method must not be used to create overlapping or mixed-size atomic
-  accesses, as these are not supported by the memory model.
-
-[valid]: core::ptr#safety"),
-                #[inline]
-                #[must_use]
-                pub const unsafe fn from_ptr<'a>(ptr: *mut $int_type) -> &'a Self {
-                    #[allow(clippy::cast_ptr_alignment)]
-                    // SAFETY: guaranteed by the caller
-                    unsafe { &*(ptr as *mut Self as *const Self) }
-                }
-            }
-            #[cfg(portable_atomic_no_const_raw_ptr_deref)]
-            doc_comment! {
-                concat!("Creates a new reference to an atomic integer from a pointer.
-
-This is `const fn` on Rust 1.58+.
-
-# Safety
-
-* `ptr` must be aligned to `align_of::<", stringify!($atomic_type), ">()` (note that on some platforms this
-  can be bigger than `align_of::<", stringify!($int_type), ">()`).
-* `ptr` must be [valid] for both reads and writes for the whole lifetime `'a`.
-* If this atomic type is [lock-free](Self::is_lock_free), non-atomic accesses to the value
-  behind `ptr` must have a happens-before relationship with atomic accesses via
-  the returned value (or vice-versa).
-  * In other words, time periods where the value is accessed atomically may not
-    overlap with periods where the value is accessed non-atomically.
-  * This requirement is trivially satisfied if `ptr` is never used non-atomically
-    for the duration of lifetime `'a`. Most use cases should be able to follow
-    this guideline.
-  * This requirement is also trivially satisfied if all accesses (atomic or not) are
-    done from the same thread.
-* If this atomic type is *not* lock-free:
-  * Any accesses to the value behind `ptr` must have a happens-before relationship
-    with accesses via the returned value (or vice-versa).
-  * Any concurrent accesses to the value behind `ptr` for the duration of lifetime `'a` must
-    be compatible with operations performed by this atomic type.
-* This method must not be used to create overlapping or mixed-size atomic
-  accesses, as these are not supported by the memory model.
-
-[valid]: core::ptr#safety"),
-                #[inline]
-                #[must_use]
-                pub unsafe fn from_ptr<'a>(ptr: *mut $int_type) -> &'a Self {
-                    #[allow(clippy::cast_ptr_alignment)]
-                    // SAFETY: guaranteed by the caller
-                    unsafe { &*(ptr as *mut Self as *const Self) }
-                }
-            }
+            atomic_int_from_ptr!($atomic_type, $int_type);
 
             doc_comment! {
                 concat!("Returns `true` if operations on values of this type are lock-free.
@@ -4742,7 +4735,6 @@ This type has the same in-memory representation as the underlying floating point
                 Self { inner: imp::float::$atomic_type::new(v) }
             }
 
-            // TODO: update docs based on https://github.com/rust-lang/rust/pull/116762
             #[cfg(not(portable_atomic_no_const_raw_ptr_deref))]
             doc_comment! {
                 concat!("Creates a new reference to an atomic float from a pointer.
@@ -4754,25 +4746,18 @@ This is `const fn` on Rust 1.58+.
 * `ptr` must be aligned to `align_of::<", stringify!($atomic_type), ">()` (note that on some platforms this
   can be bigger than `align_of::<", stringify!($float_type), ">()`).
 * `ptr` must be [valid] for both reads and writes for the whole lifetime `'a`.
-* If this atomic type is [lock-free](Self::is_lock_free), non-atomic accesses to the value
-  behind `ptr` must have a happens-before relationship with atomic accesses via
-  the returned value (or vice-versa).
-  * In other words, time periods where the value is accessed atomically may not
-    overlap with periods where the value is accessed non-atomically.
-  * This requirement is trivially satisfied if `ptr` is never used non-atomically
-    for the duration of lifetime `'a`. Most use cases should be able to follow
-    this guideline.
-  * This requirement is also trivially satisfied if all accesses (atomic or not) are
-    done from the same thread.
+* If this atomic type is [lock-free](Self::is_lock_free), you must adhere to the
+  [Memory model for atomic accesses]. In particular, it is not allowed to mix conflicting
+  atomic and non-atomic accesses, or atomic accesses of different sizes, without
+  synchronization.
 * If this atomic type is *not* lock-free:
   * Any accesses to the value behind `ptr` must have a happens-before relationship
     with accesses via the returned value (or vice-versa).
   * Any concurrent accesses to the value behind `ptr` for the duration of lifetime `'a` must
     be compatible with operations performed by this atomic type.
-* This method must not be used to create overlapping or mixed-size atomic
-  accesses, as these are not supported by the memory model.
 
-[valid]: core::ptr#safety"),
+[valid]: core::ptr#safety
+[Memory model for atomic accesses]: core::sync::atomic#memory-model-for-atomic-accesses"),
                 #[inline]
                 #[must_use]
                 pub const unsafe fn from_ptr<'a>(ptr: *mut $float_type) -> &'a Self {
@@ -4792,25 +4777,18 @@ This is `const fn` on Rust 1.58+.
 * `ptr` must be aligned to `align_of::<", stringify!($atomic_type), ">()` (note that on some platforms this
   can be bigger than `align_of::<", stringify!($float_type), ">()`).
 * `ptr` must be [valid] for both reads and writes for the whole lifetime `'a`.
-* If this atomic type is [lock-free](Self::is_lock_free), non-atomic accesses to the value
-  behind `ptr` must have a happens-before relationship with atomic accesses via
-  the returned value (or vice-versa).
-  * In other words, time periods where the value is accessed atomically may not
-    overlap with periods where the value is accessed non-atomically.
-  * This requirement is trivially satisfied if `ptr` is never used non-atomically
-    for the duration of lifetime `'a`. Most use cases should be able to follow
-    this guideline.
-  * This requirement is also trivially satisfied if all accesses (atomic or not) are
-    done from the same thread.
+* If this atomic type is [lock-free](Self::is_lock_free), you must adhere to the
+  [Memory model for atomic accesses]. In particular, it is not allowed to mix conflicting
+  atomic and non-atomic accesses, or atomic accesses of different sizes, without
+  synchronization.
 * If this atomic type is *not* lock-free:
   * Any accesses to the value behind `ptr` must have a happens-before relationship
     with accesses via the returned value (or vice-versa).
   * Any concurrent accesses to the value behind `ptr` for the duration of lifetime `'a` must
     be compatible with operations performed by this atomic type.
-* This method must not be used to create overlapping or mixed-size atomic
-  accesses, as these are not supported by the memory model.
 
-[valid]: core::ptr#safety"),
+[valid]: core::ptr#safety
+[Memory model for atomic accesses]: core::sync::atomic#memory-model-for-atomic-accesses"),
                 #[inline]
                 #[must_use]
                 pub unsafe fn from_ptr<'a>(ptr: *mut $float_type) -> &'a Self {
