@@ -2366,6 +2366,9 @@ macro_rules! __test_atomic_int_pub {
                 if IMP_EMU_SUB_WORD_CAS && mem::size_of::<$int_type>() <= 2 {
                     mark_aligned_defined(&a);
                 }
+                assert_eq!(a.try_update(success, failure, |_| None), Err(7));
+                assert_eq!(a.update(success, failure, |x| x + 1), 7);
+                assert_eq!(a.try_update(success, failure, |_| Some(7)), Ok(8));
                 assert_eq!(a.fetch_update(success, failure, |_| None), Err(7));
                 assert_eq!(a.fetch_update(success, failure, |x| Some(x + 1)), Ok(7));
                 assert_eq!(a.fetch_update(success, failure, |x| Some(x + 1)), Ok(8));
@@ -2465,6 +2468,9 @@ macro_rules! __test_atomic_float_pub {
             });
             for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
                 let a = <$atomic_type>::new(7.);
+                assert_eq!(a.try_update(success, failure, |_| None), Err(7.));
+                assert_eq!(a.update(success, failure, |x| x + 1.), 7.);
+                assert_eq!(a.try_update(success, failure, |_| Some(7.)), Ok(8.));
                 assert_eq!(a.fetch_update(success, failure, |_| None), Err(7.));
                 assert_eq!(a.fetch_update(success, failure, |x| Some(x + 1.)), Ok(7.));
                 assert_eq!(a.fetch_update(success, failure, |x| Some(x + 1.)), Ok(8.));
@@ -2603,6 +2609,9 @@ macro_rules! __test_atomic_bool_pub {
                 if IMP_EMU_SUB_WORD_CAS {
                     mark_aligned_defined(&a);
                 }
+                assert_eq!(a.try_update(success, failure, |_| None), Err(false));
+                assert_eq!(a.update(success, failure, |x| !x), false);
+                assert_eq!(a.try_update(success, failure, |_| Some(false)), Ok(true));
                 assert_eq!(a.fetch_update(success, failure, |_| None), Err(false));
                 assert_eq!(a.fetch_update(success, failure, |x| Some(!x)), Ok(false));
                 assert_eq!(a.fetch_update(success, failure, |x| Some(!x)), Ok(true));
@@ -2737,6 +2746,10 @@ macro_rules! __test_atomic_ptr_pub {
             });
             for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
                 let a = <$atomic_type>::new(ptr::null_mut());
+                let ptr = &a as *const _ as *mut _;
+                assert_eq!(a.update(success, failure, |_| ptr), ptr::null_mut());
+                assert_eq!(a.try_update(success, failure, |_| None), Err(ptr));
+                assert_eq!(a.try_update(success, failure, |_| Some(ptr::null_mut())), Ok(ptr));
                 assert_eq!(a.fetch_update(success, failure, |_| None), Err(ptr::null_mut()));
                 assert_eq!(
                     a.fetch_update(success, failure, |_| Some(&a as *const _ as *mut _)),
