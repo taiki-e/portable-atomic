@@ -352,6 +352,16 @@ EOF
 esac
 
 run() {
+  local runner_var="CARGO_TARGET_${target_upper}_RUNNER"
+  # Use merged doctests stabilized for 2024 edition on nightly.
+  # https://github.com/rust-lang/rust/pull/149565
+  if [[ -n "${nightly}" && ${rustc_minor_version} -gt 94 ]]; then
+    export RUSTDOCFLAGS="${RUSTDOCFLAGS} -Z unstable-options --merge-doctests=yes"
+  elif [[ ${#tests[@]} -eq 0 && "${!runner_var:-}" == *qemu* ]]; then
+    # Unmerged doctests on QEMU is slow.
+    tests=(--tests)
+  fi
+
   if [[ ${#release[@]} -eq 0 ]]; then
     x_cargo test ${build_std[@]+"${build_std[@]}"} ${tests[@]+"${tests[@]}"} "$@"
   fi
