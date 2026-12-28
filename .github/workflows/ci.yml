@@ -481,10 +481,10 @@ jobs:
                 retry sudo pkg install -y rust
                 ;;
               NetBSD)
-                # The default CDN sometimes returns 503 for pkg_summary.
+                # The default CDN sometimes hangs or returns 503 for pkg_summary.
                 install_rust() {
-                  sudo pkgin -y install rust || \
-                    sudo env PKG_REPOS="https://ftp.jaist.ac.jp/pub/pkgsrc/packages/NetBSD/aarch64/${OS_VERSION}/All" pkgin -y install rust
+                  sudo env PKG_REPOS="https://ftp.jaist.ac.jp/pub/pkgsrc/packages/NetBSD/aarch64/${OS_VERSION}/All" pkgin -y install rust || \
+                    sudo pkgin -y install rust
                 }
                 retry install_rust
                 ;;
