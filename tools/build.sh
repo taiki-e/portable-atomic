@@ -418,9 +418,12 @@ build() {
         RUSTFLAGS="${target_rustflags} --cfg portable_atomic_unsafe_assume_freestanding" \
         x_cargo "${args[@]}" --manifest-path Cargo.toml "$@"
       if [[ "${target}" == "riscv32gc-unknown-linux-musl" ]] && [[ -n "${has_asm}" ]]; then
-        CARGO_TARGET_DIR="${target_dir}/assume-single-core-s-mode" \
-          RUSTFLAGS="${target_rustflags} --cfg portable_atomic_unsafe_assume_single_core --cfg portable_atomic_s_mode --cfg portable_atomic_unsafe_assume_freestanding" \
+        (
+          export CARGO_TARGET_DIR="${target_dir}/assume-single-core-s-mode"
+          export RUSTFLAGS="${target_rustflags} --cfg portable_atomic_unsafe_assume_single_core --cfg portable_atomic_s_mode --cfg portable_atomic_unsafe_assume_freestanding"
           x_cargo "${args[@]}" --manifest-path Cargo.toml --features "fallback" "$@"
+          x_cargo "${args[@]}" --manifest-path Cargo.toml --no-default-features "$@"
+        )
       fi
       ;;
   esac
