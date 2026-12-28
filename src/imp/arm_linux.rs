@@ -60,7 +60,31 @@ cfg_core_atomic!({
         AtomicUsize,
     };
     macro_rules! atomic {
-        ($([$($generics:tt)*])? $atomic_type:ident, $value_type:ty) => {
+        (@cas $this:ident, $current:ident, $new:ident, $success:ident, $failure:ident, $ty:ty) => {{
+            #[cfg(portable_atomic_no_stronger_failure_ordering)]
+            let $success = crate::utils::upgrade_success_ordering($success, $failure);
+            $this.inner.compare_exchange($current, $new, $success, $failure)
+        }};
+        (
+            @cas $this:ident, $current:ident, $new:ident, $success:ident, $failure:ident,
+            $ty:ty, $unsigned:ty, $cas:ident
+        ) => {{
+            // Call sub-word __sync_* builtins directly to work around LLVM sign-extension bug:
+            // https://github.com/llvm/llvm-project/issues/61880
+            extern "C" {
+                fn $cas(ptr: *mut $unsigned, old: $unsigned, new: $unsigned) -> u32;
+            }
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            // SAFETY: The pointer is valid and aligned for an atomic access of this width.
+            let prev = unsafe {
+                $cas($this.as_ptr() as *mut $unsigned, $current as $unsigned, $new as $unsigned)
+            } as $ty;
+            if prev == $current { Ok(prev) } else { Err(prev) }
+        }};
+        (
+            $([$($generics:tt)*])? $atomic_type:ident, $value_type:ty
+            $(, $unsigned:ty, $cas:ident, $($op:ident => $builtin:ident),+)?
+        ) => {
             impl $(<$($generics)*>)? $atomic_type $(<$($generics)*>)? {
                 #[inline]
                 #[cfg_attr(
@@ -125,9 +149,10 @@ cfg_core_atomic!({
                     failure: Ordering,
                 ) -> Result<$value_type, $value_type> {
                     crate::utils::assert_compare_exchange_ordering(success, failure); // for track_caller (compiler can omit double check)
-                    #[cfg(portable_atomic_no_stronger_failure_ordering)]
-                    let success = crate::utils::upgrade_success_ordering(success, failure);
-                    let res = self.inner.compare_exchange(current, new, success, failure);
+                    let res = atomic!(
+                        @cas self, current, new, success, failure,
+                        $value_type $(, $unsigned, $cas)?
+                    );
                     if failure != Ordering::Relaxed && res.is_err() {
                         __kuser_memory_barrier();
                     }
@@ -145,23 +170,52 @@ cfg_core_atomic!({
                     success: Ordering,
                     failure: Ordering,
                 ) -> Result<$value_type, $value_type> {
-                    crate::utils::assert_compare_exchange_ordering(success, failure); // for track_caller (compiler can omit double check)
-                    #[cfg(portable_atomic_no_stronger_failure_ordering)]
-                    let success = crate::utils::upgrade_success_ordering(success, failure);
-                    let res = self.inner.compare_exchange_weak(current, new, success, failure);
-                    if failure != Ordering::Relaxed && res.is_err() {
-                        __kuser_memory_barrier();
-                    }
-                    res
+                    self.compare_exchange(current, new, success, failure)
                 }
+                $($(
+                    #[inline]
+                    pub(crate) fn $op(&self, val: $value_type, _order: Ordering) -> $value_type {
+                        // Call sub-word __sync_* builtins directly to work around LLVM sign-extension bug:
+                        // https://github.com/llvm/llvm-project/issues/61880
+                        extern "C" {
+                            fn $builtin(ptr: *mut $unsigned, val: $unsigned) -> u32;
+                        }
+                        let ptr = self.as_ptr() as *mut $unsigned;
+                        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                        // SAFETY: Same as above. Successful __kuser_cmpxchg is always SeqCst.
+                        unsafe { $builtin(ptr, val as $unsigned) as $value_type }
+                    }
+                )+)?
             }
         };
     }
 
-    atomic!(AtomicI8, i8);
-    atomic!(AtomicU8, u8);
-    atomic!(AtomicI16, i16);
-    atomic!(AtomicU16, u16);
+    macro_rules! atomic_sub_word {
+        ($signed:ident, $i:ty, $unsigned:ident, $u:ty, $($ops:tt)*) => {
+            atomic!($signed, $i, $u, $($ops)*);
+            atomic!($unsigned, $u, $u, $($ops)*);
+        };
+    }
+    atomic_sub_word!(
+        AtomicI8, i8, AtomicU8, u8, __sync_val_compare_and_swap_1,
+        swap => __sync_lock_test_and_set_1,
+        fetch_add => __sync_fetch_and_add_1,
+        fetch_sub => __sync_fetch_and_sub_1,
+        fetch_and => __sync_fetch_and_and_1,
+        fetch_nand => __sync_fetch_and_nand_1,
+        fetch_or => __sync_fetch_and_or_1,
+        fetch_xor => __sync_fetch_and_xor_1
+    );
+    atomic_sub_word!(
+        AtomicI16, i16, AtomicU16, u16, __sync_val_compare_and_swap_2,
+        swap => __sync_lock_test_and_set_2,
+        fetch_add => __sync_fetch_and_add_2,
+        fetch_sub => __sync_fetch_and_sub_2,
+        fetch_and => __sync_fetch_and_and_2,
+        fetch_nand => __sync_fetch_and_nand_2,
+        fetch_or => __sync_fetch_and_or_2,
+        fetch_xor => __sync_fetch_and_xor_2
+    );
     atomic!(AtomicI32, i32);
     atomic!(AtomicU32, u32);
     atomic!(AtomicIsize, isize);

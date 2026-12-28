@@ -254,7 +254,16 @@ impl<T> core::ops::Deref for AtomicPtr<T> {
 
 // NB: Sync with atomic_int! macro in arm_linux.rs
 macro_rules! atomic_int {
-    ($atomic_type:ident, $int_type:ident) => {
+    (@sub_word $atomic_type:ident, $int_type:ident) => {
+        // Workaround for https://github.com/llvm/llvm-project/issues/61880.
+        atomic_int!($atomic_type, $int_type, not(all(
+            target_arch = "arm",
+            not(any(miri, portable_atomic_sanitize_thread)),
+            any(target_os = "linux", target_os = "android"),
+            not(any(target_feature = "v6", portable_atomic_target_feature = "v6")),
+        )));
+    };
+    ($atomic_type:ident, $int_type:ident $(, $core_rmw:meta)?) => {
         #[repr(transparent)]
         pub(crate) struct $atomic_type {
             pub(super) inner: core::sync::atomic::$atomic_type,
@@ -370,6 +379,7 @@ macro_rules! atomic_int {
             }
             // Workaround for https://github.com/llvm/llvm-project/issues/60418
             // See comments on upgrade_rmw_ordering_for_pre_17_llvm for more.
+            $(#[cfg($core_rmw)])?
             #[cfg(all(not(portable_atomic_llvm_17_or_later), not(miri)))]
             impl $atomic_type {
                 #[inline]
@@ -584,13 +594,13 @@ macro_rules! atomic_int {
 atomic_int!(AtomicIsize, isize);
 atomic_int!(AtomicUsize, usize);
 #[cfg(not(portable_atomic_no_atomic_load_store))]
-atomic_int!(AtomicI8, i8);
+atomic_int!(@sub_word AtomicI8, i8);
 #[cfg(not(portable_atomic_no_atomic_load_store))]
-atomic_int!(AtomicU8, u8);
+atomic_int!(@sub_word AtomicU8, u8);
 #[cfg(not(portable_atomic_no_atomic_load_store))]
-atomic_int!(AtomicI16, i16);
+atomic_int!(@sub_word AtomicI16, i16);
 #[cfg(not(portable_atomic_no_atomic_load_store))]
-atomic_int!(AtomicU16, u16);
+atomic_int!(@sub_word AtomicU16, u16);
 #[cfg(not(portable_atomic_no_atomic_load_store))]
 #[cfg(not(target_pointer_width = "16"))]
 atomic_int!(AtomicI32, i32);

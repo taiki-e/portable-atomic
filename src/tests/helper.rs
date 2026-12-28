@@ -1243,18 +1243,6 @@ macro_rules! __test_atomic_int {
         __test_atomic_int_amo!($int_type);
         ::quickcheck::quickcheck! {
             fn quickcheck_compare_exchange(x: $int_type, y: $int_type) -> bool {
-                #[cfg(all(
-                    target_arch = "arm",
-                    not(any(target_feature = "v6", portable_atomic_target_feature = "v6")),
-                ))]
-                {
-                    // TODO: LLVM bug:
-                    // https://github.com/llvm/llvm-project/issues/61880
-                    // https://github.com/taiki-e/portable-atomic/issues/2
-                    if mem::size_of::<$int_type>() <= 2 {
-                        return true;
-                    }
-                }
                 let mut rng = fastrand::Rng::new();
                 let z = loop {
                     let z = rng.$int_type(..);
@@ -1396,18 +1384,6 @@ macro_rules! __test_atomic_int {
                 true
             }
             fn quickcheck_fetch_neg(x: $int_type) -> bool {
-                #[cfg(all(
-                    target_arch = "arm",
-                    not(any(target_feature = "v6", portable_atomic_target_feature = "v6")),
-                ))]
-                {
-                    // TODO: LLVM bug:
-                    // https://github.com/llvm/llvm-project/issues/61880
-                    // https://github.com/taiki-e/portable-atomic/issues/2
-                    if mem::size_of::<$int_type>() <= 2 {
-                        return true;
-                    }
-                }
                 for mut arr in Array::cases() {
                     for &order in &helper::SWAP_ORDERINGS {
                         arr.set(x);
@@ -1823,18 +1799,6 @@ macro_rules! __test_atomic_float {
                 true
             }
             fn quickcheck_compare_exchange(x: $float_type, y: $float_type) -> bool {
-                #[cfg(all(
-                    target_arch = "arm",
-                    not(any(target_feature = "v6", portable_atomic_target_feature = "v6")),
-                ))]
-                {
-                    // TODO: LLVM bug:
-                    // https://github.com/llvm/llvm-project/issues/61880
-                    // https://github.com/taiki-e/portable-atomic/issues/2
-                    if mem::size_of::<$float_type>() <= 2 {
-                        return true;
-                    }
-                }
                 let mut rng = fastrand::Rng::new();
                 let z = loop {
                     let z = float_rand::$float_type(&mut rng);

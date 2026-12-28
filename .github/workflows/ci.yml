@@ -1179,16 +1179,14 @@ jobs:
           - target: i686-unknown-linux-gnu
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-24.04-arm
-          # TODO: https://github.com/llvm/llvm-project/issues/61880
-          # - target: armv4t-unknown-linux-gnueabi
-          #   arch: arm
-          #   # The Valgrind image uses Debian 12 (glibc 2.36). Ubuntu 24.04 uses glibc 2.39.
-          #   os: ubuntu-22.04
-          # TODO: https://github.com/llvm/llvm-project/issues/61880
-          # - target: armv5te-unknown-linux-gnueabi
-          #   arch: arm
-          #   # The Valgrind image uses Debian 12 (glibc 2.36). Ubuntu 24.04 uses glibc 2.39.
-          #   os: ubuntu-22.04
+          - target: armv4t-unknown-linux-gnueabi
+            arch: arm
+            # The Valgrind image uses Debian 12 (glibc 2.36). Ubuntu 24.04 uses glibc 2.39.
+            os: ubuntu-22.04
+          - target: armv5te-unknown-linux-gnueabi
+            arch: arm
+            # The Valgrind image uses Debian 12 (glibc 2.36). Ubuntu 24.04 uses glibc 2.39.
+            os: ubuntu-22.04
           - target: arm-unknown-linux-gnueabi
             arch: arm
             # The Valgrind image uses Debian 12 (glibc 2.36). Ubuntu 24.04 uses glibc 2.39.
