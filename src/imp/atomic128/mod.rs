@@ -43,6 +43,7 @@ pub(super) mod aarch64;
         all(
             feature = "fallback",
             not(portable_atomic_no_outline_atomics),
+            not(portable_atomic_unsafe_assume_freestanding),
             any(
                 all(
                     target_os = "linux",
@@ -83,6 +84,7 @@ pub(super) mod powerpc64;
             feature = "fallback",
             not(portable_atomic_unsafe_assume_single_core),
             not(portable_atomic_no_outline_atomics),
+            not(portable_atomic_unsafe_assume_freestanding),
             any(target_os = "linux", target_os = "android"),
         ),
     ),

@@ -194,7 +194,7 @@ See also the [`interrupt` module's readme](https://github.com/taiki-e/portable-a
 >   - Arm, RISC-V, and Xtensa are currently supported. (Since all MSP430 and AVR are single-core, we always provide atomic CAS for them without this feature/cfg.)
 >   - Feel free to [submit an issue](https://github.com/taiki-e/portable-atomic/issues/new) if your target is not supported yet.
 > - Enabling this feature/cfg for targets where privileged instructions are obviously unavailable (e.g., Linux) will result in a compile error.
->   - For freestanding kernels using the riscv32 Linux musl ABI, see [`portable_atomic_unsafe_assume_freestanding` cfg](#optional-cfg-unsafe-assume-freestanding).
+>   - For freestanding environments using a hosted target, see [`portable_atomic_unsafe_assume_freestanding` cfg](#optional-cfg-unsafe-assume-freestanding).
 >   - Feel free to [submit an issue](https://github.com/taiki-e/portable-atomic/issues/new) if your target supports privileged instructions but the build rejected.
 > - Enabling both this feature/cfg and `critical-section` feature will result in a compile error.
 > - When both this feature/cfg and `unsafe-assume-privileged` feature (or `portable_atomic_unsafe_assume_privileged` cfg) are enabled, this feature/cfg is preferred.
@@ -216,19 +216,18 @@ See also the [`interrupt` module's readme](https://github.com/taiki-e/portable-a
 >   - Arm, RISC-V, and Xtensa are currently supported.
 >   - Feel free to [submit an issue](https://github.com/taiki-e/portable-atomic/issues/new) if your target is not supported yet.
 > - Enabling this feature/cfg for targets where privileged instructions are obviously unavailable (e.g., Linux) will result in a compile error.
+>   - For freestanding environments using a hosted target, see [`portable_atomic_unsafe_assume_freestanding` cfg](#optional-cfg-unsafe-assume-freestanding).
 >   - Feel free to [submit an issue](https://github.com/taiki-e/portable-atomic/issues/new) if your target supports privileged instructions but the build rejected.
 > - Enabling both this feature/cfg and `critical-section` feature will result in a compile error.
 > - When both this feature/cfg and `unsafe-assume-single-core` feature (or `portable_atomic_unsafe_assume_single_core` cfg) are enabled, `unsafe-assume-single-core` is preferred.
 
 - <a name="optional-cfg-unsafe-assume-freestanding"></a>**`portable_atomic_unsafe_assume_freestanding` cfg**<br>
-  Allow a freestanding kernel using the riscv32 Linux musl ABI to disable interrupts in supervisor mode (S-mode).
+  Treat the target as `target_os = "none"` when selecting atomic implementations. This is useful, for example, when a kernel reuses a Linux target to build Rust's standard library.
 
-  The target must support pointer-sized atomic CAS but lack native 64-bit atomics. Enable this cfg together with the [`fallback` feature](#optional-features-fallback), [`unsafe-assume-single-core`](#optional-features-unsafe-assume-single-core), and the `s-mode` feature (or `portable_atomic_s_mode` cfg).
-
-  This disables run-time detection of Zacas, which would otherwise issue a Linux system call. Compile-time detection is unaffected.
+  This disables run-time CPU feature detection that depends on the OS (e.g., `riscv_hwprobe` on Linux) and the use of Linux kernel helpers on pre-v6 Arm. Compile-time CPU feature detection and run-time detection using CPUID on x86_64 are unaffected.
 
 > [!WARNING]
-> This cfg is `unsafe`. Only enable it for a single-core kernel where clearing the SIE bit of `sstatus` prevents all concurrent access to the data. Never enable it for Linux user space.
+> This cfg allows [`unsafe-assume-single-core`](#optional-features-unsafe-assume-single-core) and [`unsafe-assume-privileged`](#optional-features-unsafe-assume-privileged) on targets where they would otherwise be rejected because of the target OS. It does not enable either option. Their safety requirements still apply.
 
 - <a name="optional-cfg-no-outline-atomics"></a>**`portable_atomic_no_outline_atomics` cfg**<br>
   Disable dynamic dispatching by run-time CPU feature detection.
