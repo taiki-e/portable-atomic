@@ -412,6 +412,11 @@ build() {
     [[ "${target_rustflags}" == *"portable_atomic_unstable_f128"* ]] || target_rustflags+=" --cfg portable_atomic_unstable_f128 --cfg quickcheck_unstable_f128 --cfg rand_unstable_f128"
   fi
 
+  if [[ "${target}" == "riscv32gc-unknown-linux-musl" ]] && [[ -n "${has_asm}" ]]; then
+    CARGO_TARGET_DIR="${target_dir}/assume-single-core-s-mode" \
+      RUSTFLAGS="${target_rustflags} --cfg portable_atomic_unsafe_assume_single_core --cfg portable_atomic_s_mode --cfg portable_atomic_unsafe_assume_freestanding" \
+      x_cargo "${args[@]}" --manifest-path Cargo.toml --features "fallback" "$@"
+  fi
   if [[ -n "${TESTS:-}" ]]; then
     # We use std in main tests, so we cannot build them on no-std targets.
     # Some no-std targets have target-specific test crates, so build public

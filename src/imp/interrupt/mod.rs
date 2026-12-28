@@ -619,6 +619,7 @@ items!({
                     portable_atomic_target_feature = "zacas",
                     all(
                         feature = "fallback",
+                        not(portable_atomic_unsafe_assume_single_core),
                         not(portable_atomic_no_outline_atomics),
                         any(target_os = "linux", target_os = "android"),
                     ),
@@ -651,6 +652,7 @@ items!({
                     portable_atomic_target_feature = "zacas",
                     all(
                         feature = "fallback",
+                        not(portable_atomic_unsafe_assume_single_core),
                         not(portable_atomic_no_outline_atomics),
                         any(target_os = "linux", target_os = "android"),
                     ),
