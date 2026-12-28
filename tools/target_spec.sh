@@ -191,6 +191,21 @@ for target in $(rustc +nightly-2022-02-10 --print target-list); do
   esac
 done
 
+target=armv4t-unknown-linux-gnueabi
+arm_cpu_features=()
+cpus=$(rustc --print target-cpus --target "${target}")
+while IFS= read -r cpu; do
+  cfgs=$(rustc --print cfg --target "${target}" -C target-cpu="${cpu}")
+  features=''
+  for feature in v6 v7 mclass; do
+    if [[ "${cfgs}" == *"target_feature=\"${feature}\""* ]]; then
+      features+="\"${feature}\", "
+    fi
+  done
+  [[ -n "${features}" ]] || continue
+  arm_cpu_features+=("    (\"${cpu}\", &[${features%, }]),")
+done < <(grep -E '^    ' <<<"${cpus}" | sed -E 's/^    //g; s/ .*//g; /^(native|generic)$/d' | LC_ALL=C sort -u)
+
 target=powerpc-unknown-linux-gnu
 powerpc_quadword_atomics=()
 cpus=$(rustc --print target-cpus --target "${target}")
@@ -277,3 +292,8 @@ print_list NO_ATOMIC "${no_atomic[@]}"
 print_list POWERPC_QUADWORD_ATOMICS_CPU "${powerpc_quadword_atomics[@]}"
 print_list LOONGARCH64_LAM_BH_LAMCAS_CPU "${loongarch64_lam_bh_lamcas[@]}"
 print_list AVR_RMW_CPU "${avr_rmw[@]}"
+cat >>"${build_file}" <<EOF
+pub(crate) static ARM_CPU_FEATURES: &[(&str, &[&str])] = &[
+${arm_cpu_features[*]}
+];
+EOF

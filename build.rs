@@ -566,8 +566,15 @@ fn main() {
                         target
                     );
                 }
-                // TODO: Handles cases where a specific target cpu
-                // implicitly enables target feature.
+                if let Some(features) = rustflags.target_cpu.and_then(|cpu| {
+                    generated::ARM_CPU_FEATURES.iter().find_map(|&(name, features)| {
+                        if name == cpu { Some(features) } else { None }
+                    })
+                }) {
+                    v6 |= features.contains(&"v6");
+                    v7 |= features.contains(&"v7");
+                    mclass |= features.contains(&"mclass");
+                }
                 for &(enabled, name) in &rustflags.target_feature {
                     // See comment in aarch64 case.
                     macro_rules! dep {
