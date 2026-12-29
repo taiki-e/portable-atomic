@@ -227,6 +227,28 @@ case "${cmd}" in
     # TODO: always pass randomize-layout
     export RUSTFLAGS="${RUSTFLAGS:-} --cfg valgrind"
     export RUSTDOCFLAGS="${RUSTDOCFLAGS:-} --cfg valgrind"
+    # Refs: https://valgrind.org/docs/manual/mc-manual.html
+    # See also https://wiki.wxwidgets.org/Valgrind_Suppression_File_Howto for suppression file.
+    valgrind="valgrind -v --error-exitcode=1 --error-limit=no --leak-check=full --track-origins=yes --fair-sched=yes --gen-suppressions=all"
+    supp="${workspace_dir}/tools/valgrind/${target%%-*}.supp"
+    if [[ -f "${supp}" ]]; then
+      valgrind+=" --suppressions=${supp}"
+    fi
+    # Workaround for false positives with sub-word arithmetic on MIPS and PowerPC without
+    # partword-atomics, and condition code extraction with IPM followed by AFI on s390x.
+    case "${target%%-*}" in
+      mips* | powerpc | s390x) valgrind+=" --expensive-definedness-checks=yes" ;;
+      powerpc64 | powerpc64le)
+        if [[ "${RUSTFLAGS}" == *'-partword-atomics'* ]] \
+          || [[ ("${target}" == powerpc64-* || "${RUSTFLAGS}" == *'target-cpu='*) && ! "${RUSTFLAGS}" =~ target-cpu=pwr([8-9]|[1-9][0-9]) ]]; then
+          valgrind+=" --expensive-definedness-checks=yes"
+        fi
+        ;;
+    esac
+    # doctest on Valgrind is very slow
+    if [[ ${#tests[@]} -eq 0 ]]; then
+      tests=(--tests)
+    fi
     ;;
 esac
 case "${cmd}" in
@@ -257,31 +279,11 @@ case "${cmd}" in
     exit 0
     ;;
   valgrind)
-    # Refs: https://valgrind.org/docs/manual/mc-manual.html
-    # See also https://wiki.wxwidgets.org/Valgrind_Suppression_File_Howto for suppression file.
-    # NB: Sync with valgrind-cross case.
-    valgrind="valgrind -v --error-exitcode=1 --error-limit=no --leak-check=full --track-origins=yes --fair-sched=yes --gen-suppressions=all"
-    supp="${workspace_dir}/tools/valgrind/${target%%-*}.supp"
-    if [[ -f "${supp}" ]]; then
-      valgrind+=" --suppressions=${supp}"
-    fi
     export "CARGO_TARGET_${target_upper}_RUNNER"="${valgrind}"
-    # doctest on Valgrind is very slow
-    if [[ ${#tests[@]} -eq 0 ]]; then
-      tests=(--tests)
-    fi
     ;;
   valgrind-cross)
     export RUSTFLAGS="${RUSTFLAGS:-} --cfg valgrind_cross"
     export RUSTDOCFLAGS="${RUSTDOCFLAGS:-} --cfg valgrind_cross"
-    # Refs: https://valgrind.org/docs/manual/mc-manual.html
-    # See also https://wiki.wxwidgets.org/Valgrind_Suppression_File_Howto for suppression file.
-    # NB: Sync with valgrind case.
-    valgrind="valgrind -v --error-exitcode=1 --error-limit=no --leak-check=full --track-origins=yes --fair-sched=yes --gen-suppressions=all"
-    supp="${workspace_dir}/tools/valgrind/${target%%-*}.supp"
-    if [[ -f "${supp}" ]]; then
-      valgrind+=" --suppressions=${supp}"
-    fi
     args+=(--exclude api-test)
     # https://github.com/taiki-e/setup-cross-toolchain-action#valgrind-runner
     valgrind_version='3.28.1'
@@ -307,25 +309,6 @@ case "${cmd}" in
       *) bail "unrecognized target for valgrind-cross: ${target}" ;;
     esac
     mkdir -p -- tmp
-    # Workaround for false positive with sub-word arithmetic on pre-v8 PowerPC and s390x.
-    case "${arch}" in
-      ppc) valgrind+=" --expensive-definedness-checks=yes" ;;
-      ppc64)
-        if [[ ! "${RUSTFLAGS:-}" =~ target-cpu=pwr([8-9]|[1-9][0-9]) ]]; then
-          valgrind+=" --expensive-definedness-checks=yes"
-        fi
-        ;;
-      ppc64le)
-        if [[ "${RUSTFLAGS:-}" == *'target-cpu='* ]] && [[ ! "${RUSTFLAGS:-}" =~ target-cpu=pwr([8-9]|[1-9][0-9]) ]]; then
-          valgrind+=" --expensive-definedness-checks=yes"
-        fi
-        ;;
-      s390x)
-        if [[ "${RUSTFLAGS:-}" =~ target-cpu=(z15|arch13) ]]; then
-          valgrind+=" --expensive-definedness-checks=yes"
-        fi
-        ;;
-    esac
     # --privileged is for better performance.
     cat >|tmp/valgrind-cross <<EOF
 #!/usr/bin/env bash
@@ -342,10 +325,6 @@ EOF
     export "CARGO_TARGET_${target_upper}_RUNNER"="${workspace_dir}/tmp/valgrind-cross"
     # Skip debug mode because it's slow.
     release=(--release)
-    # doctest on Valgrind is very slow
-    if [[ ${#tests[@]} -eq 0 ]]; then
-      tests=(--tests)
-    fi
     ;;
   test) ;;
   *) bail "unrecognized command '${cmd}'" ;;
