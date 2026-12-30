@@ -39,7 +39,6 @@ impl<T> AtomicPtr<T> {
 #[cfg(not(all(
     target_arch = "arm",
     not(any(miri, portable_atomic_sanitize_thread)),
-    not(portable_atomic_unsafe_assume_freestanding),
     any(target_os = "linux", target_os = "android"),
     not(any(target_feature = "v6", portable_atomic_target_feature = "v6")),
 )))]
@@ -69,7 +68,6 @@ items!({
     #[cfg(not(all(
         target_arch = "arm",
         not(any(miri, portable_atomic_sanitize_thread)),
-        not(portable_atomic_unsafe_assume_freestanding),
         any(target_os = "linux", target_os = "android"),
         not(any(target_feature = "v6", portable_atomic_target_feature = "v6")),
     )))]
@@ -298,7 +296,6 @@ macro_rules! atomic_int {
         #[cfg(not(all(
             target_arch = "arm",
             not(any(miri, portable_atomic_sanitize_thread)),
-            not(portable_atomic_unsafe_assume_freestanding),
             any(target_os = "linux", target_os = "android"),
             not(any(target_feature = "v6", portable_atomic_target_feature = "v6")),
         )))]
@@ -332,7 +329,6 @@ macro_rules! atomic_int {
             #[cfg(not(all(
                 target_arch = "arm",
                 not(any(miri, portable_atomic_sanitize_thread)),
-                not(portable_atomic_unsafe_assume_freestanding),
                 any(target_os = "linux", target_os = "android"),
                 not(any(target_feature = "v6", portable_atomic_target_feature = "v6")),
             )))]

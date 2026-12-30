@@ -42,7 +42,7 @@ include!("macros.rs");
 mod fallback;
 
 #[cfg(not(portable_atomic_no_outline_atomics))]
-#[cfg(not(portable_atomic_unsafe_assume_freestanding))]
+#[cfg(not(portable_atomic_freestanding))]
 #[cfg(any(
     test,
     not(any(
@@ -68,7 +68,7 @@ mod fallback;
 #[path = "../detect/auxv.rs"]
 mod detect;
 #[cfg(not(portable_atomic_no_outline_atomics))]
-#[cfg(not(portable_atomic_unsafe_assume_freestanding))]
+#[cfg(not(portable_atomic_freestanding))]
 #[cfg(any(
     test,
     not(any(

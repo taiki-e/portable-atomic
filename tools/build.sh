@@ -413,14 +413,28 @@ build() {
   fi
 
   case "${target}" in
-    aarch64-unknown-linux-gnu | armv5te-unknown-linux-gnueabi | powerpc64-unknown-linux-gnu | riscv32gc-unknown-linux-musl | riscv64gc-unknown-linux-gnu)
+    armv5te-unknown-linux-gnueabi | arm-linux-androideabi)
+      local output
+      if output=$(
+        CARGO_TARGET_DIR="${target_dir}/freestanding" \
+          RUSTFLAGS="${target_rustflags} --cfg portable_atomic_freestanding" \
+          cargo ${pre_args[@]+"${pre_args[@]}"} "${args[@]}" --manifest-path Cargo.toml "$@" 2>&1
+      ); then
+        bail "unexpectedly built ${target} with portable_atomic_freestanding"
+      fi
+      if ! grep -Fq "\`portable_atomic_freestanding\` is not supported on pre-v6 Arm Linux/Android" <<<"${output}"; then
+        printf >&2 '%s\n' "${output}"
+        bail "missing diagnostic for portable_atomic_freestanding on ${target}"
+      fi
+      ;;
+    aarch64-unknown-linux-gnu | arm-unknown-linux-gnueabi | powerpc64-unknown-linux-gnu | riscv32gc-unknown-linux-musl | riscv64gc-unknown-linux-gnu)
       CARGO_TARGET_DIR="${target_dir}/freestanding" \
-        RUSTFLAGS="${target_rustflags} --cfg portable_atomic_unsafe_assume_freestanding" \
+        RUSTFLAGS="${target_rustflags} --cfg portable_atomic_freestanding" \
         x_cargo "${args[@]}" --manifest-path Cargo.toml "$@"
       if [[ "${target}" == "riscv32gc-unknown-linux-musl" ]] && [[ -n "${has_asm}" ]]; then
         (
           export CARGO_TARGET_DIR="${target_dir}/assume-single-core-s-mode"
-          export RUSTFLAGS="${target_rustflags} --cfg portable_atomic_unsafe_assume_single_core --cfg portable_atomic_s_mode --cfg portable_atomic_unsafe_assume_freestanding"
+          export RUSTFLAGS="${target_rustflags} --cfg portable_atomic_unsafe_assume_single_core --cfg portable_atomic_s_mode --cfg portable_atomic_freestanding"
           x_cargo "${args[@]}" --manifest-path Cargo.toml --features "fallback" "$@"
           x_cargo "${args[@]}" --manifest-path Cargo.toml --no-default-features "$@"
         )
