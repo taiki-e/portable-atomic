@@ -745,10 +745,13 @@ macro_rules! atomic_update {
             any(all(debug_assertions, not(portable_atomic_no_track_caller)), miri),
             track_caller
         )]
-        pub fn update<F>(&self, set_order: Ordering, fetch_order: Ordering, mut f: F) -> $value
-        where
-            F: FnMut($value) -> $value,
-        {
+        #[allow(clippy::impl_trait_in_params)] // Match core::sync::atomic.
+        pub fn update(
+            &self,
+            set_order: Ordering,
+            fetch_order: Ordering,
+            mut f: impl FnMut($value) -> $value,
+        ) -> $value {
             match self.fetch_update(set_order, fetch_order, |prev| Some(f(prev))) {
                 Ok(prev) => prev,
                 Err(_) => unreachable!(), // The closure always returns Some.
@@ -765,15 +768,13 @@ macro_rules! atomic_update {
             any(all(debug_assertions, not(portable_atomic_no_track_caller)), miri),
             track_caller
         )]
-        pub fn try_update<F>(
+        #[allow(clippy::impl_trait_in_params)] // Match core::sync::atomic.
+        pub fn try_update(
             &self,
             set_order: Ordering,
             fetch_order: Ordering,
-            f: F,
-        ) -> Result<$value, $value>
-        where
-            F: FnMut($value) -> Option<$value>,
-        {
+            f: impl FnMut($value) -> Option<$value>,
+        ) -> Result<$value, $value> {
             self.fetch_update(set_order, fetch_order, f)
         }
     };
@@ -785,22 +786,27 @@ cfg_no_atomic_cas! {
 macro_rules! no_atomic_update {
     ($value:ty) => {
         #[inline]
-        pub fn update<F>(&self, set_order: Ordering, fetch_order: Ordering, f: F) -> $value
+        #[allow(clippy::impl_trait_in_params)] // Match core::sync::atomic.
+        pub fn update(
+            &self,
+            set_order: Ordering,
+            fetch_order: Ordering,
+            f: impl FnMut($value) -> $value,
+        ) -> $value
         where
-            F: FnMut($value) -> $value,
             &'a Self: HasUpdate,
         {
             unimplemented!()
         }
         #[inline]
-        pub fn try_update<F>(
+        #[allow(clippy::impl_trait_in_params)] // Match core::sync::atomic.
+        pub fn try_update(
             &self,
             set_order: Ordering,
             fetch_order: Ordering,
-            f: F,
+            f: impl FnMut($value) -> Option<$value>,
         ) -> Result<$value, $value>
         where
-            F: FnMut($value) -> Option<$value>,
             &'a Self: HasTryUpdate,
         {
             unimplemented!()
