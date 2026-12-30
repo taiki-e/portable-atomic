@@ -12,11 +12,26 @@ This module provides helpers to implement them.
 
 use core::sync::atomic::Ordering;
 
-#[cfg(any(target_arch = "x86_64", target_arch = "powerpc64", target_arch = "riscv64"))]
+#[cfg(any(
+    target_arch = "loongarch64",
+    target_arch = "powerpc64",
+    target_arch = "riscv64",
+    target_arch = "x86_64",
+))]
 pub(crate) type Udw = u128;
-#[cfg(any(target_arch = "x86_64", target_arch = "powerpc64", target_arch = "riscv64"))]
+#[cfg(any(
+    target_arch = "loongarch64",
+    target_arch = "powerpc64",
+    target_arch = "riscv64",
+    target_arch = "x86_64",
+))]
 pub(crate) type AtomicUdw = super::super::super::fallback::AtomicU128;
-#[cfg(any(target_arch = "x86_64", target_arch = "powerpc64", target_arch = "riscv64"))]
+#[cfg(any(
+    target_arch = "loongarch64",
+    target_arch = "powerpc64",
+    target_arch = "riscv64",
+    target_arch = "x86_64",
+))]
 pub(crate) type AtomicIdw = super::super::super::fallback::AtomicI128;
 
 #[cfg(any(target_arch = "arm", target_arch = "riscv32"))]
@@ -40,6 +55,10 @@ macro_rules! debug_assert_outline_atomics {
         #[cfg(any(target_arch = "riscv32", target_arch = "riscv64"))]
         {
             debug_assert!(!super::detect::detect().zacas());
+        }
+        #[cfg(target_arch = "loongarch64")]
+        {
+            debug_assert!(!super::detect::detect().scq());
         }
         #[cfg(target_arch = "arm")]
         {

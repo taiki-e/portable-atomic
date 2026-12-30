@@ -47,6 +47,7 @@ macro_rules! doc_comment {
     target_arch = "aarch64",
     target_arch = "arm",
     target_arch = "arm64ec",
+    target_arch = "loongarch64",
     target_arch = "powerpc64",
     target_arch = "riscv32",
     target_arch = "riscv64",
@@ -322,6 +323,7 @@ mod elf {
     target_arch = "aarch64",
     target_arch = "arm",
     target_arch = "arm64ec",
+    target_arch = "loongarch64",
     target_arch = "powerpc64",
     target_arch = "riscv32",
     target_arch = "riscv64",
@@ -792,6 +794,7 @@ zero_extend!(i16, u16);
 #[cfg(any(
     target_arch = "aarch64",
     target_arch = "arm64ec",
+    target_arch = "loongarch64",
     target_arch = "powerpc64",
     target_arch = "riscv64",
     target_arch = "s390x",

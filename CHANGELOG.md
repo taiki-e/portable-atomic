@@ -13,6 +13,7 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 ## [Unreleased]
 
 - Xtensa: implement atomic CAS on ESP32 / ESP32-S3 in inline assembly (`s32c1i`) for internal RAM. In the PSRAM address range, read-modify-write operations on atomics up to 32 bits panic unless `critical-section` or `unsafe-assume-single-core` is enabled. This keeps atomic CAS and the 64-bit and 128-bit lock-based fallbacks available when the compiler does not expose atomic CAS.
+- Support native 128-bit atomic operations on loongarch64 using `sc.q` and `vld`/`vst`. This requires both the `lsx` target feature (enabled by default on loongarch64 Linux targets) and the `scq` target feature; if `lsx` is not enabled at compile-time, all 128-bit atomic operations use the fallback implementation. If the `scq` target feature is not enabled at compile-time (e.g., by `-C target-cpu=la664`), run-time detection (CPUCFG) is used to check whether `sc.q` is available.
 
 ## [1.15.0] - 2026-08-09
 
