@@ -80,6 +80,7 @@ See tests/asm-test/asm/portable-atomic for generated assembly.
 include!("macros.rs");
 
 #[cfg(not(portable_atomic_no_outline_atomics))]
+#[cfg(not(portable_atomic_freestanding))]
 #[cfg(any(
     test,
     not(all(
@@ -104,6 +105,7 @@ include!("macros.rs");
 #[path = "../detect/auxv.rs"]
 mod detect;
 #[cfg(not(portable_atomic_no_outline_atomics))]
+#[cfg(not(portable_atomic_freestanding))]
 #[cfg(any(
     test,
     not(all(
@@ -115,6 +117,7 @@ mod detect;
 #[path = "../detect/aarch64_aa64reg.rs"]
 mod detect;
 #[cfg(not(portable_atomic_no_outline_atomics))]
+#[cfg(not(portable_atomic_freestanding))]
 #[cfg(any(
     test,
     not(all(
@@ -126,11 +129,13 @@ mod detect;
 #[path = "../detect/aarch64_illumos.rs"]
 mod detect;
 #[cfg(not(portable_atomic_no_outline_atomics))]
+#[cfg(not(portable_atomic_freestanding))]
 #[cfg(any(test, not(any(target_feature = "lse", portable_atomic_target_feature = "lse"))))]
 #[cfg(target_os = "fuchsia")]
 #[path = "../detect/aarch64_fuchsia.rs"]
 mod detect;
 #[cfg(not(portable_atomic_no_outline_atomics))]
+#[cfg(not(portable_atomic_freestanding))]
 #[cfg(any(
     test,
     not(all(
@@ -142,6 +147,7 @@ mod detect;
 #[path = "../detect/aarch64_apple.rs"]
 mod detect;
 #[cfg(not(portable_atomic_no_outline_atomics))]
+#[cfg(not(portable_atomic_freestanding))]
 #[cfg(any(
     test,
     not(all(
@@ -156,11 +162,13 @@ mod detect;
 #[cfg(test)] // test-only (we use auxv.rs instead)
 #[cfg(not(valgrind))]
 #[cfg(not(portable_atomic_no_outline_atomics))]
+#[cfg(not(portable_atomic_freestanding))]
 #[cfg(any(target_os = "linux", target_os = "android", target_os = "freebsd"))]
 #[path = "../detect/aarch64_aa64reg.rs"]
 mod test_detect_aa64reg;
 #[cfg(test)] // test-only (we use aarch64_aa64reg.rs instead)
 #[cfg(not(portable_atomic_no_outline_atomics))]
+#[cfg(not(portable_atomic_freestanding))]
 #[cfg(target_os = "openbsd")]
 #[path = "../detect/auxv.rs"]
 mod test_detect_auxv;
@@ -181,6 +189,7 @@ macro_rules! debug_assert_lse {
     () => {
         #[cfg(all(
             not(portable_atomic_no_outline_atomics),
+            not(portable_atomic_freestanding),
             any(
                 all(
                     target_os = "linux",
@@ -218,6 +227,7 @@ macro_rules! debug_assert_lse2 {
     () => {
         #[cfg(all(
             not(portable_atomic_no_outline_atomics),
+            not(portable_atomic_freestanding),
             any(
                 all(
                     target_os = "linux",
@@ -259,6 +269,7 @@ macro_rules! debug_assert_lse128 {
     () => {
         #[cfg(all(
             not(portable_atomic_no_outline_atomics),
+            not(portable_atomic_freestanding),
             any(
                 all(
                     target_os = "linux",
@@ -300,6 +311,7 @@ macro_rules! debug_assert_rcpc3 {
     () => {
         #[cfg(all(
             not(portable_atomic_no_outline_atomics),
+            not(portable_atomic_freestanding),
             any(
                 all(
                     target_os = "linux",
@@ -501,6 +513,7 @@ cfg_sel!({
     // if platform_supports_detection_of(FEAT_LSE2):
     #[cfg(all(
         not(portable_atomic_no_outline_atomics),
+        not(portable_atomic_freestanding),
         any(
             all(
                 target_os = "linux",
@@ -885,6 +898,7 @@ cfg_sel!({
     // if platform_supports_detection_of(FEAT_LSE2):
     #[cfg(all(
         not(portable_atomic_no_outline_atomics),
+        not(portable_atomic_freestanding),
         any(
             all(
                 target_os = "linux",
@@ -1248,6 +1262,7 @@ unsafe fn atomic_compare_exchange(
     // if platform_supports_detection_of(FEAT_LSE):
     #[cfg(all(
         not(portable_atomic_no_outline_atomics),
+        not(portable_atomic_freestanding),
         any(
             all(
                 target_os = "linux",
@@ -1384,6 +1399,7 @@ unsafe fn atomic_compare_exchange(
     // else => ldxp_stxp
     #[cfg(not(all(
         not(portable_atomic_no_outline_atomics),
+        not(portable_atomic_freestanding),
         any(
             all(
                 target_os = "linux",

@@ -174,10 +174,10 @@ mod fallback;
         target_arch = "avr",
         target_arch = "msp430",
         all(
-            feature = "critical-section",
+            any(feature = "critical-section", portable_atomic_unsafe_assume_single_core),
             any(test, portable_atomic_no_atomic_cas, portable_atomic_xtensa_cas),
         ),
-        portable_atomic_unsafe_assume_single_core,
+        all(portable_atomic_unsafe_assume_single_core, feature = "fallback"),
         portable_atomic_unsafe_assume_privileged,
     ))
 )]
@@ -187,10 +187,10 @@ mod fallback;
         target_arch = "avr",
         target_arch = "msp430",
         all(
-            feature = "critical-section",
+            any(feature = "critical-section", portable_atomic_unsafe_assume_single_core),
             any(test, not(target_has_atomic = "ptr"), portable_atomic_xtensa_cas),
         ),
-        portable_atomic_unsafe_assume_single_core,
+        all(portable_atomic_unsafe_assume_single_core, feature = "fallback"),
         portable_atomic_unsafe_assume_privileged,
     ))
 )]
@@ -349,6 +349,7 @@ cfg_sel!({
         target_arch = "arm",
         not(any(miri, portable_atomic_sanitize_thread)),
         any(not(portable_atomic_no_asm), portable_atomic_unstable_asm),
+        not(portable_atomic_freestanding),
         any(target_os = "linux", target_os = "android"),
         not(any(target_feature = "v6", portable_atomic_target_feature = "v6")),
         not(portable_atomic_no_outline_atomics),
@@ -366,7 +367,9 @@ cfg_sel!({
             portable_atomic_target_feature = "zacas",
             all(
                 feature = "fallback",
+                not(portable_atomic_unsafe_assume_single_core),
                 not(portable_atomic_no_outline_atomics),
+                not(portable_atomic_freestanding),
                 any(target_os = "linux", target_os = "android"),
             ),
         ),
@@ -497,7 +500,9 @@ cfg_sel!({
             portable_atomic_target_feature = "zacas",
             all(
                 feature = "fallback",
+                not(portable_atomic_unsafe_assume_single_core),
                 not(portable_atomic_no_outline_atomics),
+                not(portable_atomic_freestanding),
                 any(target_os = "linux", target_os = "android"),
             ),
         ),
@@ -519,6 +524,7 @@ cfg_sel!({
             all(
                 feature = "fallback",
                 not(portable_atomic_no_outline_atomics),
+                not(portable_atomic_freestanding),
                 any(
                     all(
                         target_os = "linux",
