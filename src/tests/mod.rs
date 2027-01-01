@@ -71,6 +71,22 @@ extern "C" {
 }
 
 #[test]
+fn update_retries_with_latest_value() {
+    use crate::Ordering::Relaxed;
+
+    let a = AtomicUsize::new(0);
+    let prev = a.update(Relaxed, Relaxed, |x| {
+        if x == 0 {
+            // Force the first compare-exchange to fail.
+            a.store(10, Relaxed);
+        }
+        x + 1
+    });
+    assert_eq!(prev, 10);
+    assert_eq!(a.load(Relaxed), 11);
+}
+
+#[test]
 fn test_is_lock_free() {
     assert!(AtomicI8::is_always_lock_free());
     assert!(AtomicI8::is_lock_free());

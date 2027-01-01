@@ -731,6 +731,90 @@ pub mod hint {
 use core::sync::atomic::Ordering::{AcqRel, Acquire, Relaxed, Release, SeqCst};
 use core::{fmt, ptr};
 
+#[allow(unused_macros)]
+macro_rules! atomic_update {
+    ($value:ty) => {
+        /// Stores the value returned by `f` and returns the previous value.
+        ///
+        /// The closure may be called more than once if the compare-exchange retries.
+        /// `set_order` applies to the successful update. `fetch_order` applies to
+        /// the initial load and failed comparisons, and must be [`Relaxed`],
+        /// [`Acquire`], or [`SeqCst`].
+        #[inline]
+        #[cfg_attr(
+            any(all(debug_assertions, not(portable_atomic_no_track_caller)), miri),
+            track_caller
+        )]
+        #[allow(clippy::impl_trait_in_params)] // Match core::sync::atomic.
+        pub fn update(
+            &self,
+            set_order: Ordering,
+            fetch_order: Ordering,
+            mut f: impl FnMut($value) -> $value,
+        ) -> $value {
+            match self.fetch_update(set_order, fetch_order, |prev| Some(f(prev))) {
+                Ok(prev) => prev,
+                Err(_) => unreachable!(), // The closure always returns Some.
+            }
+        }
+
+        /// Stores the new value if `f` returns `Some` and returns `Ok(previous_value)`.
+        /// If `f` returns `None`, leaves the value unchanged and returns `Err(previous_value)`.
+        ///
+        /// This is an alias of [`fetch_update`](Self::fetch_update), with the same
+        /// ordering requirements and retry behavior.
+        #[inline]
+        #[cfg_attr(
+            any(all(debug_assertions, not(portable_atomic_no_track_caller)), miri),
+            track_caller
+        )]
+        #[allow(clippy::impl_trait_in_params)] // Match core::sync::atomic.
+        pub fn try_update(
+            &self,
+            set_order: Ordering,
+            fetch_order: Ordering,
+            f: impl FnMut($value) -> Option<$value>,
+        ) -> Result<$value, $value> {
+            self.fetch_update(set_order, fetch_order, f)
+        }
+    };
+}
+
+#[cfg(not(feature = "require-cas"))]
+cfg_no_atomic_cas! {
+#[allow(unused_macros)]
+macro_rules! no_atomic_update {
+    ($value:ty) => {
+        #[inline]
+        #[allow(clippy::impl_trait_in_params)] // Match core::sync::atomic.
+        pub fn update(
+            &self,
+            set_order: Ordering,
+            fetch_order: Ordering,
+            f: impl FnMut($value) -> $value,
+        ) -> $value
+        where
+            &'a Self: HasUpdate,
+        {
+            unimplemented!()
+        }
+        #[inline]
+        #[allow(clippy::impl_trait_in_params)] // Match core::sync::atomic.
+        pub fn try_update(
+            &self,
+            set_order: Ordering,
+            fetch_order: Ordering,
+            f: impl FnMut($value) -> Option<$value>,
+        ) -> Result<$value, $value>
+        where
+            &'a Self: HasTryUpdate,
+        {
+            unimplemented!()
+        }
+    };
+}
+}
+
 cfg_has_atomic_8! {
 /// A boolean type which can be safely shared between threads.
 ///
@@ -2056,6 +2140,8 @@ impl AtomicBool {
         Err(prev)
     }
 
+    atomic_update!(bool);
+
     // no-op RMW
     #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
     #[inline]
@@ -2236,6 +2322,7 @@ impl<'a> AtomicBool {
     {
         unimplemented!()
     }
+    no_atomic_update!(bool);
     } // cfg_no_atomic_cas_or_amo32!
 }
 } // cfg_no_atomic_cas!
@@ -2715,6 +2802,8 @@ impl<T> AtomicPtr<T> {
         }
         Err(prev)
     }
+
+    atomic_update!(*mut T);
     } // cfg_has_atomic_cas!
 
     /// Offsets the pointer's address by adding `val` (in units of `T`),
@@ -3159,6 +3248,7 @@ impl<'a, T: 'a> AtomicPtr<T> {
     {
         unimplemented!()
     }
+    no_atomic_update!(*mut T);
     cfg_no_atomic_cas_or_amo32! {
     #[inline]
     pub fn fetch_ptr_add(&self, val: usize, order: Ordering) -> *mut T
@@ -4152,6 +4242,7 @@ assert_eq!(x.load(Ordering::SeqCst), 9);
                     Err(prev)
                 }
             }
+            atomic_update!($int_type);
             } // cfg_has_atomic_cas!
 
             $cfg_has_atomic_cas_or_amo32_or_8! {
@@ -4606,6 +4697,7 @@ assert_eq!(foo.load(Ordering::Relaxed), 5);
             {
                 unimplemented!()
             }
+            no_atomic_update!($int_type);
             $cfg_no_atomic_cas_or_amo32_or_8! {
             #[inline]
             pub fn fetch_max(&self, val: $int_type, order: Ordering) -> $int_type
@@ -5085,6 +5177,8 @@ This is `const fn` on Rust 1.58+.
                 Err($float_type::from_bits(prev))
             }
 
+            atomic_update!($float_type);
+
             /// Maximum with the current value.
             ///
             /// Finds the maximum of the current value and the argument `val`, and
@@ -5267,6 +5361,7 @@ This is `const fn` on Rust 1.58+."),
             {
                 unimplemented!()
             }
+            no_atomic_update!($float_type);
             #[inline]
             pub fn fetch_max(&self, val: $float_type, order: Ordering) -> $float_type
             where
@@ -5363,7 +5458,7 @@ use self::diagnostic_helper::{HasAdd, HasSub, HasSwap};
 #[cfg_attr(not(feature = "float"), allow(unused_imports))]
 use self::diagnostic_helper::{
     HasCompareExchange, HasCompareExchangeWeak, HasFetchAdd, HasFetchMax, HasFetchMin,
-    HasFetchNand, HasFetchNeg, HasFetchSub, HasFetchUpdate, HasNeg,
+    HasFetchNand, HasFetchNeg, HasFetchSub, HasFetchUpdate, HasNeg, HasTryUpdate, HasUpdate,
 };
 #[cfg_attr(
     any(
@@ -5684,6 +5779,28 @@ mod diagnostic_helper {
         )
     )]
     pub trait HasFetchUpdate {}
+    #[doc(hidden)]
+    #[cfg_attr(
+        not(portable_atomic_no_diagnostic_namespace),
+        diagnostic::on_unimplemented(
+            message = "`try_update` requires atomic CAS but not available on this target by default",
+            label = "this associated function is not available on this target by default",
+            note = "consider enabling one of the `critical-section` feature or `unsafe-assume-single-core` feature (or `portable_atomic_unsafe_assume_single_core` cfg)",
+            note = "see <https://docs.rs/portable-atomic/latest/portable_atomic/#optional-features> for more."
+        )
+    )]
+    pub trait HasTryUpdate {}
+    #[doc(hidden)]
+    #[cfg_attr(
+        not(portable_atomic_no_diagnostic_namespace),
+        diagnostic::on_unimplemented(
+            message = "`update` requires atomic CAS but not available on this target by default",
+            label = "this associated function is not available on this target by default",
+            note = "consider enabling one of the `critical-section` feature or `unsafe-assume-single-core` feature (or `portable_atomic_unsafe_assume_single_core` cfg)",
+            note = "see <https://docs.rs/portable-atomic/latest/portable_atomic/#optional-features> for more."
+        )
+    )]
+    pub trait HasUpdate {}
     cfg_no_atomic_cas_or_amo32! {
     #[doc(hidden)]
     #[cfg_attr(

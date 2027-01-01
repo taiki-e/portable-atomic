@@ -287,6 +287,9 @@ macro_rules! __test_atomic_int {
         fn fetch_update() {
             for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
                 let a = <$atomic_type>::new(7);
+                assert_eq!(a.try_update(success, failure, |_| None), Err(7));
+                assert_eq!(a.update(success, failure, |x| x + 1), 7);
+                assert_eq!(a.try_update(success, failure, |_| Some(7)), Ok(8));
                 assert_eq!(a.fetch_update(success, failure, |_| None), Err(7));
                 assert_eq!(a.fetch_update(success, failure, |x| Some(x + 1)), Ok(7));
                 assert_eq!(a.fetch_update(success, failure, |x| Some(x + 1)), Ok(8));
@@ -474,6 +477,9 @@ macro_rules! __test_atomic_float {
         fn fetch_update() {
             for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
                 let a = <$atomic_type>::new(7.);
+                assert_eq!(a.try_update(success, failure, |_| None), Err(7.));
+                assert_eq!(a.update(success, failure, |x| x + 1.), 7.);
+                assert_eq!(a.try_update(success, failure, |_| Some(7.)), Ok(8.));
                 assert_eq!(a.fetch_update(success, failure, |_| None), Err(7.));
                 assert_eq!(a.fetch_update(success, failure, |x| Some(x + 1.)), Ok(7.));
                 assert_eq!(a.fetch_update(success, failure, |x| Some(x + 1.)), Ok(8.));
@@ -705,6 +711,9 @@ macro_rules! __test_atomic_bool {
         fn fetch_update() {
             for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
                 let a = <$atomic_type>::new(false);
+                assert_eq!(a.try_update(success, failure, |_| None), Err(false));
+                assert_eq!(a.update(success, failure, |x| !x), false);
+                assert_eq!(a.try_update(success, failure, |_| Some(false)), Ok(true));
                 assert_eq!(a.fetch_update(success, failure, |_| None), Err(false));
                 assert_eq!(a.fetch_update(success, failure, |x| Some(!x)), Ok(false));
                 assert_eq!(a.fetch_update(success, failure, |x| Some(!x)), Ok(true));
@@ -811,6 +820,13 @@ macro_rules! __test_atomic_ptr {
         fn fetch_update() {
             for &(success, failure) in &helper::COMPARE_EXCHANGE_ORDERINGS {
                 let a = <$atomic_type>::new(core::ptr::null_mut());
+                let ptr = &a as *const _ as *mut _;
+                assert_eq!(a.update(success, failure, |_| ptr), core::ptr::null_mut());
+                assert_eq!(a.try_update(success, failure, |_| None), Err(ptr));
+                assert_eq!(
+                    a.try_update(success, failure, |_| Some(core::ptr::null_mut())),
+                    Ok(ptr)
+                );
                 assert_eq!(a.fetch_update(success, failure, |_| None), Err(core::ptr::null_mut()));
                 assert_eq!(
                     a.fetch_update(success, failure, |_| Some(&a as *const _ as *mut _)),
